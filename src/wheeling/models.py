@@ -143,7 +143,9 @@ class DependencyCheck(BaseModel):
     """The pick's dependency tree and the licences in it (task 2.6)."""
 
     version: str = Field(description="Version whose dependencies were read")
-    source: str = Field(description="'deps.dev' (the resolved tree) or 'registry' (direct dependencies only)")
+    source: str = Field(description="'deps.dev' (the resolved tree), 'registry' or 'repository' (direct "
+                                    "dependencies only, from the registry metadata or the repository's manifest)")
+    manifest: str | None = Field(None, description="For 'repository': the manifest file read, e.g. pyproject.toml")
     approximate: bool = Field(
         False, description="The tree is from an earlier release, because deps.dev has none yet for the latest")
     dependencies: list[Dependency] = Field(default_factory=list)

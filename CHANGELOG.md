@@ -78,6 +78,10 @@ OpenAI-compatible decomposer.
   (`--base-url` / `OPENAI_BASE_URL`), with no extra dependency. `--model` (or
   `WHEELING_MODEL`) names the model; `WHEELING_PROVIDER` sets the default provider. Unreachable
   servers, rejected keys and unusable answers give a clear error.
+- GitHub repositories picked to vendor get the dependency check too. wheeling reads their
+  manifest (pyproject.toml or requirements.txt; package.json). If the manifest names a published
+  package that links back to the repository, that package's full tree is checked; otherwise the
+  manifest's direct dependencies are. Repositories with only `setup.py` aren't checked yet.
 - Third-party notices (task 2.7). `wheeling notices wheeling-plan.json` writes
   `THIRD_PARTY_NOTICES.md`, and the MCP server has a `third_party_notices` tool:
   - Includes the licence files, copyright lines and NOTICE files of every pick and dependency,

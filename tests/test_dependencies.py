@@ -306,3 +306,112 @@ async def test_dependency_check_can_be_turned_off(respx_mock):
     plan = await build_plan(DECOMP, "MIT", providers=[FakeProvider([pkg("x")])], check_dependencies=False,
                             **plan_kw())
     assert plan.components[0].pick.dependencies is None and not route.called
+
+
+# --------------------------------------------------------------------------- #
+# GitHub repositories picked to vendor: read the manifest
+# --------------------------------------------------------------------------- #
+RAWGH = "https://raw.githubusercontent.com"
+
+
+async def check_repo(owner="o", name="r", system="pypi"):
+    async with httpx.AsyncClient() as client:
+        lookup = DependencyLookup(client)
+        return await lookup.check_repo(owner, name, system), lookup.issues
+
+
+async def test_repo_of_a_published_package_gets_the_full_tree(respx_mock):
+    respx_mock.get(f"{RAWGH}/fastapi/fastapi/HEAD/pyproject.toml").respond(
+        200, text='[project]\nname = "fastapi"\ndependencies = ["starlette>=0.40"]\n')
+    respx_mock.get("https://pypi.org/pypi/fastapi/json").respond(200, json={"info": {
+        "version": "0.165.2", "project_urls": {"Repository": "https://github.com/fastapi/fastapi"}}})
+    tree = respx_mock.get(f"{DD}/v3/systems/pypi/packages/fastapi/versions/0.165.2:dependencies").respond(
+        200, json=graph(("starlette", "1.0", "DIRECT"), ("anyio", "1.0", "INDIRECT")))
+    respx_mock.post(BATCH).respond(200, json=batch({"starlette": ["BSD-3-Clause"], "anyio": ["MIT"]}))
+    result, issues = await check_repo("fastapi", "fastapi")
+    assert tree.called and result.source == "deps.dev" and len(result.dependencies) == 2 and issues == []
+
+
+async def test_unpublished_repo_uses_its_manifest(respx_mock):
+    respx_mock.get(f"{RAWGH}/o/r/HEAD/pyproject.toml").respond(200, text="""
+[project]
+name = "my-tool"
+dependencies = ["requests>=2", "gpl-core ; python_version >= '3.9'", "pytest ; extra == 'test'"]
+""")
+    respx_mock.get("https://pypi.org/pypi/my-tool/json").respond(404)
+    respx_mock.get("https://pypi.org/pypi/requests/json").respond(
+        200, json={"info": {"version": "2.32.3", "license_expression": "Apache-2.0"}})
+    respx_mock.get("https://pypi.org/pypi/gpl-core/json").respond(
+        200, json={"info": {"version": "3.0", "license": "GPL-3.0-only"}})
+    result, _ = await check_repo()
+    assert (result.source, result.manifest, result.version) == ("repository", "pyproject.toml", "HEAD")
+    assert [(d.name, d.license) for d in result.dependencies] == [("requests", "Apache-2.0"),
+                                                                  ("gpl-core", "GPL-3.0-only")]
+
+
+async def test_same_name_on_the_registry_but_another_repository_is_not_trusted(respx_mock):
+    respx_mock.get(f"{RAWGH}/o/r/HEAD/pyproject.toml").respond(
+        200, text='[project]\nname = "requests"\ndependencies = ["idna"]\n')
+    respx_mock.get("https://pypi.org/pypi/requests/json").respond(200, json={"info": {
+        "version": "2.32.3", "project_urls": {"Source": "https://github.com/psf/requests"}}})
+    respx_mock.get("https://pypi.org/pypi/idna/json").respond(200, json={"info": {"license": "BSD-3-Clause"}})
+    result, _ = await check_repo()
+    assert result.source == "repository" and [d.name for d in result.dependencies] == ["idna"]
+
+
+async def test_poetry_and_requirements_txt(respx_mock):
+    respx_mock.get(f"{RAWGH}/o/r/HEAD/pyproject.toml").respond(
+        200, text='[tool.poetry]\nname = "x"\n[tool.poetry.dependencies]\npython = "^3.11"\nclick = "^8"\n')
+    respx_mock.get(f"{RAWGH}/o/s/HEAD/pyproject.toml").respond(404)
+    respx_mock.get(f"{RAWGH}/o/s/HEAD/requirements.txt").respond(
+        200, text="# pinned\nclick==8.1\n-r dev.txt\ngit+https://github.com/x/y\n\n")
+    respx_mock.get("https://pypi.org/pypi/x/json").respond(404)
+    respx_mock.get("https://pypi.org/pypi/click/json").respond(200, json={"info": {"license": "BSD-3-Clause"}})
+    poetry, _ = await check_repo("o", "r")
+    reqs, _ = await check_repo("o", "s")
+    assert [d.name for d in poetry.dependencies] == ["click"] and poetry.manifest == "pyproject.toml"
+    assert [d.name for d in reqs.dependencies] == ["click"] and reqs.manifest == "requirements.txt"
+
+
+async def test_package_json(respx_mock):
+    respx_mock.get(f"{RAWGH}/o/r/HEAD/package.json").respond(
+        200, json={"name": "my-lib", "dependencies": {"left-pad": "^1.0"}, "devDependencies": {"jest": "*"}})
+    respx_mock.get("https://registry.npmjs.org/my-lib/latest").respond(404)
+    respx_mock.get("https://registry.npmjs.org/left-pad/latest").respond(
+        200, json={"version": "1.3.0", "license": "WTFPL"})
+    result, _ = await check_repo(system="npm")
+    assert [(d.name, d.license) for d in result.dependencies] == [("left-pad", "WTFPL")]
+
+
+async def test_no_manifest_or_other_stack_says_nothing(respx_mock):
+    respx_mock.get(url__startswith=f"{RAWGH}/").respond(404)
+    assert await check_repo() == (None, [])
+    assert await check_repo(system=None) == (None, [])
+
+
+async def test_broken_manifest_is_an_issue(respx_mock):
+    respx_mock.get(f"{RAWGH}/o/r/HEAD/pyproject.toml").respond(200, text="[project\nname=")
+    result, issues = await check_repo()
+    assert result is None and "manifest" in issues[0] and "o/r" in issues[0]
+
+
+def gh_repo(name, rank):
+    return Candidate(source=Source.GITHUB, name=f"o/{name}", url=f"https://github.com/o/{name}", license_raw="MIT",
+                     stars=5000, last_activity=None, is_package=False, search_rank=rank)
+
+
+async def test_vendored_repo_with_a_gpl_dependency_is_flagged(respx_mock):
+    respx_mock.get(f"{RAWGH}/o/pulls-gpl/HEAD/pyproject.toml").respond(
+        200, text='[project]\nname = "pulls-gpl"\ndependencies = ["gpl-core"]\n')
+    respx_mock.get(f"{RAWGH}/o/clean/HEAD/pyproject.toml").respond(
+        200, text='[project]\nname = "clean"\ndependencies = []\n')
+    respx_mock.get(url__regex=r"^https://pypi\.org/pypi/(pulls-gpl|clean)/json$").respond(404)
+    respx_mock.get("https://pypi.org/pypi/gpl-core/json").respond(200, json={"info": {"license": "GPL-3.0-only"}})
+    plan = await build_plan(DECOMP, "MIT", providers=[FakeProvider([gh_repo("pulls-gpl", 0), gh_repo("clean", 1)])],
+                            **plan_kw())
+    comp = plan.components[0]
+    assert comp.pick.candidate.name == "o/clean" and comp.pick.reuse_mode == M.VENDOR
+    flagged = comp.alternatives[0]
+    assert flagged.candidate.name == "o/pulls-gpl" and flagged.reuse_mode == M.REFERENCE
+    assert "gpl-core" in flagged.reasons[0] and "pyproject.toml" in flagged.reasons[1]
+    assert "- Dependencies: none." in to_markdown(plan)

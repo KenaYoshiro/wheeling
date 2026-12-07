@@ -86,7 +86,8 @@ of what makes the project stand out, so it comes before integration.
 >   no dangerous errors (2.2, 2.3).
 > - 2.9 found that PyPI packages with archived repositories were never caught; the repository
 >   check now reads `/repos/{owner}/{repo}`, which gives the licence and activity in one request.
-> - Open: GitHub repositories picked for vendoring don't get the dependency check yet.
+> - Repositories picked to vendor are checked through their manifest (pyproject.toml,
+>   requirements.txt, package.json). Open: repositories with only `setup.py` aren't.
 
 | # | Task | Details | Done when | Depends on | Effort |
 |---|---|---|---|---|---|

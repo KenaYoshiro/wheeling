@@ -10,6 +10,11 @@ well. The tree comes from deps.dev, which resolves it the way pip and npm would:
 3. If deps.dev has no tree at all, the registry's declared dependencies are read instead: direct
    dependencies only, at their latest version.
 
+GitHub repositories picked to vendor (``check_repo``) are read from their manifest
+(pyproject.toml or requirements.txt; package.json). If the manifest names a published package
+that links back to the same repository, that package's tree is checked as above; otherwise the
+manifest's direct dependencies are.
+
 v3alpha may change without notice; this module is the only place that uses it, and recorded
 responses in the tests catch a change. Failures become plan warnings, never crashes.
 """
@@ -17,13 +22,16 @@ responses in the tests catch a change. Failures become plan warnings, never cras
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import re
+import tomllib
 from urllib.parse import quote
 
 import httpx
 
 from wheeling.licenses import parse
+from wheeling.licenses.repo import github_repo
 from wheeling.models import Dependency, DependencyCheck, Source
 from wheeling.search.registries import npm_license, npm_repository, pypi_license, pypi_repository
 
@@ -35,6 +43,8 @@ BATCH = 5000               # versionbatch limit
 REGISTRY_CONCURRENCY = 8
 _PRERELEASE = re.compile(r"-|(a|b|c|rc|dev|alpha|beta|pre|preview)[.\d]*$", re.I)
 _REQ_NAME = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
+RAW = "https://raw.githubusercontent.com"
+MANIFESTS = {"pypi": ["pyproject.toml", "requirements.txt"], "npm": ["package.json"]}
 
 
 def _q(s: str) -> str:
@@ -47,6 +57,33 @@ def is_prerelease(version: str) -> bool:
 
 def _expression(raw: str | None) -> str | None:
     return parse(raw).expression if raw else None
+
+
+def _requirement_names(lines: list[str]) -> list[str]:
+    """Package names from PEP 508 requirements, skipping optional extras, options and comments."""
+    out = []
+    for req in lines:
+        req = req.split("#", 1)[0].strip()
+        if not req or req.startswith(("-", "git+", "http")) or "extra" in req.partition(";")[2]:
+            continue
+        if m := _REQ_NAME.match(req):
+            out.append(m.group(1))
+    return out
+
+
+def _read_manifest(manifest: str, text: str) -> tuple[str | None, list[str]]:
+    """(published package name, direct dependency names) from a manifest file."""
+    if manifest == "package.json":
+        data = json.loads(text)
+        return data.get("name"), list((data.get("dependencies") or {}).keys())
+    if manifest == "requirements.txt":
+        return None, _requirement_names(text.splitlines())
+    data = tomllib.loads(text)
+    project = data.get("project") or {}
+    poetry = (data.get("tool") or {}).get("poetry") or {}
+    names = _requirement_names(project.get("dependencies") or [])
+    names += [n for n in (poetry.get("dependencies") or {}) if n.lower() != "python"]
+    return project.get("name") or poetry.get("name"), names
 
 
 def _source_repo(version: dict) -> str | None:
@@ -86,6 +123,49 @@ class DependencyLookup:
                                "so their licences are unknown.")
             return None
         return check
+
+    async def check_repo(self, owner: str, name: str, system: str | None) -> DependencyCheck | None:
+        """The dependencies of a GitHub repository picked to vendor, for a pypi or npm stack."""
+        if system not in MANIFESTS:
+            return None
+        try:
+            for manifest in MANIFESTS[system]:
+                text = await self._raw(f"{RAW}/{owner}/{name}/HEAD/{manifest}")
+                if text is None:
+                    continue
+                package, names = _read_manifest(manifest, text)
+                if package and (published := await self._published(system, package, owner, name)):
+                    return await self.check(Source.PYPI if system == "pypi" else Source.NPM, package, published)
+                deps = [Dependency(name=n, direct=True) for n in dict.fromkeys(names)]
+                await asyncio.gather(*(self._from_registry(system, d, latest=True) for d in deps))
+                return DependencyCheck(version="HEAD", source="repository", manifest=manifest, dependencies=deps)
+        except (ValueError, KeyError, TypeError, AttributeError, tomllib.TOMLDecodeError) as e:
+            log.warning("Couldn't read the manifest of %s/%s: %s", owner, name, e)
+            self.issues.append(f"Couldn't read the dependencies of {owner}/{name} from its manifest "
+                               f"({type(e).__name__}), so their licences are unknown.")
+            return None
+        return None   # no manifest: nothing to say
+
+    async def _raw(self, url: str) -> str | None:
+        async with self._sem:
+            try:
+                r = await self.client.get(url)
+            except httpx.HTTPError:
+                return None
+        return r.text if r.status_code == 200 else None
+
+    async def _published(self, system: str, package: str, owner: str, name: str) -> str | None:
+        """The latest version of ``package`` if the registry links it to this repository."""
+        if system == "pypi":
+            data = await self._registry_json(f"https://pypi.org/pypi/{_q(package)}/json")
+            info = (data or {}).get("info") or {}
+            repo, version = pypi_repository(info), info.get("version")
+        else:
+            data = await self._registry_json(f"https://registry.npmjs.org/{package}/latest")
+            repo, version = npm_repository(data or {}), (data or {}).get("version")
+        gh = github_repo(repo)
+        same = gh is not None and (gh[0].lower(), gh[1].lower()) == (owner.lower(), name.lower())
+        return version if same and version else None
 
     # ------------------------------------------------------------------ deps.dev
     async def _graph(self, system: str, name: str, version: str) -> tuple[str, list[Dependency]] | None:
