@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "wheeling"
-version = "0.1.1"
+version = "0.1.2"
 description = "Stop reinventing the wheel. Start wheeling. Find maintained, licence-compatible open source to reuse before your AI agent writes it from scratch."
 readme = "README.md"
 license = "Apache-2.0"
@@ -23,11 +23,12 @@ dependencies = [
   "pydantic>=2.7",
   "typer>=0.12",
   "pyyaml>=6.0",
+  "mcp>=2.0",  # core, so `uvx wheeling mcp` works as the MCP Registry runs it
 ]
 
 [project.optional-dependencies]
 llm = ["anthropic>=0.40"]
-mcp = ["mcp>=2.0"]
+mcp = []  # kept so `pip install wheeling[mcp]` still works; mcp is now a core dependency
 all = ["wheeling[llm,mcp]"]
 dev = ["wheeling[all]", "pytest>=8", "pytest-asyncio>=0.23", "respx>=0.21", "ruff>=0.6", "pytest-cov>=5"]
 

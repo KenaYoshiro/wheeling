@@ -7,6 +7,8 @@ changes; each one is called out below.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-07
+
 ### Added
 - Plans now say when a search failed. A new `warnings` field in the JSON plan, a
   "Search incomplete" section in the Markdown report, and a note in the CLI summary list
@@ -14,11 +16,16 @@ changes; each one is called out below.
   "nothing exists". MCP agents see the same section.
 - `wheeling plan` prints a compact table of picks in the terminal.
 - Demo GIF in the README (`docs/demo.tape` re-records it with vhs).
+- Listed in the official MCP Registry as `io.github.KenaYoshiro/wheeling` (`server.json`).
+  Releases now publish there automatically after PyPI.
+- The MCP server reports its version to clients.
 
 ### Changed
 - After GitHub reports a rate limit, the rest of the run skips GitHub until the limit resets
   instead of sending requests that would also fail.
 - README quick start installs from PyPI.
+- `mcp` is now a core dependency, so `uvx wheeling mcp` starts the MCP server with no extras.
+  The `[mcp]` extra still works and installs nothing more.
 
 ## [0.1.1] - 2026-12-07
 
@@ -50,6 +57,7 @@ First public release on PyPI.
 - Licence engine: SPDX normalisation, per-candidate verdicts, cross-pick compatibility.
 - `wheeling` CLI and MCP server.
 
-[Unreleased]: https://github.com/KenaYoshiro/wheeling/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/KenaYoshiro/wheeling/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/KenaYoshiro/wheeling/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/KenaYoshiro/wheeling/releases/tag/v0.1.1
 [0.1.0]: https://github.com/KenaYoshiro/wheeling/commit/6b827b4

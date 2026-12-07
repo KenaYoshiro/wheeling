@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from mcp.server.mcpserver import MCPServer
 
+from wheeling import __version__
 from wheeling.licenses import check_combination, evaluate
 from wheeling.models import Component, Decomposition
 from wheeling.pipeline import build_plan
@@ -19,6 +20,8 @@ from wheeling.report import to_markdown
 
 server = MCPServer(
     "wheeling",
+    version=__version__,
+    website_url="https://github.com/KenaYoshiro/wheeling",
     instructions=(
         "Before writing a new feature or project from scratch, break it into components and call "
         "build_reuse_plan to find maintained, licence-compatible open source to reuse. Respect the "
