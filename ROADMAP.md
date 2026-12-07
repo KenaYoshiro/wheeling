@@ -3,7 +3,7 @@
 Short checklist. For the detailed plan to 1.0 (tasks, acceptance criteria, effort, risks), see
 [docs/RELEASE_PLAN.md](docs/RELEASE_PLAN.md).
 
-## v0.1: Plan ✅ (this release)
+## v0.1: Plan ✅
 - [x] Decompose an idea (Claude, or a hand-written YAML file)
 - [x] Search GitHub, npm; verify PyPI suggestions against the registry
 - [x] Licence engine: SPDX normalisation, per-candidate verdicts, cross-pick compatibility
@@ -11,6 +11,14 @@ Short checklist. For the detailed plan to 1.0 (tasks, acceptance criteria, effor
 - [x] Reuse mode: depend / vendor / reference
 - [x] Markdown + JSON report, CLI, MCP server
 - [x] Offline test suite
+
+## v0.1.x: Go public ✅ (v0.1.1 and v0.1.2, December 2026)
+- [x] On PyPI (`pip install wheeling`), released automatically from tags with Trusted Publishing
+- [x] Listed in the official MCP Registry (`io.github.KenaYoshiro/wheeling`); runs with `uvx wheeling mcp`
+- [x] Provider tests with recorded responses; coverage floor of 80% in CI
+- [x] HTTP cache (24 h) and clear GitHub rate-limit handling
+- [x] Plans flag failed searches ("Search incomplete") instead of hiding them
+- [x] Demo GIF, CHANGELOG, SECURITY, Code of Conduct, issue and PR templates
 
 ## v0.2: Trust & licence depth
 - [ ] Security advisories via OSV.dev (known vulnerabilities in the latest version)

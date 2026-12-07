@@ -10,7 +10,7 @@ the detailed version.
 | Milestone | Version | Theme | Effort | Cumulative |
 |---|---|---|---|---|
 | ✅ M0 | v0.1.0 | Plan pipeline, licence engine, CLI, MCP | done | — |
-| M1 | v0.1.x | Go public | 2 wk | 2 wk |
+| ✅ M1 | v0.1.1–v0.1.2 | Go public | done | 2 wk |
 | M2 | v0.2 | Trust & licence depth | 6 wk | 8 wk |
 | M3 | v0.3 | More ecosystems | 3 wk | 11 wk |
 | M4 | v0.4 | Integration loop | 8 wk | 19 wk |
@@ -49,6 +49,15 @@ We release 1.0 when **all** of these are true:
 
 Goal: a real, installable project that other people can try.
 
+> **Status: done** (v0.1.1 and v0.1.2, 2026-12-07). Notes from doing it:
+> - The live GitHub test (1.2) found that a rate-limited run still reported every component as
+>   covered. Plans now carry `warnings` and show a "Search incomplete" section.
+> - Smithery was dropped from 1.7: it was acquired by Arcade.dev in August 2026 and its future
+>   as an open directory is unclear. Revisit later; wheeling runs locally, so Smithery's hosting
+>   isn't needed. Glama and mcpservers.org submissions are awaiting review.
+> - For the MCP Registry, `mcp` became a core dependency so `uvx wheeling mcp` works as the
+>   registry launches it. Releases publish to the registry automatically after PyPI.
+
 | # | Task | Details | Done when | Depends on | Effort |
 |---|---|---|---|---|---|
 | 1.1 | Claim the name | Name chosen: **wheeling** (free on PyPI as of Dec 2026; npm has an unrelated inactive package, so use the `@wheeling` scope there later). Create the GitHub repo/org, reserve the PyPI name with the first release, optionally get a domain. Replace `YOUR_USER` / `YOUR NAME` placeholders. | GitHub repo exists; PyPI name claimed; no placeholders left. | — | 0.5 d |
@@ -57,7 +66,7 @@ Goal: a real, installable project that other people can try.
 | 1.4 | HTTP cache | Use a SQLite cache (e.g. `hishel`) with a TTL of about 24 h. It cuts rate-limit problems and speeds up benchmark runs. | A second run of the same plan makes almost no network calls. | — | 1 d |
 | 1.5 | Repo hygiene | Add CHANGELOG.md (Keep a Changelog), SECURITY.md, CODE_OF_CONDUCT.md (link to Contributor Covenant), and PR and issue templates. | Files present; GitHub "community standards" page is all green. | — | 0.5 d |
 | 1.6 | Release automation | Add a GitHub Actions workflow that builds on tag `v*` and publishes to PyPI with **Trusted Publishing** (no tokens stored). | Pushing tag `v0.1.1` publishes to PyPI automatically. | 1.1 | 0.5 d |
-| 1.7 | MCP listings | Publish to the official MCP Registry, then Glama, mcpservers.org and Smithery. | Listed, with an install snippet that works. | 1.6 | 0.5 d |
+| 1.7 | MCP listings | Publish to the official MCP Registry, then Glama and mcpservers.org. (Smithery dropped, see status note.) | Listed, with an install snippet that works. | 1.6 | 0.5 d |
 | 1.8 | README demo | Record a 30–60 s terminal GIF (`vhs` or asciinema): idea in, plan out, licence conflict caught. | GIF at the top of the README. | 1.2 | 0.5 d |
 
 **Release:** tag `v0.1.1` and post a short "early preview" note (see Launch plan).
