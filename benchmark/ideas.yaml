@@ -48,3 +48,15 @@ ideas:
       - {id: progress, name: Progress bars, description: One bar per download, keywords: [progress bar], suggested_packages: [indicatif]}
       - {id: config, name: TOML config, description: Read settings from a TOML file, keywords: [toml parser], suggested_packages: [toml]}
     expect: {min_reused: 5}
+
+  - id: go-api
+    idea: "REST API service in Go with structured logging, a Postgres database, config files and an admin CLI"
+    stack: go
+    license: MIT
+    components:
+      - {id: router, name: HTTP router, description: Routes and middleware, keywords: [http router], suggested_packages: [github.com/go-chi/chi/v5, github.com/gin-gonic/gin]}
+      - {id: log, name: Structured logging, description: JSON logs with levels, keywords: [structured logging], suggested_packages: [go.uber.org/zap, github.com/rs/zerolog]}
+      - {id: db, name: Postgres driver, description: Connect to Postgres, keywords: [postgres driver], suggested_packages: [github.com/jackc/pgx/v5]}
+      - {id: config, name: Configuration, description: Read YAML or env config, keywords: [configuration], suggested_packages: [github.com/spf13/viper]}
+      - {id: cli, name: CLI framework, description: Admin subcommands, keywords: [cli framework], suggested_packages: [github.com/spf13/cobra]}
+    expect: {min_reused: 5}

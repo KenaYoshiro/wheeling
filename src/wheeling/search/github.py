@@ -29,14 +29,23 @@ class GitHubSearch:
         self.token = token or os.getenv("GITHUB_TOKEN") or os.getenv("GH_TOKEN")
         self.issues: list[str] = []
         self._limited_until = 0.0  # after a rate-limit response, skip GitHub until this time
+        self._searches: dict[tuple, asyncio.Task[list[Candidate]]] = {}
 
     def _headers(self) -> dict[str, str]:
         return _headers(self.token)
 
     async def search(self, component: Component, stack: str, limit: int = 5) -> list[Candidate]:
+        """Remembered for the run, so other providers that build on GitHub's results (Go) share the
+        request."""
         q = f"{query_terms(component)} archived:false fork:false"
         if lang := STACK_LANGUAGE.get(stack.lower()):
             q += f" language:{lang}"
+        key = (component.id, q, limit)
+        if key not in self._searches:
+            self._searches[key] = asyncio.ensure_future(self._search(component, q, limit))
+        return list(await self._searches[key])
+
+    async def _search(self, component: Component, q: str, limit: int) -> list[Candidate]:
         if time.time() < self._limited_until:
             self._rate_limited(component)
             return []

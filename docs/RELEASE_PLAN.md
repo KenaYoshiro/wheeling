@@ -111,7 +111,7 @@ of what makes the project stand out, so it comes before integration.
 | # | Task | Details | Done when | Depends on | Effort |
 |---|---|---|---|---|---|
 | ✅ 3.1 | crates.io provider | Has a search API; licence is an SPDX expression. | Rust benchmark idea passes. Done: `rust-downloader` passes 5/5; dependencies come from crates.io's own list, because deps.dev's cargo trees include dev-dependencies. | — | 2 d |
-| 3.2 | Go provider | No official search: use GitHub search with `language:Go` plus proxy.golang.org / deps.dev for verification. | Go benchmark idea passes. | 2.1 | 2 d |
+| ✅ 3.2 | Go provider | No official search: use GitHub search with `language:Go` plus proxy.golang.org / deps.dev for verification. | Go benchmark idea passes. Done: `go-api` passes 5/5. deps.dev has no Go dependency graphs, so the release's go.mod is read (it also lists modules only the module's own tests use). | 2.1 | 2 d |
 | 3.3 | Maven Central provider | Use the `search.maven.org` API; licences come from the POM. | Java benchmark idea passes. | — | 2 d |
 | 3.4 | GitLab + Codeberg | Repo search on both forges. | Results appear alongside GitHub; deduplicated. | — | 2 d |
 | 3.5 | Provider contract tests | One shared test suite every provider must pass (never raises, fills required fields, handles 404). | All providers pass. | 3.1–3.4 | 1 d |

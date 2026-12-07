@@ -9,7 +9,8 @@ STACK_LANGUAGE = {  # stack -> GitHub language qualifier
     "go": "Go", "rust": "Rust", "java": "Java", "kotlin": "Kotlin", "ruby": "Ruby", "php": "PHP",
     "csharp": "C#", "swift": "Swift",
 }
-STACK_REGISTRY = {"python": "pypi", "typescript": "npm", "javascript": "npm", "node": "npm", "rust": "crates"}
+STACK_REGISTRY = {"python": "pypi", "typescript": "npm", "javascript": "npm", "node": "npm", "rust": "crates",
+                  "go": "go"}
 
 
 class SearchProvider(Protocol):

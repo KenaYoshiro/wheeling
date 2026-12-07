@@ -34,8 +34,14 @@ def make_client(use_cache: bool = True) -> httpx.AsyncClient:
 
 
 def _dedupe(cands: list[Candidate]) -> list[Candidate]:
+    """Each candidate once. A GitHub repository that a package in the results comes from is dropped:
+    you'd install the package rather than copy its source."""
+    published = {(gh[0].lower(), gh[1].lower()) for c in cands
+                 if c.is_package and c.source != Source.GITHUB and (gh := github_repo(c.repository))}
     seen, out = set(), []
     for c in cands:
+        if c.source == Source.GITHUB and (gh := github_repo(c.url)) and (gh[0].lower(), gh[1].lower()) in published:
+            continue
         key = (c.source, c.name.lower())
         if key not in seen:
             seen.add(key)
