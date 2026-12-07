@@ -11,8 +11,11 @@ Three numbers:
 - dangerous: for an MIT, Apache-2.0 or closed-source project, the normaliser allows *depend* or
   *vendor* where no acceptable reading does. The 1.0 target is 0.
 
-The thresholds below are the current baseline: the test fails if accuracy drops or dangerous
-errors rise. Raise them as the normaliser improves (task 2.3 aims for >= 98% and 0).
+The thresholds below are the 1.0 targets: >= 98% acceptable and 0 dangerous errors.
+
+The dataset was used to write the normaliser's rules, so its score flatters it. Two holdout sets
+of strings the rules had never seen (benchmark/licenses/holdout_a.csv and holdout_b.csv) were
+reviewed by hand before any tuning on them; see benchmark/licenses/README.md for those numbers.
 """
 
 from __future__ import annotations
@@ -26,12 +29,13 @@ from wheeling.licenses import evaluate, parse
 from wheeling.models import ReuseMode
 
 DATA = Path(__file__).parent / "data" / "licenses.csv"
+HOLDOUTS = [Path(__file__).parent.parent / "benchmark" / "licenses" / f"holdout_{x}.csv" for x in "ab"]
 TARGETS = ("MIT", "Apache-2.0", "Proprietary")
 REUSE = {ReuseMode.DEPEND, ReuseMode.VENDOR}
 
-# Baseline (2026-12-07, before task 2.3): 48.3% acceptable, 1 dangerous. Only ever tighten these.
-MIN_ACCEPTABLE = 0.48
-MAX_DANGEROUS = 1
+# Before task 2.3: 48.3% acceptable, 1 dangerous. After: 100%, 0. Only ever tighten these.
+MIN_ACCEPTABLE = 0.98
+MAX_DANGEROUS = 0
 
 DNF = frozenset  # frozenset of frozensets of licence tokens: OR of ANDs
 
@@ -169,6 +173,21 @@ def test_accuracy_does_not_regress():
     assert len(dangerous) <= MAX_DANGEROUS, (
         f"{len(dangerous)} dangerous errors (baseline {MAX_DANGEROUS}): "
         + "; ".join(f"{r.raw!r} -> {r.actual}" for r in dangerous[:10]))
+
+
+def test_holdout_readings_never_get_looser():
+    """A reading judged acceptable in the holdout review may change, but never allow more reuse."""
+    checked = 0
+    for path in HOLDOUTS:
+        with open(path, newline="") as f:
+            rows = [r for r in csv.DictReader(f) if r["verdict"] == "ok"]
+        for row in rows:
+            for target in TARGETS:
+                now = set(evaluate(row["raw"] or None, target).allowed_modes) & REUSE
+                before = set(evaluate(label_as_input(row["reading_before"]), target).allowed_modes)
+                assert now <= before, f"{path.name}: {row['raw'][:60]!r} now allows {now - before} for {target}"
+            checked += 1
+    assert checked >= 450
 
 
 def test_canonical_form():

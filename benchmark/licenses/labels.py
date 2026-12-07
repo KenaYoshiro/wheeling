@@ -346,7 +346,7 @@ LABELS: dict[str, tuple[str, str, str]] = {
     "W3C SOFTWARE NOTICE AND LICENSE": ("W3C", "W3C-20150513", ""),
     "Artistic License": ("Artistic-1.0", "Artistic-2.0", "Unversioned"),
     "Bouncy Castle Licence": ("LicenseRef-custom", "MIT", "MIT-style text, not in SPDX"),
-    "python-ldap": ("LicenseRef-custom", "", "Project-specific licence"),
+    "python-ldap": ("python-ldap", "", "SPDX has an id for the python-ldap licence"),
 
     # --- source-available / restrictive ------------------------------------------------------
     "SSPL": ("SSPL-1.0", "", "Source-available"), "Elastic License 2.0": ("Elastic-2.0", "", "Source-available"),
@@ -382,7 +382,7 @@ LABELS: dict[str, tuple[str, str, str]] = {
     "LicenseRef-Biopython-License-Agreement": ("LicenseRef-custom", "", ""),
     "LicenseRef-InterSystems-External-Repository": ("LicenseRef-custom", "Proprietary", ""),
     "LicenseRef-TOST-1.0": ("LicenseRef-custom", "", ""),
-    "any-OSI": ("LicenseRef-custom", "", "'Any OSI licence' doesn't say which"),
+    "any-OSI": ("any-OSI", "", "SPDX id: any OSI-approved licence, at the licensee's choice"),
     "Adobe-2": ("LicenseRef-custom", "", "Not an SPDX id"), "CFOSS": ("LicenseRef-custom", "", "Not an SPDX id"),
     "Elis": ("LicenseRef-custom", "", "Not an SPDX id"), "appleple": ("LicenseRef-custom", "", "Not an SPDX id"),
     "Bernier LLC": ("LicenseRef-custom", "Proprietary", "A company name, not a licence"),

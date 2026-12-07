@@ -479,7 +479,7 @@ W3C SOFTWARE NOTICE AND LICENSE,W3C,W3C-20150513,,pypi,1,sparqlwrapper
 W3C-20150513,W3C-20150513,,,pypi,1,owlrl
 ZPL 2.1,ZPL-2.1,,,pypi,1,waitress
 Zlib OR Apache-2.0 OR MIT,Zlib OR Apache-2.0 OR MIT,,,crates.io,1,tinyvec
-any-OSI,LicenseRef-custom,,'Any OSI licence' doesn't say which,pypi,1,apsw
+any-OSI,any-OSI,,"SPDX id: any OSI-approved licence, at the licensee's choice",pypi,1,apsw
 appleple,LicenseRef-custom,,Not an SPDX id,npm,1,modal-video
 https://aka.ms/jqueryunobtrusivelicense,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,1,jquery-validation-unobtrusive
 https://aka.ms/spfx/license,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,1,@microsoft/sp-image-helper
@@ -490,7 +490,7 @@ lgpl,LGPL-3.0-only,LGPL-2.0-only;LGPL-2.1-only;LGPL-2.1-or-later;LGPL-3.0-only;L
 mit,MIT,,,npm,1,cgbi-to-png
 modified BSD,BSD-3-Clause,,,pypi,1,jobflow
 pemrouz.mit-license.org,MIT,,mit-license.org serves the MIT text,npm,1,nanosocket
-python-ldap,LicenseRef-custom,,Project-specific licence,pypi,1,python-ldap
+python-ldap,python-ldap,,SPDX has an id for the python-ldap licence,pypi,1,python-ldap
 wtfpl,WTFPL,,,npm,1,excel-to-json
 zlib,Zlib,,,npm,1,scrypt
 zlib/libpng,Zlib,,,pypi,1,pysmb

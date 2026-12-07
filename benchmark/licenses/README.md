@@ -51,10 +51,66 @@ python tests/test_license_dataset.py     # full report
 - **dangerous**: for an MIT, Apache-2.0 or closed-source project, the normaliser allows
   *depend* or *vendor* where **no** acceptable reading does.
 
-Baseline before task 2.3: **48.3% acceptable, 1 dangerous** (`Apache-2.0 WITH Commons-Clause`
-read as plain Apache-2.0). Most misses are unrecognised strings, which wheeling already treats
-as "unknown": reference only, so they're safe but unhelpful. The test fails if accuracy drops
-below the baseline or dangerous errors rise.
+## Results
+
+| | Strings | Acceptable | Exact | Dangerous |
+|---|---|---|---|---|
+| Before task 2.3 | 408 | 48.3% | 45.6% | 1 |
+| After task 2.3 | 408 | **100%** | 97.3% | **0** |
+
+The old dangerous error was `Apache-2.0 WITH Commons-Clause` read as plain Apache-2.0. The test
+fails if accuracy drops below 98% or any dangerous error appears.
+
+**That 100% flatters the normaliser**: its rules were written while looking at these strings. To
+measure how it does on strings it has never seen, two holdout sets were collected and every
+reading was reviewed by hand, using the same labelling rules, *before* any rule was changed
+because of them:
+
+| Holdout | Strings | Source | Acceptable on first sight | Dangerous |
+|---|---|---|---|---|
+| [A](holdout_a.csv) | 271 | PyPI ranks 4,001–8,000, 100 more npm topics, ~120 more Maven artifacts, crates 201–400, 12 GitHub searches | **93.0%** (252) | 0 |
+| [B](holdout_b.csv) | 262 | PyPI ranks 8,001–12,000, 90 more npm topics, crates 401–500 | **93.9%** (246) | 0 |
+
+B was reviewed after the fixes prompted by A, so B is the fairer estimate for the current rules
+on new data: **about 94%**, with no dangerous errors. Every miss was on the safe side (a stricter
+reading than the truth, usually "custom licence → reference only"). The misses showed general
+gaps, which were then fixed (A 98.9% and B 98.1% after that, but those numbers are no longer
+unseen):
+
+- unversioned names with a single SPDX version (`UPL`, `SSPLv1`), and families such as OFL and ZPL
+- licence notice wording ("or any later version", "either version 3"), dates such as "29 June 2007"
+- long SPDX expressions mistaken for pasted licence text
+- `SPDX-License-Identifier:` inside a notice, ScanCode keys (`gpl-2.0-plus`), file names (`gpl-3.0.txt`)
+
+What's left is mostly typos (`APGL3`, `GLP`, `UNLISENCED`) and strings no rule should guess
+(`GPL-3 LGPL-3 MIT`, `Not yet`). They're read as custom licences: reference only.
+
+`test_holdout_readings_never_get_looser` keeps the review useful: a reading judged acceptable may
+change, but it may never allow more reuse than the reviewed one did. Before 1.0, collect and review
+a third holdout to check the figure again.
+
+### How the normaliser reads a string
+
+The rules are in [spdx.py](../../src/wheeling/licenses/spdx.py). In order:
+
+1. **Whole-string forms**: no licence, a pasted licence text (MIT, BSD-2/3/4, Apache-2.0, GPL
+   family, ISC, Unlicense), `SPDX-License-Identifier:`, "SEE LICENSE IN …", a URL.
+2. **One licence name**: an SPDX id from the bundled
+   [SPDX list](../../src/wheeling/licenses/spdx_data.json) (deprecated ids updated), an SPDX
+   licence name in any punctuation, a short alias table, or a family rule that reads the version
+   however it's spelled (`GPLv3+`, `GNU LGPL v2.1`, `Apache2`, `BSD 3-Clause`, `MPLv2.0`).
+3. **An expression**: AND / OR / WITH with parentheses, plus `/`, `|`, `-or-`, ` + ` (OR) and
+   `,`, `;` (AND). Lower-case "and"/"or" split only when every side is a licence on its own, so
+   "Terms and Conditions" stays whole.
+4. **Otherwise** a `LicenseRef-…` custom licence (proprietary words such as EULA or "licence
+   agreement" give `Proprietary`). Both are reference only.
+
+`WITH` exceptions are kept. Classpath and GCC Runtime exceptions allow *depend*, the Universal FOSS
+exception allows it for open-source projects only, and the LLVM exception removes the Apache-2.0 /
+GPL-2.0-only conflict. Other exceptions are noted but not credited, which is the stricter reading.
+`WITH Commons-Clause` is a restriction, so it becomes `AND Commons-Clause`.
+
+To refresh the SPDX list: `python benchmark/licenses/update_spdx_data.py --spdx-dir DIR`.
 
 ## Rebuilding
 
@@ -78,6 +134,9 @@ debate:
 - Repoze, HSQLDB and Bouncy Castle licences → custom (BSD or MIT accepted)
 - `LGPLv2` → LGPL-2.1 (LGPL-2.0 accepted)
 - `Intel Simplified Software License` → custom, **not** SPDX `Intel` (a different licence)
+
+Two labels were corrected during task 2.3: `any-OSI` and `python-ldap` are SPDX ids, not custom
+licences. The holdout verdicts are the same maintainer's judgement and carry the same caveat.
 
 Found a wrong label? Open an issue with the
 [wrong licence verdict](../../.github/ISSUE_TEMPLATE/wrong-license-verdict.md) template and a source.
