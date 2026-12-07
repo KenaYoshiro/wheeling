@@ -48,6 +48,10 @@ wheeling plan "A Discord bot that summarises long threads" --stack python --lice
 
 `wheeling plan` exits with code **2** when it finds a licence conflict, so you can use it in CI.
 
+API responses are cached on disk for 24 hours, so a second run of the same plan is fast and
+doesn't eat into GitHub's rate limit. Use `--no-cache` (or `WHEELING_NO_CACHE=1`) to skip it,
+`wheeling cache clear` to empty it, and `WHEELING_CACHE_DIR` to move it.
+
 ### Licence checks on their own
 
 ```bash

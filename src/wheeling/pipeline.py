@@ -7,6 +7,8 @@ from collections.abc import Sequence
 
 import httpx
 
+from wheeling import __version__
+from wheeling.cache import CachingTransport, HttpCache, cache_disabled
 from wheeling.licenses import check_combination
 from wheeling.models import BuildPlan, Candidate, Component, ComponentPlan, Decomposition, ReuseMode
 from wheeling.reuse import evaluate_candidate
@@ -14,7 +16,14 @@ from wheeling.search import SearchProvider, default_providers
 from wheeling.trust import TrustPolicy
 
 USABLE = (ReuseMode.DEPEND, ReuseMode.VENDOR)
-USER_AGENT = "wheeling/0.1 (+https://github.com/KenaYoshiro/wheeling)"
+USER_AGENT = f"wheeling/{__version__} (+https://github.com/KenaYoshiro/wheeling)"
+
+
+def make_client(use_cache: bool = True) -> httpx.AsyncClient:
+    """HTTP client shared by all providers, with the on-disk cache unless turned off."""
+    transport = CachingTransport(HttpCache()) if use_cache and not cache_disabled() else None
+    return httpx.AsyncClient(timeout=20, headers={"User-Agent": USER_AGENT}, follow_redirects=True,
+                             transport=transport)
 
 
 def _dedupe(cands: list[Candidate]) -> list[Candidate]:
@@ -42,10 +51,9 @@ async def plan_component(component: Component, stack: str, target_license: str,
 
 async def build_plan(decomposition: Decomposition, target_license: str = "MIT",
                      providers: Sequence[SearchProvider] | None = None, limit: int = 5,
-                     policy: TrustPolicy | None = None) -> BuildPlan:
+                     policy: TrustPolicy | None = None, use_cache: bool = True) -> BuildPlan:
     """Run the full v0.1 pipeline for an already-decomposed idea."""
-    async with httpx.AsyncClient(timeout=20, headers={"User-Agent": USER_AGENT},
-                                 follow_redirects=True) as client:
+    async with make_client(use_cache) as client:
         provs = list(providers) if providers is not None else default_providers(client)
         # Run components concurrently but gently (GitHub search rate limits are tight).
         sem = asyncio.Semaphore(3)
