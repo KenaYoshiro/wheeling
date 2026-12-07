@@ -10,11 +10,12 @@ downgraded to REFERENCE because you'd own every future fix.
 
 from __future__ import annotations
 
-from wheeling.licenses import evaluate
+from wheeling.licenses import NO_RULES, LicenseRules, evaluate
 from wheeling.models import Advisory, Candidate, DependencyCheck, Evaluation, LicenseCategory, Source
 from wheeling.models import ReuseMode as M
+from wheeling.policy import DEFAULT, Policy
 from wheeling.search.base import STACK_REGISTRY
-from wheeling.trust import TrustPolicy, assess
+from wheeling.trust import BELOW_MINIMUM, assess
 
 MODE_BONUS = {M.DEPEND: 0.2, M.VENDOR: 0.12, M.REFERENCE: 0.0, M.DO_NOT_USE: -1.0}
 FALLBACK = [M.DEPEND, M.VENDOR, M.REFERENCE]
@@ -38,20 +39,25 @@ def _names(items: list[str]) -> str:
     return ", ".join(items[:NAMED]) + more
 
 
-def _dependency_reasons(deps: DependencyCheck, version: str | None, target_license: str) -> tuple[bool, list[str]]:
-    """(blocked, reasons): blocked when a dependency's licence doesn't let your project depend on it."""
-    blocking, unknown = [], []
+def _dependency_reasons(deps: DependencyCheck, version: str | None, target_license: str,
+                        rules: LicenseRules = NO_RULES) -> tuple[bool, list[str]]:
+    """(blocked, reasons): blocked when a dependency's licence doesn't let your project depend on it,
+    or your policy rules it out."""
+    blocking, banned, unknown = [], [], []
     for d in deps.dependencies:
-        v = evaluate(d.license, target_license)
         label = " ".join(filter(None, [d.name, d.version]))
+        detail = f"{label} ({d.license}{'' if d.direct else ', indirect'})"
+        v = evaluate(d.license, target_license, rules)
         if v.category in (LicenseCategory.NONE, LicenseCategory.UNKNOWN):
             unknown.append(label)
         elif M.DEPEND not in v.allowed_modes:
-            blocking.append(f"{label} ({d.license}{'' if d.direct else ', indirect'})")
+            (blocking if M.DEPEND not in evaluate(d.license, target_license).allowed_modes else banned).append(detail)
     reasons = []
     if blocking:
         reasons.append(f"Depends on {_names(blocking)}, which a {target_license} project can't depend on: "
                        "reference only.")
+    if banned:
+        reasons.append(f"Depends on {_names(banned)}, which your policy doesn't allow: reference only.")
     if unknown:
         one = len(unknown) == 1
         reasons.append(f"No recognised licence for {len(unknown)} dependenc{'y' if one else 'ies'} "
@@ -61,11 +67,11 @@ def _dependency_reasons(deps: DependencyCheck, version: str | None, target_licen
     elif deps.approximate:
         reasons.append(f"Dependencies are from {deps.version}, the newest release deps.dev has resolved; "
                        f"{version or 'the latest version'} may differ.")
-    return bool(blocking), reasons
+    return bool(blocking or banned), reasons
 
 
 def evaluate_candidate(c: Candidate, stack: str, target_license: str,
-                       policy: TrustPolicy | None = None, license_raw: object = AS_REPORTED,
+                       policy: Policy | None = None, license_raw: object = AS_REPORTED,
                        advisories: list[Advisory] | None = None,
                        dependencies: DependencyCheck | None = None) -> Evaluation:
     """Score one candidate.
@@ -75,10 +81,12 @@ def evaluate_candidate(c: Candidate, stack: str, target_license: str,
     vulnerabilities in its latest version: a critical one with no fixed release means do not use;
     other high or critical ones lower the score. ``dependencies`` is its dependency tree: a
     dependency your project can't depend on (GPL for an MIT project, say) makes it reference only.
+    ``policy`` adds your licence rules and health minimums (wheeling.toml).
     """
+    policy = policy or DEFAULT
     raw = c.license_raw if license_raw is AS_REPORTED else license_raw
-    lic = evaluate(raw if isinstance(raw, str) else None, target_license)
-    trust = assess(c, policy)
+    lic = evaluate(raw if isinstance(raw, str) else None, target_license, policy.rules)
+    trust = assess(c, policy.trust)
     reasons: list[str] = []
 
     want = preferred_mode(c, stack)
@@ -92,11 +100,15 @@ def evaluate_candidate(c: Candidate, stack: str, target_license: str,
             reasons.append("Unmaintained: downgraded to reference only.")
         mode = M.REFERENCE
 
+    if any(f.startswith(BELOW_MINIMUM) for f in trust.flags) and mode in (M.DEPEND, M.VENDOR):
+        reasons.append("Below your policy's minimum adoption: reference only.")
+        mode = M.REFERENCE
+
     if lic.category == LicenseCategory.SOURCE_AVAILABLE:
         mode = M.DO_NOT_USE if c.source != Source.GITHUB else M.REFERENCE
 
     if dependencies is not None:
-        blocked, notes = _dependency_reasons(dependencies, c.latest_version, target_license)
+        blocked, notes = _dependency_reasons(dependencies, c.latest_version, target_license, policy.rules)
         reasons += notes
         if blocked and mode in (M.DEPEND, M.VENDOR):
             mode = M.REFERENCE

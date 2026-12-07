@@ -99,6 +99,25 @@ After picks are chosen, wheeling checks:
 
 Errors make `wheeling plan` exit with code 2.
 
+## Your own policy (`wheeling.toml`)
+
+Organisations often have rules stricter or looser than the defaults above. A policy file
+(`wheeling.toml`, or `[tool.wheeling]` in `pyproject.toml`; see the
+[example](../examples/wheeling.toml)) adjusts them:
+
+| Setting | Effect |
+|---|---|
+| `[licenses] deny` | Licences matching these SPDX ids or patterns (`AGPL-*`) are reference only. For `A OR B`, the other option can still be used. Applies to dependencies too. |
+| `[licenses] allow` | If set, every licence that doesn't match is reference only. Deny wins over allow. |
+| `[project] internal_only` | The project is never distributed, so the GPL family may be depended on or copied, with a warning that distributing it later changes that. Distribution-only conflicts in the combination check become warnings. AGPL is unchanged: its obligations are triggered by network use. |
+| `[project] license` | The default for `--license`. |
+| `[health] min_stars`, `min_monthly_downloads` | Candidates below the minimum are reference only. Each source is judged on what it reports: stars for GitHub repositories, downloads for packages. |
+| `[health] max_age_days` | Candidates inactive for longer are reference only (default 730). |
+
+Patterns are matched case-insensitively against the licence id without its `WITH` exception.
+Every pattern must match a real SPDX id, so a typo such as `MTI` is an error rather than a rule
+that silently matches nothing.
+
 ## Known limits (help wanted)
 
 - Licence data comes from metadata, not from scanning the files. Repos with mixed licences or

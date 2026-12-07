@@ -180,6 +180,8 @@ class BuildPlan(BaseModel):
         description="Searches or licence checks that failed (rate limits, timeouts). Non-empty means the plan "
                     "may be incomplete",
     )
+    policy: dict | None = Field(
+        None, description="The policy file applied (wheeling.toml): its path, a summary and its settings")
     generated_at: datetime = Field(default_factory=utcnow)
     disclaimer: str = (
         "Automated licence analysis is a starting point, not legal advice. "

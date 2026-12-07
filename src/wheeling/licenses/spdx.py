@@ -656,6 +656,11 @@ def parse(raw: str | None) -> ParsedLicense:
     return ParsedLicense(alternatives, list(dict.fromkeys(warnings)))
 
 
+def known_ids() -> set[str]:
+    """Every SPDX licence id in the bundled list, plus the pseudo-ids the normaliser produces."""
+    return set(_LICENSES) | set(_PSEUDO.values())
+
+
 def base(lic: str) -> str:
     """The licence without its exception: 'GPL-2.0-only WITH Classpath-exception-2.0' -> 'GPL-2.0-only'."""
     return lic.split(" WITH ", 1)[0]

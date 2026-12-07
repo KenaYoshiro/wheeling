@@ -10,6 +10,7 @@
 
 | Stage | Module | Input → Output |
 |---|---|---|
+| 0. Policy | `policy.py` | `wheeling.toml` → `Policy` (licence rules for stage 3a and 5, health minimums for 3b) |
 | 1. Decompose | `decompose.py` | idea + stack → `Decomposition` (list of `Component`) |
 | 2. Search | `search/` | `Component` → `Candidate[]` (one provider per source) |
 | 3a. Licence | `licenses/` | licence string + your licence → `LicenseVerdict` (allowed modes, obligations, warnings) |
