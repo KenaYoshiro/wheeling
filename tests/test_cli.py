@@ -100,3 +100,25 @@ def test_plan_prints_warnings(tmp_path, monkeypatch):
     assert r.exit_code == 0
     assert "search incomplete (6 warning(s))" in r.output
     assert "rate-limited for 'auth'" in r.output
+
+
+def test_plan_prints_picks_table(tmp_path, monkeypatch):
+    from wheeling.models import Candidate, Source
+
+    class OneHit(EmptyProvider):
+        async def search(self, component, stack, limit=5):
+            if component.id != "auth":
+                return []
+            return [Candidate(source=Source.PYPI, name="PyJWT", url="https://x", license_raw="MIT",
+                              monthly_downloads=10_000_000, is_package=True)]
+
+    async def fake_build_plan(d, target_license="MIT", limit=5, use_cache=True, **kw):
+        return await build_plan(d, target_license, providers=[OneHit()], limit=limit)
+
+    monkeypatch.setattr(cli, "build_plan", fake_build_plan)
+    r = runner.invoke(cli.app, ["plan", "--components", str(EXAMPLE), "--out", str(tmp_path / "p")])
+    lines = r.stdout.splitlines()
+    assert lines[0].split() == ["COMPONENT", "PICK", "HOW", "LICENCE"]
+    auth = next(line for line in lines if line.startswith("User authentication"))
+    assert auth.split()[-3:] == ["PyJWT", "depend", "MIT"]
+    assert any(line.startswith("PDF invoice rendering") and "write it" in line for line in lines)

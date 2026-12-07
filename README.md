@@ -8,12 +8,14 @@ Coding agents tend to write everything themselves. `wheeling` takes a project id
 into components, searches GitHub, PyPI and npm for each one, **checks licences and project
 health**, and tells you what to reuse (and *how*) and what you actually have to write.
 
+![wheeling demo: a reuse plan for an invoicing SaaS, then a licence conflict caught](https://raw.githubusercontent.com/KenaYoshiro/wheeling/main/docs/demo.gif)
+
 ```
 Your idea ─► Decompose ─► Search ─► Licence + health check ─► Reuse mode ─► Build plan
                                                                            (+ integrate, v0.4)
 ```
 
-> Status: **pre-alpha (v0.1)**. The plan stage works; automatic integration is on the [roadmap](ROADMAP.md).
+> Status: **pre-alpha (v0.1)**, [on PyPI](https://pypi.org/project/wheeling/). The plan stage works; automatic integration is on the [roadmap](ROADMAP.md).
 > The full path to 1.0 is in the [release plan](docs/RELEASE_PLAN.md).
 
 ### Not to be confused with Python wheels
@@ -35,18 +37,21 @@ wheel: reusing existing open source instead of generating it again.
 ## Quick start
 
 ```bash
-pip install -e ".[all]"          # from a clone; PyPI release coming
-export GITHUB_TOKEN=ghp_...       # optional, raises GitHub search rate limits
+pip install "wheeling[all]"       # or just `wheeling` for the CLI without LLM/MCP extras
+export GITHUB_TOKEN=github_pat_...  # optional: raises GitHub search limits (no permissions needed)
 
 # No LLM needed: use a hand-written component list
+# (examples/invoicing-saas.yaml is in this repo)
 wheeling plan --components examples/invoicing-saas.yaml --license MIT
-# -> wheeling-plan.md (human report) + wheeling-plan.json (machine-readable)
+# -> a table of picks in the terminal, plus wheeling-plan.md (report) and wheeling-plan.json
 
 # Let Claude decompose the idea (needs ANTHROPIC_API_KEY)
 wheeling plan "A Discord bot that summarises long threads" --stack python --license Apache-2.0
 ```
 
 `wheeling plan` exits with code **2** when it finds a licence conflict, so you can use it in CI.
+If a search fails (for example GitHub's rate limit), the plan says so in a *Search incomplete*
+section instead of quietly showing fewer results.
 
 API responses are cached on disk for 24 hours, so a second run of the same plan is fast and
 doesn't eat into GitHub's rate limit. Use `--no-cache` (or `WHEELING_NO_CACHE=1`) to skip it,
@@ -78,13 +83,20 @@ decomposition itself, so the MCP server needs no API key.
 ## Example output
 
 ```
-| Component             | Pick       | How       | Licence      |
-|-----------------------|------------|-----------|--------------|
-| Web API framework     | fastapi    | 📦 depend | MIT          |
-| User authentication   | PyJWT      | 📦 depend | MIT          |
-| PDF invoice rendering | weasyprint | 📦 depend | BSD-3-Clause |
-| Background jobs       | rq         | 📦 depend | BSD-2-Clause |
+$ wheeling plan --components examples/invoicing-saas.yaml --license MIT
+COMPONENT              PICK          HOW     LICENCE
+Web API framework      fastapi       depend  MIT
+User authentication    PyJWT         depend  MIT
+PDF invoice rendering  weasyprint    depend  BSD-3-Clause
+Transactional email    fastapi-mail  depend  MIT
+Background jobs        rq            depend  BSD-2-Clause
+Payment links          stripe        depend  MIT
+
+6/6 components reusable · 0 licence conflict(s) · wrote wheeling-plan.md and wheeling-plan.json
 ```
+
+The Markdown report adds health signals (downloads, stars, last activity), alternatives,
+projects to read but not copy, and the licence obligations you take on.
 
 ## How it works
 

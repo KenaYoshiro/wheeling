@@ -10,6 +10,7 @@ import typer
 from wheeling import __version__
 from wheeling.decompose import AnthropicDecomposer, load_components
 from wheeling.licenses import check_combination, evaluate
+from wheeling.models import BuildPlan
 from wheeling.pipeline import build_plan
 from wheeling.report import to_markdown
 
@@ -71,12 +72,27 @@ def plan(
     out.with_suffix(".json").write_text(result.model_dump_json(indent=2))
     out.with_suffix(".md").write_text(to_markdown(result))
     errors = sum(1 for i in result.compatibility if i.severity == "error")
+    typer.echo(picks_table(result))
     for w in result.warnings:
         typer.echo(f"⚠️  {w}", err=True)
     incomplete = f" · ⚠️ search incomplete ({len(result.warnings)} warning(s))" if result.warnings else ""
     typer.echo(f"{len(result.reused)}/{len(result.components)} components reusable · "
                f"{errors} licence conflict(s){incomplete} · wrote {out}.md and {out}.json")
     raise typer.Exit(code=2 if errors else 0)
+
+
+def picks_table(result: BuildPlan) -> str:
+    """Compact terminal view of the plan: one line per component."""
+    rows = [("COMPONENT", "PICK", "HOW", "LICENCE")]
+    for cp in result.components:
+        if cp.pick:
+            rows.append((cp.component.name, cp.pick.candidate.name, cp.pick.reuse_mode.value,
+                         cp.pick.license.expression or "none"))
+        else:
+            rows.append((cp.component.name, "-", "write it", "-"))
+    widths = [max(len(r[i]) for r in rows) for i in range(3)]
+    return "\n".join("  ".join(cell.ljust(w) for cell, w in zip(r[:3], widths, strict=True)) + "  " + r[3]
+                     for r in rows) + "\n"
 
 
 @lic_app.command("check")

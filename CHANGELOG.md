@@ -12,10 +12,13 @@ changes; each one is called out below.
   "Search incomplete" section in the Markdown report, and a note in the CLI summary list
   rate limits, timeouts and server errors, so an empty result is no longer mistaken for
   "nothing exists". MCP agents see the same section.
+- `wheeling plan` prints a compact table of picks in the terminal.
+- Demo GIF in the README (`docs/demo.tape` re-records it with vhs).
 
 ### Changed
 - After GitHub reports a rate limit, the rest of the run skips GitHub until the limit resets
   instead of sending requests that would also fail.
+- README quick start installs from PyPI.
 
 ## [0.1.1] - 2026-12-07
 
