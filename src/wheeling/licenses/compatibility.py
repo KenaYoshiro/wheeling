@@ -292,6 +292,11 @@ def check_combination(picks: list[tuple[str, str | None]], target: str = "MIT",
         pair = frozenset({l1, l2})
         if _LLVM in (_exception(x1), _exception(x2)) and pair == frozenset({"Apache-2.0", "GPL-2.0-only"}):
             continue
+        # A linking exception on the copyleft side (GPL-2.0 WITH Classpath-exception, the JDK's own
+        # licence) leaves the other components' licences alone when you depend on it unchanged.
+        if any(spdx.category(spdx.base(x)) in (C.STRONG_COPYLEFT, C.WEAK_COPYLEFT)
+               and _exception(x) in LINKING_EXCEPTIONS and not LINKING_EXCEPTIONS[_exception(x)][1] for x in (x1, x2)):
+            continue
         if l1 == l2 or pair in seen or pair not in INCOMPATIBLE_PAIRS:
             continue
         seen.add(pair)

@@ -39,7 +39,8 @@ Rules:
 - keywords: 2-4 short search terms a developer would type into GitHub search.
 - suggested_packages: up to 4 well-known {stack} packages you are confident exist. Leave the
   list empty if unsure; every name will be verified and invented names are discarded.
-  For Go, give full module paths (github.com/spf13/cobra).
+  For Go, give full module paths (github.com/spf13/cobra); for Java and Kotlin, groupId:artifactId
+  (com.squareup.okhttp3:okhttp).
 - must_have: false for nice-to-have features.
 
 Stack: {stack}

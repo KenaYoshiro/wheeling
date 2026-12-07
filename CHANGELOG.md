@@ -22,6 +22,16 @@ changes; each one is called out below.
   Dependencies are the modules the release's `go.mod` requires (since Go 1.17 that includes the
   indirect ones; older files are marked as possibly incomplete), with licences from deps.dev.
   Advisories use OSV's `Go` ecosystem. Go benchmark idea (`go-api`).
+- Maven Central for Java and Kotlin projects (`--stack java`, `--stack kotlin`). Artifacts are
+  found with Maven Central's search API (central.sonatype.com, falling back to search.maven.org)
+  and suggested `groupId:artifactId` coordinates are verified. The latest stable release, licence
+  and source repository come from deps.dev, else from Maven Central's `maven-metadata.xml` and
+  the POM (following up to three parent POMs). Several POM licences are read as a choice (OR), as
+  Maven's POM reference defines them. Maven publishes no download counts, so a search hit is kept
+  only if its repository has at least 20 stars. Dependencies come from deps.dev's resolved tree;
+  Maven projects vendored from GitHub are read from their `pom.xml` (Gradle builds aren't).
+  Advisories use OSV's `Maven` ecosystem. Java benchmark idea (`java-reports`), with an AGPL trap
+  (iText).
 
 ### Changed
 - A GitHub repository is no longer listed alongside a package from the same search that comes
@@ -30,6 +40,11 @@ changes; each one is called out below.
 - The GitHub and Go providers share one GitHub search request per component.
 
 ### Fixed
+- A GPL licence with a linking exception (`GPL-2.0-only WITH Classpath-exception-2.0`, the JDK's
+  own licence) no longer conflicts with Apache-2.0 in the combination check; you depend on it
+  unchanged, so it leaves the other licences alone.
+- Licence names: "GNU General Public License, version 2 (GPL2), with the classpath exception" keeps
+  its exception, and the Bouncy Castle Licence is read as MIT (it is the MIT text).
 - A deps.dev answer with no nodes and an error (an unresolved version) is no longer read as
   "no dependencies".
 - Versions with build metadata containing a hyphen (`1.2.3+spec-1.1.0`) are no longer treated as
