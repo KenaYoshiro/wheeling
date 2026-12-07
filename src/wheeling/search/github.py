@@ -30,10 +30,7 @@ class GitHubSearch:
         self._limited_until = 0.0  # after a rate-limit response, skip GitHub until this time
 
     def _headers(self) -> dict[str, str]:
-        h = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
-        if self.token:
-            h["Authorization"] = f"Bearer {self.token}"
-        return h
+        return _headers(self.token)
 
     async def search(self, component: Component, stack: str, limit: int = 5) -> list[Candidate]:
         q = f"{query_terms(component)} archived:false fork:false"
@@ -96,6 +93,58 @@ class GitHubSearch:
             log.warning("GitHub search failed for %s: %s", component.id, reason)
         self.issues.append(f"GitHub search failed for '{component.id}' ({reason}), so it has no GitHub results.")
         return []
+
+
+class RepoLicenseLookup:
+    """Which licence GitHub detects in a repository's LICENSE file (GET /repos/{owner}/{repo}/license).
+
+    Uses GitHub's core API (60 requests/hour without a token, 5,000 with one), separate from the
+    search limit. Like the search providers it never raises: failures go to ``issues``.
+    """
+
+    def __init__(self, client: httpx.AsyncClient, token: str | None = None):
+        self.client = client
+        self.token = token or os.getenv("GITHUB_TOKEN") or os.getenv("GH_TOKEN")
+        self.issues: list[str] = []
+        self._limited_until = 0.0
+
+    async def license(self, owner: str, name: str) -> tuple[bool, str | None]:
+        """(checked, spdx_id). spdx_id is None when the repository has no licence file, and
+        "NOASSERTION" when it has one GitHub can't identify. checked is False if the lookup failed."""
+        if time.time() < self._limited_until:
+            return False, None
+        try:
+            r = await self.client.get(f"{API}/repos/{owner}/{name}/license", headers=_headers(self.token))
+        except httpx.HTTPError as e:
+            return self._failed(owner, name, type(e).__name__)
+        if r.status_code == 404:
+            return True, None
+        if _is_rate_limited(r):
+            wait = _wait_seconds(r)
+            self._limited_until = time.time() + (wait if wait is not None else 60)
+            hint = "" if self.token else " Set GITHUB_TOKEN to raise the limit."
+            self.issues.append("GitHub's API limit was reached, so some picks' repository licences weren't "
+                               f"compared with their registry licence.{hint}")
+            return False, None
+        if r.status_code != 200:
+            return self._failed(owner, name, f"HTTP {r.status_code}")
+        try:
+            return True, (r.json().get("license") or {}).get("spdx_id") or "NOASSERTION"
+        except (ValueError, AttributeError):
+            return self._failed(owner, name, "invalid JSON")
+
+    def _failed(self, owner: str, name: str, reason: str) -> tuple[bool, None]:
+        log.warning("GitHub licence lookup failed for %s/%s: %s", owner, name, reason)
+        self.issues.append(f"Couldn't read the repository licence of {owner}/{name} ({reason}), so it wasn't "
+                           "compared with the registry licence.")
+        return False, None
+
+
+def _headers(token: str | None) -> dict[str, str]:
+    h = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
+    if token:
+        h["Authorization"] = f"Bearer {token}"
+    return h
 
 
 def _is_rate_limited(r: httpx.Response) -> bool:

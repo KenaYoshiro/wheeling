@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from wheeling.models import Component, Source
-from wheeling.search.registries import NpmSearch, PyPISearch, _license_from_info
+from wheeling.search.registries import NpmSearch, PyPISearch, _license_from_info, _page_url, _project_urls, _repository
 
 
 def comp(suggested=(), keywords=("pdf",)):
@@ -33,6 +33,7 @@ async def test_pypi_verifies_suggested_package(respx_mock, recorded, pypistats):
     assert c.name == "PyJWT" and c.latest_version == "2.10.1"
     assert c.license_raw == "MIT"
     assert c.url == "https://github.com/jpadilla/pyjwt"
+    assert c.repository == "https://github.com/jpadilla/pyjwt"
     assert c.monthly_downloads == 98_000_000
     assert c.last_activity.year == 2026
 
@@ -50,6 +51,7 @@ async def test_pypi_full_licence_text_falls_back_to_classifier(respx_mock, recor
     [c] = await run(PyPISearch, comp(["rq"]), "python")
     assert c.license_raw == "License :: OSI Approved :: BSD License"
     assert c.url == "https://pypi.org/project/rq/"  # no project_urls
+    assert c.repository is None
     assert c.last_activity is None  # no files uploaded
 
 
@@ -117,6 +119,8 @@ async def test_npm_search_results(respx_mock, recorded, npm_downloads):
     assert route.calls.last.request.url.params["size"] == "4"
     assert [c.name for c in results] == ["pdfkit", "pdf-lib"]
     assert results[0].url == "https://github.com/foliojs/pdfkit"
+    assert results[0].repository == "https://github.com/foliojs/pdfkit"
+    assert results[1].repository is None
     assert results[1].url == "https://www.npmjs.com/package/pdf-lib"  # no repository link
     assert all(c.source == Source.NPM and c.monthly_downloads == 1_200_000 for c in results)
 
@@ -200,3 +204,21 @@ async def test_npm_lookup_failure_is_an_issue(respx_mock, npm_downloads):
         npm = NpmSearch(client)
         await npm.search(comp(["broken"]), "node")
     assert npm.issues == ["npm lookup failed for 'broken' (HTTPStatusError), so it couldn't be checked."]
+
+
+@pytest.mark.parametrize("info,url,repository", [
+    # real shapes: label case and naming vary; the repo may only appear in an issues/changelog link
+    ({"project_urls": {"Code": "https://github.com/Kozea/WeasyPrint", "Homepage": "https://weasyprint.org/"}},
+     "https://github.com/Kozea/WeasyPrint", "https://github.com/Kozea/WeasyPrint"),
+    ({"project_urls": {"homepage": "https://python-rq.org/", "repository": "https://github.com/rq/rq/"}},
+     "https://github.com/rq/rq/", "https://github.com/rq/rq/"),
+    ({"project_urls": {"homepage": "https://stripe.com/",
+                       "issues": "https://github.com/stripe/stripe-python/issues"}},
+     "https://stripe.com/", "https://github.com/stripe/stripe-python"),
+    ({"home_page": "https://github.com/a/b", "project_urls": None}, "https://github.com/a/b", "https://github.com/a/b"),
+    ({"project_urls": {"Homepage": "https://example.org"}}, "https://example.org", None),
+])
+def test_pypi_repository_and_url(info, url, repository):
+    urls = _project_urls(info)
+    assert _repository(urls) == repository
+    assert _page_url(urls, _repository(urls)) == url

@@ -57,6 +57,9 @@ def plan(
     out: Path = typer.Option(Path("wheeling-plan"), "--out", "-o", help="Output path without extension"),
     limit: int = typer.Option(5, help="Candidates per provider per component"),
     no_cache: bool = typer.Option(False, "--no-cache", help="Skip the on-disk HTTP cache for this run"),
+    no_repo_check: bool = typer.Option(False, "--no-repo-check",
+                                       help="Don't compare picks' registry licences with their repository's "
+                                            "LICENSE file (saves GitHub API requests)"),
 ) -> None:
     """Build a reuse plan: components, vetted picks, licence check, what's left to write."""
     if components:
@@ -68,7 +71,8 @@ def plan(
         raise typer.BadParameter("Give an idea or --components FILE")
 
     typer.echo(f"Searching for {len(d.components)} components…", err=True)
-    result = asyncio.run(build_plan(d, target_license=license, limit=limit, use_cache=not no_cache))
+    result = asyncio.run(build_plan(d, target_license=license, limit=limit, use_cache=not no_cache,
+                                    check_repo_licences=not no_repo_check))
     out.with_suffix(".json").write_text(result.model_dump_json(indent=2))
     out.with_suffix(".md").write_text(to_markdown(result))
     errors = sum(1 for i in result.compatibility if i.severity == "error")

@@ -26,6 +26,7 @@ Short checklist. For the detailed plan to 1.0 (tasks, acceptance criteria, effor
 - [ ] File-level licence scan of vendored code (ScanCode toolkit)
 - [x] Licence normaliser measured on 408 labelled strings plus two holdout reviews (100% / ~94% on unseen strings, 0 dangerous)
 - [x] Handle `WITH` exceptions properly (Classpath, LLVM, GCC runtime)
+- [x] Compare each pick's registry licence with its repository's LICENSE file
 - [ ] Generate `THIRD_PARTY_NOTICES.md` for picks
 - [ ] Tell "finished" packages (stable, rarely updated) apart from abandoned ones
 - [ ] Configurable policy file (`wheeling.toml`: banned licences, minimum stars, max age)

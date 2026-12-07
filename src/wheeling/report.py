@@ -28,7 +28,7 @@ def to_markdown(plan: BuildPlan) -> str:
 
     if plan.warnings:
         L += ["## ⚠️ Search incomplete", "",
-              "Some searches failed, so better candidates may be missing. Re-run later to fill the gaps.", ""]
+              "Some searches or checks failed, so better candidates may be missing. Re-run later to fill the gaps.", ""]
         L += [f"- {w}" for w in plan.warnings] + [""]
 
     errors = [i for i in plan.compatibility if i.severity == "error"]

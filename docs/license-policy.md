@@ -50,6 +50,22 @@ SPDX expressions. The method and its measured accuracy are in
 `WITH Commons-Clause` isn't an exception but an extra restriction, so it's read as
 `AND Commons-Clause` (source-available: reference only).
 
+## Registry vs repository licence
+
+Registry metadata (PyPI, npm) is written by hand and can be wrong or out of date; the LICENSE file
+in the repository is the actual grant. For each package that would become a pick, wheeling asks
+GitHub which licence it detects in the repository (up to 3 checks per component; one GitHub API
+request each, cached for 24 h; `--no-repo-check` turns it off).
+
+| Registry | Repository | What wheeling does |
+|---|---|---|
+| A licence | The same family (`GPL-3.0-or-later` vs GitHub's `GPL-3.0`), or one option of a dual licence | Nothing |
+| A licence | A different licence | ⚠️ "Licence mismatch". Both apply (`registry AND repository`) until you check, so the pick may change. |
+| Nothing, or only "SEE LICENSE IN …" | A licence | The repository's licence is used, with a note. |
+| A licence | No licence file, or one GitHub can't identify | A note; the registry licence is used. |
+
+GitHub reads the repository root. For a package in a monorepo subfolder the note says so.
+
 ## Combination check
 
 After picks are chosen, wheeling checks:

@@ -17,6 +17,14 @@ changes; each one is called out below.
   library; the Universal FOSS exception allows it for open-source projects; the LLVM exception
   removes the Apache-2.0 / GPL-2.0-only conflict.
 - Holdout reviews of 533 more licence strings (`benchmark/licenses/holdout_*.csv`).
+- Registry vs repository licence check (task 2.4). Each package pick's registry licence is compared
+  with the LICENSE file GitHub detects in its repository:
+  - A mismatch is a warning, and both licences apply until you check, so the pick may change.
+  - A package with no licence metadata gets its repository's licence.
+  - `--no-repo-check` turns the check off.
+  - Plans show the result as `repo_license`.
+- Candidates have a `repository` field. PyPI repository links are found under any label (`Code`,
+  `repository`, `Source`…) or taken from an issues/changelog link.
 
 ### Changed
 - Licence normaliser rewritten (task 2.3). It now:

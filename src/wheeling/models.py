@@ -55,6 +55,7 @@ class Candidate(BaseModel):
     url: str
     description: str = ""
     license_raw: str | None = Field(None, description="Licence string exactly as the source reported it")
+    repository: str | None = Field(None, description="Source repository URL, when the registry gives one")
     stars: int | None = None
     monthly_downloads: int | None = None
     last_activity: datetime | None = None
@@ -108,6 +109,9 @@ class Evaluation(BaseModel):
     reuse_mode: ReuseMode
     score: float
     reasons: list[str] = Field(default_factory=list)
+    repo_license: str | None = Field(
+        None, description="Licence GitHub detects in the source repository's LICENSE file, when it was checked "
+                          "('none' if there is no licence file)")
 
 
 # --------------------------------------------------------------------------- #
@@ -136,7 +140,8 @@ class BuildPlan(BaseModel):
     obligations: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(
         default_factory=list,
-        description="Searches that failed (rate limits, timeouts). Non-empty means the plan may be incomplete",
+        description="Searches or licence checks that failed (rate limits, timeouts). Non-empty means the plan "
+                    "may be incomplete",
     )
     generated_at: datetime = Field(default_factory=utcnow)
     disclaimer: str = (
