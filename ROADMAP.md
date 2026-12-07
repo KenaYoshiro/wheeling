@@ -30,7 +30,7 @@ Short checklist. For the detailed plan to 1.0 (tasks, acceptance criteria, effor
 - [x] Generate `THIRD_PARTY_NOTICES.md` for picks and their dependencies
 - [x] Tell "finished" packages (stable, rarely updated) apart from abandoned ones
 - [x] Configurable policy file (`wheeling.toml`: allowed and banned licences, internal-only use, minimum stars and downloads, max age)
-- [ ] More decomposers (OpenAI-compatible, local models via Ollama)
+- [x] More decomposers (OpenAI-compatible, local models via Ollama)
 
 ## v0.3: More ecosystems
 - [ ] More sources: crates.io, Go modules, Maven Central, GitLab, Codeberg

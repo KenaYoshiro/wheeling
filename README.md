@@ -39,7 +39,7 @@ wheel: reusing existing open source instead of generating it again.
 ## Quick start
 
 ```bash
-pip install "wheeling[all]"       # or just `wheeling` without the Claude decomposer
+pip install "wheeling[all]"       # or just `wheeling`: no Claude SDK, the OpenAI-compatible provider still works
 export GITHUB_TOKEN=github_pat_...  # optional: raises GitHub search limits (no permissions needed)
 
 # No LLM needed: use a hand-written component list
@@ -49,7 +49,15 @@ wheeling plan --components examples/invoicing-saas.yaml --license MIT
 
 # Let Claude decompose the idea (needs ANTHROPIC_API_KEY)
 wheeling plan "A Discord bot that summarises long threads" --stack python --license Apache-2.0
+
+# …or any OpenAI-compatible model: OpenAI (OPENAI_API_KEY), or a local one with Ollama
+wheeling plan "A Discord bot that summarises long threads" --provider openai --model qwen3 \
+  --base-url http://localhost:11434/v1
 ```
+
+`--provider`, `--model` and `--base-url` can also be set with `WHEELING_PROVIDER`, `WHEELING_MODEL`
+and `OPENAI_BASE_URL`. LM Studio, vLLM, LiteLLM and other servers with an OpenAI-compatible
+`/chat/completions` endpoint work the same way as Ollama.
 
 `wheeling plan` exits with code **2** when it finds a licence conflict, so you can use it in CI.
 If a search fails (for example GitHub's rate limit), the plan says so in a *Search incomplete*
