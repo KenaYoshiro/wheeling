@@ -18,6 +18,7 @@ from wheeling.models import BuildPlan, Candidate, Component, ComponentPlan, Deco
 from wheeling.policy import DEFAULT, Policy
 from wheeling.reuse import AS_REPORTED, evaluate_candidate
 from wheeling.search import SearchProvider, default_providers
+from wheeling.search.base import STACK_REGISTRY
 from wheeling.search.github import RepoLookup
 
 USABLE = (ReuseMode.DEPEND, ReuseMode.VENDOR)
@@ -70,7 +71,12 @@ async def _verify(e: Evaluation, stack: str, target_license: str, policy: Policy
     repo = github_repo(c.repository or c.url) if c.source != Source.GITHUB else None
     repo_task = checks.repo.repo(repo[0], repo[1]) if checks.repo and repo else _value(None)
     osv_task = checks.osv.advisories(c.source, c.name, c.latest_version) if checks.osv else _value(None)
-    deps_task = checks.deps.check(c.source, c.name, c.latest_version) if checks.deps else _value(None)
+    if checks.deps is None:
+        deps_task = _value(None)
+    elif c.source == Source.GITHUB and (gh := github_repo(c.url)):
+        deps_task = checks.deps.check_repo(gh[0], gh[1], STACK_REGISTRY.get(stack.lower()))
+    else:
+        deps_task = checks.deps.check(c.source, c.name, c.latest_version)
     info, advisories, dependencies = await asyncio.gather(repo_task, osv_task, deps_task)
 
     license_raw: object = AS_REPORTED

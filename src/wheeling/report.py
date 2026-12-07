@@ -36,6 +36,8 @@ def _dependency_line(d: DependencyCheck) -> str:
     counts = Counter(x.license or "no licence found" for x in d.dependencies)
     lics = ", ".join(f"{lic} ×{n}" if n > 1 else lic for lic, n in counts.most_common())
     scope = f"{len(d.dependencies)} ({direct} direct)" if d.source == "deps.dev" else f"{direct} direct"
+    if d.source == "repository":
+        scope += f" (from {d.manifest})"
     return f"Dependencies: {scope}, licensed {lics}."
 
 

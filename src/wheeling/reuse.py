@@ -64,6 +64,9 @@ def _dependency_reasons(deps: DependencyCheck, version: str | None, target_licen
                        f"({_names(unknown)}); check {'it' if one else 'them'} before you ship.")
     if deps.source == "registry":
         reasons.append("Only direct dependencies were checked: deps.dev has no dependency tree for this package.")
+    elif deps.source == "repository":
+        reasons.append(f"Only the direct dependencies in its {deps.manifest} were checked; their own "
+                       "dependencies weren't.")
     elif deps.approximate:
         reasons.append(f"Dependencies are from {deps.version}, the newest release deps.dev has resolved; "
                        f"{version or 'the latest version'} may differ.")

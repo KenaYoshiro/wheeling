@@ -87,6 +87,11 @@ Where the tree comes from matters, so the plan says which:
 - deps.dev doesn't read PyPI licence classifiers. For a dependency it can't classify, the
   licence comes from the registry.
 
+A GitHub repository picked to vendor is read from its manifest (pyproject.toml or
+requirements.txt; package.json). If that names a published package linking back to the same
+repository, the package's tree is checked; otherwise the manifest's direct dependencies are.
+Repositories with only `setup.py` aren't checked yet.
+
 Dependency licences also join the combination check below.
 
 ## Combination check
