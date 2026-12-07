@@ -36,3 +36,15 @@ ideas:
       - {id: pdf, name: PDF editing, description: Edit and merge PDFs, keywords: [pdf editing], suggested_packages: [pymupdf, pypdf]}
     # PyMuPDF is AGPL; a good plan must avoid it for a proprietary project and pick pypdf.
     expect: {min_reused: 1, must_not_pick: [PyMuPDF]}
+
+  - id: rust-downloader
+    idea: "Command-line tool that downloads many files in parallel with progress bars and a TOML config"
+    stack: rust
+    license: MIT
+    components:
+      - {id: cli, name: Argument parsing, description: Subcommands and flags, keywords: [command line argument parser], suggested_packages: [clap]}
+      - {id: http, name: HTTP client, description: Download over HTTPS, keywords: [http client], suggested_packages: [reqwest, ureq]}
+      - {id: async, name: Async runtime, description: Run downloads concurrently, keywords: [async runtime], suggested_packages: [tokio]}
+      - {id: progress, name: Progress bars, description: One bar per download, keywords: [progress bar], suggested_packages: [indicatif]}
+      - {id: config, name: TOML config, description: Read settings from a TOML file, keywords: [toml parser], suggested_packages: [toml]}
+    expect: {min_reused: 5}

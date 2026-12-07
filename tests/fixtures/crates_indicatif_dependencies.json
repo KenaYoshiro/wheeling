@@ -1,0 +1,132 @@
+{
+ "dependencies": [
+  {
+   "crate_id": "clap",
+   "req": "^4",
+   "kind": "dev",
+   "optional": false,
+   "default_features": true,
+   "target": null
+  },
+  {
+   "crate_id": "console",
+   "req": "^0.16.4",
+   "kind": "normal",
+   "optional": false,
+   "default_features": false,
+   "target": null
+  },
+  {
+   "crate_id": "futures",
+   "req": "^0.3",
+   "kind": "dev",
+   "optional": false,
+   "default_features": true,
+   "target": null
+  },
+  {
+   "crate_id": "once_cell",
+   "req": "^1",
+   "kind": "dev",
+   "optional": false,
+   "default_features": true,
+   "target": null
+  },
+  {
+   "crate_id": "portable-atomic",
+   "req": "^1.12.0",
+   "kind": "normal",
+   "optional": false,
+   "default_features": true,
+   "target": null
+  },
+  {
+   "crate_id": "pretty_assertions",
+   "req": "^1.4.0",
+   "kind": "dev",
+   "optional": false,
+   "default_features": true,
+   "target": null
+  },
+  {
+   "crate_id": "rand",
+   "req": "^0.10",
+   "kind": "dev",
+   "optional": false,
+   "default_features": true,
+   "target": null
+  },
+  {
+   "crate_id": "tokio",
+   "req": "^1",
+   "kind": "dev",
+   "optional": false,
+   "default_features": true,
+   "target": null
+  },
+  {
+   "crate_id": "unit-prefix",
+   "req": "^0.5.1",
+   "kind": "normal",
+   "optional": false,
+   "default_features": true,
+   "target": null
+  },
+  {
+   "crate_id": "futures-core",
+   "req": "^0.3",
+   "kind": "normal",
+   "optional": true,
+   "default_features": false,
+   "target": null
+  },
+  {
+   "crate_id": "rayon",
+   "req": "^1.1",
+   "kind": "normal",
+   "optional": true,
+   "default_features": true,
+   "target": null
+  },
+  {
+   "crate_id": "tokio",
+   "req": "^1",
+   "kind": "normal",
+   "optional": true,
+   "default_features": true,
+   "target": null
+  },
+  {
+   "crate_id": "unicode-segmentation",
+   "req": "^1",
+   "kind": "normal",
+   "optional": true,
+   "default_features": true,
+   "target": null
+  },
+  {
+   "crate_id": "unicode-width",
+   "req": "^0.2",
+   "kind": "normal",
+   "optional": true,
+   "default_features": true,
+   "target": null
+  },
+  {
+   "crate_id": "vt100",
+   "req": "^0.16.1",
+   "kind": "normal",
+   "optional": true,
+   "default_features": true,
+   "target": null
+  },
+  {
+   "crate_id": "web-time",
+   "req": "^1.1.0",
+   "kind": "normal",
+   "optional": true,
+   "default_features": true,
+   "target": "cfg(target_arch = \"wasm32\")"
+  }
+ ]
+}

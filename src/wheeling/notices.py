@@ -26,6 +26,7 @@ from wheeling import __version__
 from wheeling.licenses import evaluate
 from wheeling.licenses.repo import github_repo
 from wheeling.models import BuildPlan, Source
+from wheeling.search.crates import crate_url
 from wheeling.search.github import RepoFiles
 from wheeling.search.registries import npm_repository, pypi_repository
 
@@ -152,6 +153,8 @@ class NoticeCollector:
             url = f"https://pypi.org/pypi/{p.name}/json"
         elif p.source == Source.NPM:
             url = f"https://registry.npmjs.org/{p.name}/latest"
+        elif p.source == Source.CRATES:
+            url = crate_url(p.name)
         else:
             return None
         async with self._sem:
@@ -162,6 +165,8 @@ class NoticeCollector:
                 return None
         if not isinstance(data, dict):
             return None
+        if p.source == Source.CRATES:
+            return (data.get("crate") or {}).get("repository")
         return pypi_repository(data.get("info") or {}) if p.source == Source.PYPI else npm_repository(data)
 
 

@@ -10,8 +10,11 @@ well. The tree comes from deps.dev, which resolves it the way pip and npm would:
 3. If deps.dev has no tree at all, the registry's declared dependencies are read instead: direct
    dependencies only, at their latest version.
 
+Rust crates always take step 3: deps.dev's cargo trees include dev-dependencies and optional ones
+(and often fail to resolve), so crates.io's own list of normal, non-optional dependencies is used.
+
 GitHub repositories picked to vendor (``check_repo``) are read from their manifest
-(pyproject.toml or requirements.txt; package.json). If the manifest names a published package
+(pyproject.toml or requirements.txt; package.json; Cargo.toml). If the manifest names a published package
 that links back to the same repository, that package's tree is checked as above; otherwise the
 manifest's direct dependencies are.
 
@@ -33,18 +36,21 @@ import httpx
 from wheeling.licenses import parse
 from wheeling.licenses.repo import github_repo
 from wheeling.models import Dependency, DependencyCheck, Source
+from wheeling.search.crates import crate_license, crate_url, crate_version
 from wheeling.search.registries import npm_license, npm_repository, pypi_license, pypi_repository
 
 log = logging.getLogger(__name__)
 API = "https://api.deps.dev"
-SYSTEM = {Source.PYPI: "pypi", Source.NPM: "npm"}
+SYSTEM = {Source.PYPI: "pypi", Source.NPM: "npm", Source.CRATES: "cargo"}
+SOURCE = {v: k for k, v in SYSTEM.items()}
+REGISTRY_SYSTEM = {"pypi": "pypi", "npm": "npm", "crates": "cargo"}   # STACK_REGISTRY value -> system
 MAX_PROBES = 7             # galloping probes back through earlier releases (up to ~64 releases)
 BATCH = 5000               # versionbatch limit
 REGISTRY_CONCURRENCY = 8
 _PRERELEASE = re.compile(r"-|(a|b|c|rc|dev|alpha|beta|pre|preview)[.\d]*$", re.I)
 _REQ_NAME = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
 RAW = "https://raw.githubusercontent.com"
-MANIFESTS = {"pypi": ["pyproject.toml", "requirements.txt"], "npm": ["package.json"]}
+MANIFESTS = {"pypi": ["pyproject.toml", "requirements.txt"], "npm": ["package.json"], "cargo": ["Cargo.toml"]}
 
 
 def _q(s: str) -> str:
@@ -52,7 +58,7 @@ def _q(s: str) -> str:
 
 
 def is_prerelease(version: str) -> bool:
-    return bool(_PRERELEASE.search(version))
+    return bool(_PRERELEASE.search(version.partition("+")[0]))   # "+build" metadata isn't a pre-release
 
 
 def _expression(raw: str | None) -> str | None:
@@ -79,11 +85,26 @@ def _read_manifest(manifest: str, text: str) -> tuple[str | None, list[str]]:
     if manifest == "requirements.txt":
         return None, _requirement_names(text.splitlines())
     data = tomllib.loads(text)
+    if manifest == "Cargo.toml":
+        return (data.get("package") or {}).get("name"), _cargo_names(data)
     project = data.get("project") or {}
     poetry = (data.get("tool") or {}).get("poetry") or {}
     names = _requirement_names(project.get("dependencies") or [])
     names += [n for n in (poetry.get("dependencies") or {}) if n.lower() != "python"]
     return project.get("name") or poetry.get("name"), names
+
+
+def _cargo_names(data: dict) -> list[str]:
+    """Normal, non-optional dependencies of a Cargo.toml (a workspace root: its shared ones), by
+    crate name (``package = "..."`` renames a dependency)."""
+    tables = [data.get("dependencies") or {}, (data.get("workspace") or {}).get("dependencies") or {}]
+    out = []
+    for table in tables:
+        for key, spec in table.items():
+            spec = spec if isinstance(spec, dict) else {}
+            if not spec.get("optional"):
+                out.append(spec.get("package") or key)
+    return out
 
 
 def _source_repo(version: dict) -> str | None:
@@ -108,7 +129,7 @@ class DependencyLookup:
         if system is None or not version:
             return None
         try:
-            graph = await self._graph(system, name, version)
+            graph = None if system == "cargo" else await self._graph(system, name, version)
             if graph is not None:
                 used, deps = graph
                 await self._licences(system, deps)
@@ -125,7 +146,8 @@ class DependencyLookup:
         return check
 
     async def check_repo(self, owner: str, name: str, system: str | None) -> DependencyCheck | None:
-        """The dependencies of a GitHub repository picked to vendor, for a pypi or npm stack."""
+        """The dependencies of a GitHub repository picked to vendor, for a pypi, npm or crates stack."""
+        system = REGISTRY_SYSTEM.get(system or "")
         if system not in MANIFESTS:
             return None
         try:
@@ -135,7 +157,7 @@ class DependencyLookup:
                     continue
                 package, names = _read_manifest(manifest, text)
                 if package and (published := await self._published(system, package, owner, name)):
-                    return await self.check(Source.PYPI if system == "pypi" else Source.NPM, package, published)
+                    return await self.check(SOURCE[system], package, published)
                 deps = [Dependency(name=n, direct=True) for n in dict.fromkeys(names)]
                 await asyncio.gather(*(self._from_registry(system, d, latest=True) for d in deps))
                 return DependencyCheck(version="HEAD", source="repository", manifest=manifest, dependencies=deps)
@@ -160,6 +182,9 @@ class DependencyLookup:
             data = await self._registry_json(f"https://pypi.org/pypi/{_q(package)}/json")
             info = (data or {}).get("info") or {}
             repo, version = pypi_repository(info), info.get("version")
+        elif system == "cargo":
+            crate = ((await self._registry_json(crate_url(package))) or {}).get("crate") or {}
+            repo, version = crate.get("repository"), crate_version(crate)
         else:
             data = await self._registry_json(f"https://registry.npmjs.org/{package}/latest")
             repo, version = npm_repository(data or {}), (data or {}).get("version")
@@ -215,8 +240,11 @@ class DependencyLookup:
         if r.status_code == 404:
             return None
         r.raise_for_status()
+        data = r.json()
+        if data.get("error") and not data.get("nodes"):
+            return None      # deps.dev couldn't resolve this version
         out: dict[tuple[str, str], Dependency] = {}
-        for n in r.json().get("nodes") or []:
+        for n in data.get("nodes") or []:
             if n.get("relation") == "SELF":
                 continue
             key = n["versionKey"]
@@ -279,6 +307,16 @@ class DependencyLookup:
             data = await self._registry_json(f"https://pypi.org/pypi/{_q(d.name)}{ver}/json")
             info = (data or {}).get("info") or {}
             raw, version, repo = pypi_license(info), info.get("version"), pypi_repository(info)
+        elif system == "cargo":
+            if latest:
+                data = await self._registry_json(crate_url(d.name))
+                crate = (data or {}).get("crate") or {}
+                version, repo = crate_version(crate), crate.get("repository")
+                raw = crate_license(data or {}, version)
+            else:
+                data = await self._registry_json(f"{crate_url(d.name)}/{_q(d.version or '')}")
+                v = (data or {}).get("version") or {}
+                raw, version, repo = v.get("license"), v.get("num"), v.get("repository")
         else:
             data = await self._registry_json(f"https://registry.npmjs.org/{d.name}/{'latest' if latest else d.version}")
             raw, version, repo = npm_license(data or {}), (data or {}).get("version"), npm_repository(data or {})
@@ -297,6 +335,12 @@ class DependencyLookup:
                 raise ValueError(f"PyPI has no metadata for {name} {version}")
             names = [m.group(1) for req in (data.get("info") or {}).get("requires_dist") or []
                      if "extra" not in req.partition(";")[2] and (m := _REQ_NAME.match(req))]
+        elif source == Source.CRATES:
+            data = await self._registry_json(f"{crate_url(name)}/{_q(version)}/dependencies")
+            if data is None:
+                raise ValueError(f"crates.io has no metadata for {name} {version}")
+            names = [x["crate_id"] for x in data.get("dependencies") or []
+                     if x.get("kind") == "normal" and not x.get("optional")]
         else:
             data = await self._registry_json(f"https://registry.npmjs.org/{name}/{version}")
             if data is None:

@@ -7,6 +7,21 @@ changes; each one is called out below.
 
 ## [Unreleased]
 
+### Added
+- crates.io provider for Rust projects (`--stack rust`): searches crates.io, verifies suggested
+  crates, reads each crate's SPDX licence and recent downloads. Crates are `depend` picks in a Rust
+  stack. Their known vulnerabilities come from OSV.dev (`crates.io` ecosystem) and their
+  dependencies from crates.io's own list (normal, non-optional, direct only; deps.dev's cargo
+  trees include dev-dependencies). GitHub repositories vendored into a Rust project are checked
+  from their `Cargo.toml`. `wheeling notices` covers crates too.
+- Rust benchmark idea (`rust-downloader`).
+
+### Fixed
+- A deps.dev answer with no nodes and an error (an unresolved version) is no longer read as
+  "no dependencies".
+- Versions with build metadata containing a hyphen (`1.2.3+spec-1.1.0`) are no longer treated as
+  pre-releases.
+
 ## [0.2.0] - 2026-12-07
 
 Trust and licence depth (milestone M2): dependency licences, security advisories, repository
