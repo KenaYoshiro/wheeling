@@ -7,6 +7,18 @@ changes; each one is called out below.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
+Trust and licence depth (milestone M2): dependency licences, security advisories, repository
+licence checks, third-party notices, a policy file, finished-vs-abandoned detection and an
+OpenAI-compatible decomposer.
+
+### Breaking (Python API only; the CLI, JSON output and MCP tools stay compatible)
+- `build_plan(policy=…)` and `evaluate_candidate(policy=…)` take a `wheeling.policy.Policy`
+  instead of a `TrustPolicy` (build one with `policy_from_dict` or `load_policy`).
+- `wheeling.search.github.RepoLicenseLookup` is now `RepoLookup` (`license()` still exists).
+- `plan_component()` takes `checks: Verifiers` instead of `repo_lookup` and `osv`.
+
 ### Added
 - Licence dataset: 408 real licence strings from PyPI, npm, Maven, GitHub and crates.io with
   hand labels (`tests/data/licenses.csv`, see `benchmark/licenses/README.md`). A test reports
@@ -148,7 +160,8 @@ First public release on PyPI.
 - Licence engine: SPDX normalisation, per-candidate verdicts, cross-pick compatibility.
 - `wheeling` CLI and MCP server.
 
-[Unreleased]: https://github.com/KenaYoshiro/wheeling/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/KenaYoshiro/wheeling/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/KenaYoshiro/wheeling/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/KenaYoshiro/wheeling/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/KenaYoshiro/wheeling/releases/tag/v0.1.1
 [0.1.0]: https://github.com/KenaYoshiro/wheeling/commit/6b827b4

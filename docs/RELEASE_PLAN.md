@@ -11,7 +11,7 @@ the detailed version.
 |---|---|---|---|---|
 | ✅ M0 | v0.1.0 | Plan pipeline, licence engine, CLI, MCP | done | — |
 | ✅ M1 | v0.1.1–v0.1.2 | Go public | done | 2 wk |
-| M2 | v0.2 | Trust & licence depth | 6 wk | 8 wk |
+| ✅ M2 | v0.2.0 | Trust & licence depth | done | 8 wk |
 | M3 | v0.3 | More ecosystems | 3 wk | 11 wk |
 | M4 | v0.4 | Integration loop | 8 wk | 19 wk |
 | M5 | v0.5 (beta) | Benchmark, stable formats, docs | 4 wk | 23 wk |
@@ -77,6 +77,16 @@ Goal: a real, installable project that other people can try.
 
 Goal: make the licence and safety checks good enough that people rely on them. This is the core
 of what makes the project stand out, so it comes before integration.
+
+> **Status: done** (v0.2.0, 2026-12-07). Notes from doing it:
+> - deps.dev (2.1, ADR 001) was adopted for dependency trees only. Its trees lag releases by about
+>   four weeks, so 2.6 searches back for the newest resolved release and marks it approximate.
+> - OSV's batch endpoint returns ids only; 2.5 uses `/v1/query`, which returns full records.
+> - The licence normaliser went from 48% to 100% on the dataset and ~94% on unseen strings, with
+>   no dangerous errors (2.2, 2.3).
+> - 2.9 found that PyPI packages with archived repositories were never caught; the repository
+>   check now reads `/repos/{owner}/{repo}`, which gives the licence and activity in one request.
+> - Open: GitHub repositories picked for vendoring don't get the dependency check yet.
 
 | # | Task | Details | Done when | Depends on | Effort |
 |---|---|---|---|---|---|
