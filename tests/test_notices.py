@@ -211,4 +211,4 @@ def test_cli_writes_the_file(tmp_path, respx_mock):
 
 def test_cli_needs_a_plan(tmp_path):
     r = runner.invoke(cli.app, ["notices", str(tmp_path / "missing.json")])
-    assert r.exit_code == 2 and "not found" in r.output
+    assert r.exit_code == 1 and "missing.json not found. Run `wheeling plan` first." in r.output

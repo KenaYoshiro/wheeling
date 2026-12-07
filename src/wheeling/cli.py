@@ -101,7 +101,8 @@ def notices(
 ) -> None:
     """Write THIRD_PARTY_NOTICES.md: the licence text, copyright and NOTICE file of each pick and dependency."""
     if not plan_file.exists():
-        raise typer.BadParameter(f"{plan_file} not found; run `wheeling plan` first", param_hint="PLAN_FILE")
+        typer.echo(f"Error: {plan_file} not found. Run `wheeling plan` first.", err=True)
+        raise typer.Exit(code=1)
     result = collect_notices(BuildPlan.model_validate_json(plan_file.read_text()), not no_dependencies,
                              use_cache=not no_cache)
     out.write_text(notices_markdown(result))
