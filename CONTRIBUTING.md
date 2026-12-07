@@ -5,7 +5,7 @@ Thanks for helping! The project is young, so small PRs are very welcome.
 ## Setup
 
 ```bash
-git clone https://github.com/QuirinZU/wheeling && cd wheeling
+git clone https://github.com/KenaYoshiro/wheeling && cd wheeling
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 pytest && ruff check src tests
