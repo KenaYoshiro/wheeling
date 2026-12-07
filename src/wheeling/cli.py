@@ -71,8 +71,11 @@ def plan(
     out.with_suffix(".json").write_text(result.model_dump_json(indent=2))
     out.with_suffix(".md").write_text(to_markdown(result))
     errors = sum(1 for i in result.compatibility if i.severity == "error")
+    for w in result.warnings:
+        typer.echo(f"⚠️  {w}", err=True)
+    incomplete = f" · ⚠️ search incomplete ({len(result.warnings)} warning(s))" if result.warnings else ""
     typer.echo(f"{len(result.reused)}/{len(result.components)} components reusable · "
-               f"{errors} licence conflict(s) · wrote {out}.md and {out}.json")
+               f"{errors} licence conflict(s){incomplete} · wrote {out}.md and {out}.json")
     raise typer.Exit(code=2 if errors else 0)
 
 

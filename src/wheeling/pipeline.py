@@ -55,6 +55,7 @@ async def build_plan(decomposition: Decomposition, target_license: str = "MIT",
     """Run the full v0.1 pipeline for an already-decomposed idea."""
     async with make_client(use_cache) as client:
         provs = list(providers) if providers is not None else default_providers(client)
+        issues_before = [len(getattr(p, "issues", [])) for p in provs]
         # Run components concurrently but gently (GitHub search rate limits are tight).
         sem = asyncio.Semaphore(3)
 
@@ -63,6 +64,7 @@ async def build_plan(decomposition: Decomposition, target_license: str = "MIT",
                 return await plan_component(c, decomposition.stack, target_license, provs, limit, policy)
 
         plans = await asyncio.gather(*(run(c) for c in decomposition.components))
+        warnings = [w for p, n in zip(provs, issues_before, strict=True) for w in getattr(p, "issues", [])[n:]]
 
     picks = [(p.component.name, p.pick.license.expression) for p in plans if p.pick]
     obligations = []
@@ -73,5 +75,5 @@ async def build_plan(decomposition: Decomposition, target_license: str = "MIT",
     return BuildPlan(
         idea=decomposition.idea, stack=decomposition.stack, target_license=target_license,
         components=list(plans), compatibility=check_combination(picks, target_license),
-        obligations=obligations,
+        obligations=obligations, warnings=list(dict.fromkeys(warnings)),
     )

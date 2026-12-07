@@ -26,6 +26,8 @@ class GitHubSearch:
     def __init__(self, client: httpx.AsyncClient, token: str | None = None):
         self.client = client
         self.token = token or os.getenv("GITHUB_TOKEN") or os.getenv("GH_TOKEN")
+        self.issues: list[str] = []
+        self._limited_until = 0.0  # after a rate-limit response, skip GitHub until this time
 
     def _headers(self) -> dict[str, str]:
         h = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
@@ -37,27 +39,30 @@ class GitHubSearch:
         q = f"{query_terms(component)} archived:false fork:false"
         if lang := STACK_LANGUAGE.get(stack.lower()):
             q += f" language:{lang}"
+        if time.time() < self._limited_until:
+            self._rate_limited(component)
+            return []
         try:
             r = await self.client.get(f"{API}/search/repositories", headers=self._headers(),
                                       params={"q": q, "per_page": limit})
         except httpx.HTTPError as e:
-            log.warning("GitHub search failed for %s: %s", component.id, e)
-            return []
+            return self._failed(component, type(e).__name__)
         if _is_rate_limited(r):
-            log.warning("GitHub rate limit hit while searching for %s; %s%s", component.id, _retry_hint(r),
-                        "" if self.token else " Set GITHUB_TOKEN to raise the limit.")
+            wait = _wait_seconds(r)
+            self._limited_until = time.time() + (wait if wait is not None else 60)
+            log.warning("GitHub rate limit hit while searching for %s; %s%s", component.id, _retry_hint(wait),
+                        self._token_hint())
+            self._rate_limited(component)
             return []
         if r.status_code == 422:
             log.warning("GitHub rejected the search query for %s (%r): %s", component.id, q, _message(r))
-            return []
+            return self._failed(component, "query rejected", logged=True)
         if r.status_code != 200:
-            log.warning("GitHub search failed for %s: HTTP %s %s", component.id, r.status_code, _message(r))
-            return []
+            return self._failed(component, f"HTTP {r.status_code} {_message(r)}".strip())
         try:
             items = r.json().get("items", [])
         except (ValueError, AttributeError):
-            log.warning("GitHub returned invalid JSON for %s", component.id)
-            return []
+            return self._failed(component, "invalid JSON")
 
         out = []
         for rank, item in enumerate(items):
@@ -79,6 +84,19 @@ class GitHubSearch:
                 log.info("Skipping malformed GitHub result for %s: %s", component.id, e)
         return out
 
+    def _token_hint(self) -> str:
+        return "" if self.token else " Set GITHUB_TOKEN to raise the limit."
+
+    def _rate_limited(self, component: Component) -> None:
+        self.issues.append(f"GitHub search was rate-limited for '{component.id}', so it has no GitHub "
+                           f"results.{self._token_hint()}")
+
+    def _failed(self, component: Component, reason: str, logged: bool = False) -> list[Candidate]:
+        if not logged:
+            log.warning("GitHub search failed for %s: %s", component.id, reason)
+        self.issues.append(f"GitHub search failed for '{component.id}' ({reason}), so it has no GitHub results.")
+        return []
+
 
 def _is_rate_limited(r: httpx.Response) -> bool:
     if r.status_code == 429:
@@ -89,16 +107,20 @@ def _is_rate_limited(r: httpx.Response) -> bool:
             or "rate limit" in r.text.lower())
 
 
-def _retry_hint(r: httpx.Response) -> str:
-    if after := r.headers.get("retry-after"):
-        return f"retry after {after} s."
-    if reset := r.headers.get("x-ratelimit-reset"):
-        try:
-            wait = max(0, int(reset) - int(time.time()))
-            return f"the limit resets in {wait} s."
-        except ValueError:
-            pass
-    return "try again in a minute."
+def _wait_seconds(r: httpx.Response) -> int | None:
+    """Seconds until GitHub accepts requests again, from Retry-After or X-RateLimit-Reset."""
+    try:
+        if after := r.headers.get("retry-after"):
+            return max(0, int(after))
+        if reset := r.headers.get("x-ratelimit-reset"):
+            return max(0, int(reset) - int(time.time()))
+    except ValueError:
+        pass
+    return None
+
+
+def _retry_hint(wait: int | None) -> str:
+    return "try again in a minute." if wait is None else f"the limit resets in {wait} s."
 
 
 def _message(r: httpx.Response) -> str:

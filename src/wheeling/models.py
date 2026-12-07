@@ -134,6 +134,10 @@ class BuildPlan(BaseModel):
     components: list[ComponentPlan]
     compatibility: list[CompatibilityIssue] = Field(default_factory=list)
     obligations: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(
+        default_factory=list,
+        description="Searches that failed (rate limits, timeouts). Non-empty means the plan may be incomplete",
+    )
     generated_at: datetime = Field(default_factory=utcnow)
     disclaimer: str = (
         "Automated licence analysis is a starting point, not legal advice. "

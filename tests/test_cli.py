@@ -81,3 +81,22 @@ def test_cache_path_and_clear(tmp_path, monkeypatch):
     assert r.stdout.strip() == str(tmp_path / "c" / "http.sqlite")
     r = runner.invoke(cli.app, ["cache", "clear"])
     assert r.exit_code == 0 and "Removed 0 cached response(s)" in r.stdout
+
+
+def test_plan_prints_warnings(tmp_path, monkeypatch):
+    class Limited(EmptyProvider):
+        def __init__(self):
+            self.issues = []
+
+        async def search(self, component, stack, limit=5):
+            self.issues.append(f"GitHub search was rate-limited for '{component.id}'.")
+            return []
+
+    async def fake_build_plan(d, target_license="MIT", limit=5, use_cache=True, **kw):
+        return await build_plan(d, target_license, providers=[Limited()], limit=limit)
+
+    monkeypatch.setattr(cli, "build_plan", fake_build_plan)
+    r = runner.invoke(cli.app, ["plan", "--components", str(EXAMPLE), "--out", str(tmp_path / "p")])
+    assert r.exit_code == 0
+    assert "search incomplete (6 warning(s))" in r.output
+    assert "rate-limited for 'auth'" in r.output

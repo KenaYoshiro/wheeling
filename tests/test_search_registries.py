@@ -171,3 +171,32 @@ async def test_npm_downloads_failure_is_not_fatal(respx_mock, recorded):
     respx_mock.get(host="api.npmjs.org").mock(side_effect=httpx.ReadTimeout("x"))
     results = await run(NpmSearch, comp(), "node")
     assert len(results) == 2 and all(c.monthly_downloads is None for c in results)
+
+
+# --------------------------------------------------------------------------- #
+# Issues (failed lookups are reported, missing packages are not)
+# --------------------------------------------------------------------------- #
+async def test_pypi_failure_is_an_issue_but_404_is_not(respx_mock, pypistats):
+    respx_mock.get("https://pypi.org/pypi/invented/json").respond(404)
+    respx_mock.get("https://pypi.org/pypi/flaky/json").respond(503)
+    async with httpx.AsyncClient() as client:
+        pypi = PyPISearch(client)
+        await pypi.search(comp(["invented", "flaky"]), "python")
+    assert pypi.issues == ["PyPI lookup failed for 'flaky' (HTTPStatusError), so it couldn't be checked."]
+
+
+async def test_npm_search_failure_is_an_issue(respx_mock):
+    respx_mock.get("https://registry.npmjs.org/-/v1/search").mock(side_effect=httpx.ConnectTimeout("x"))
+    async with httpx.AsyncClient() as client:
+        npm = NpmSearch(client)
+        await npm.search(comp(), "node")
+    assert npm.issues == ["npm search failed for 'c' (ConnectTimeout), so it has no npm results."]
+
+
+async def test_npm_lookup_failure_is_an_issue(respx_mock, npm_downloads):
+    respx_mock.get("https://registry.npmjs.org/-/v1/search").respond(200, json={"objects": []})
+    respx_mock.get("https://registry.npmjs.org/broken/latest").respond(500)
+    async with httpx.AsyncClient() as client:
+        npm = NpmSearch(client)
+        await npm.search(comp(["broken"]), "node")
+    assert npm.issues == ["npm lookup failed for 'broken' (HTTPStatusError), so it couldn't be checked."]
