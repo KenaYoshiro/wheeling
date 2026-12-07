@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from wheeling.models import Advisory, BuildPlan, Evaluation
+from collections import Counter
+
+from wheeling.models import Advisory, BuildPlan, DependencyCheck, Evaluation
 
 MODE_LABEL = {"depend": "📦 depend", "vendor": "📁 vendor", "reference": "👀 reference only",
               "do-not-use": "⛔ do not use"}
@@ -25,6 +27,16 @@ def _advisory_line(a: Advisory) -> str:
     fix = f"fixed in {', '.join(a.fixed_in)}" if a.fixed_in else "**no fixed release**"
     score = f", CVSS {a.cvss}" if a.cvss is not None else ""
     return f"[{a.id}]({a.url}) ({a.severity}{score}, {fix}): {a.summary or 'no summary'}"
+
+
+def _dependency_line(d: DependencyCheck) -> str:
+    if not d.dependencies:
+        return "Dependencies: none."
+    direct = sum(x.direct for x in d.dependencies)
+    counts = Counter(x.license or "no licence found" for x in d.dependencies)
+    lics = ", ".join(f"{lic} ×{n}" if n > 1 else lic for lic, n in counts.most_common())
+    scope = f"{len(d.dependencies)} ({direct} direct)" if d.source == "deps.dev" else f"{direct} direct"
+    return f"Dependencies: {scope}, licensed {lics}."
 
 
 def to_markdown(plan: BuildPlan) -> str:
@@ -80,6 +92,8 @@ def to_markdown(plan: BuildPlan) -> str:
             L.append(f"**Pick:** [{e.candidate.name}]({e.candidate.url}) — {e.candidate.description}")
             for note in e.reasons + e.license.warnings + e.trust.flags:
                 L.append(f"- {note}")
+            if e.dependencies is not None:
+                L.append(f"- {_dependency_line(e.dependencies)}")
         else:
             L.append("**No reusable candidate found; plan to write this.**")
         refs = [a for a in cp.alternatives if a.reuse_mode.value == "reference"][:3]

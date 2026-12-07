@@ -66,6 +66,29 @@ request each, cached for 24 h; `--no-repo-check` turns it off).
 
 GitHub reads the repository root. For a package in a monorepo subfolder the note says so.
 
+## Dependencies
+
+Installing a package installs its dependencies, so their licences apply to your project too.
+For each package pick, wheeling reads the resolved dependency tree from
+[deps.dev](https://deps.dev) and checks every dependency's licence against yours:
+
+| Dependency licence | What wheeling does |
+|---|---|
+| Allows depending on it (permissive, LGPL, MPL, GPL with a linking exception, …) | Nothing |
+| Doesn't (GPL, AGPL or source-available in an MIT project, …) | The pick becomes reference only, and the next candidate is picked |
+| None found, or not recognised | A note naming the dependencies to check |
+
+Where the tree comes from matters, so the plan says which:
+
+- deps.dev resolves releases a few weeks after they ship. When the pick's latest release has no
+  tree yet, the newest release that has one is used, and the result is marked approximate.
+- When deps.dev has no tree at all, the registry's declared dependencies are read instead
+  (direct ones only, at their latest version).
+- deps.dev doesn't read PyPI licence classifiers. For a dependency it can't classify, the
+  licence comes from the registry.
+
+Dependency licences also join the combination check below.
+
 ## Combination check
 
 After picks are chosen, wheeling checks:
@@ -80,6 +103,7 @@ Errors make `wheeling plan` exit with code 2.
 
 - Licence data comes from metadata, not from scanning the files. Repos with mixed licences or
   per-file headers can be misreported. *Roadmap: scan files with ScanCode.*
-- Transitive dependencies aren't checked yet. *Roadmap: resolve the dependency tree.*
+- Dependency trees are deps.dev's resolution for a default install. Optional extras,
+  platform-specific dependencies and your own lock file can differ.
 - Jurisdiction-specific questions (e.g. whether linking creates a derivative work) are out of
   scope. Rules assume the common FSF/OSI readings.

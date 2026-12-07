@@ -62,6 +62,8 @@ def plan(
                                             "LICENSE file (saves GitHub API requests)"),
     no_advisories: bool = typer.Option(False, "--no-advisories",
                                        help="Don't check picks for known vulnerabilities on OSV.dev"),
+    no_dependency_check: bool = typer.Option(False, "--no-dependency-check",
+                                             help="Don't check the licences of picks' dependencies (deps.dev)"),
 ) -> None:
     """Build a reuse plan: components, vetted picks, licence check, what's left to write."""
     if components:
@@ -74,7 +76,8 @@ def plan(
 
     typer.echo(f"Searching for {len(d.components)} components…", err=True)
     result = asyncio.run(build_plan(d, target_license=license, limit=limit, use_cache=not no_cache,
-                                    check_repo_licences=not no_repo_check, check_advisories=not no_advisories))
+                                    check_repo_licences=not no_repo_check, check_advisories=not no_advisories,
+                                    check_dependencies=not no_dependency_check))
     out.with_suffix(".json").write_text(result.model_dump_json(indent=2))
     out.with_suffix(".md").write_text(to_markdown(result))
     errors = sum(1 for i in result.compatibility if i.severity == "error")

@@ -198,7 +198,8 @@ DECOMP = Decomposition(idea="x", stack="python", components=[
 async def test_deliberately_vulnerable_old_version_is_caught(respx_mock, pyjwt_150):
     """The release plan's check: an old PyJWT with known critical and high issues."""
     respx_mock.post(OSV).respond(200, json=pyjwt_150)
-    plan = await build_plan(DECOMP, "MIT", providers=[FakeProvider([pkg("pyjwt", "1.5.0")])])
+    plan = await build_plan(DECOMP, "MIT", providers=[FakeProvider([pkg("pyjwt", "1.5.0")])],
+                            check_dependencies=False)
 
     pick = plan.components[0].pick
     assert pick.advisories and pick.advisories[0].severity == "critical"
@@ -216,7 +217,8 @@ async def test_unfixed_critical_moves_the_pick(respx_mock):
         return httpx.Response(200, json={"vulns": vulns})
 
     respx_mock.post(OSV).mock(side_effect=answer)
-    plan = await build_plan(DECOMP, "MIT", providers=[FakeProvider([pkg("broken"), pkg("sound", rank=1)])])
+    plan = await build_plan(DECOMP, "MIT", providers=[FakeProvider([pkg("broken"), pkg("sound", rank=1)])],
+                            check_dependencies=False)
     comp = plan.components[0]
     assert comp.pick.candidate.name == "sound" and comp.pick.advisories == []
     assert comp.alternatives[0].candidate.name == "broken" and comp.alternatives[0].reuse_mode == M.DO_NOT_USE
@@ -224,12 +226,13 @@ async def test_unfixed_critical_moves_the_pick(respx_mock):
 
 async def test_failed_check_is_a_plan_warning(respx_mock):
     respx_mock.post(OSV).respond(500)
-    plan = await build_plan(DECOMP, "MIT", providers=[FakeProvider([pkg("x")])])
+    plan = await build_plan(DECOMP, "MIT", providers=[FakeProvider([pkg("x")])], check_dependencies=False)
     assert plan.components[0].pick.advisories is None
     assert any("known vulnerabilities" in w for w in plan.warnings)
 
 
 async def test_advisory_check_can_be_turned_off(respx_mock):
     route = respx_mock.post(OSV)
-    plan = await build_plan(DECOMP, "MIT", providers=[FakeProvider([pkg("x")])], check_advisories=False)
+    plan = await build_plan(DECOMP, "MIT", providers=[FakeProvider([pkg("x")])], check_advisories=False,
+                            check_dependencies=False)
     assert plan.components[0].pick.advisories is None and not route.called

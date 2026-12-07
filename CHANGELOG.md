@@ -30,6 +30,18 @@ changes; each one is called out below.
   - Duplicate GHSA / PYSEC / CVE records are merged.
   - `--no-advisories` turns the check off.
   - Plans record `advisories` for each checked pick.
+- Transitive licence check (task 2.6). Each package pick's dependency tree is read from deps.dev
+  and every dependency's licence is checked against your project's licence:
+  - A dependency your project can't depend on (GPL in an MIT project, say) makes the pick
+    reference only, and the next candidate is picked.
+  - Dependencies with no recognised licence are listed for you to check.
+  - Recent releases often have no tree on deps.dev yet; the newest release that has one is used,
+    and the plan says the result is approximate. With no tree at all, the registry's direct
+    dependencies are checked instead.
+  - Licences deps.dev can't classify (PyPI classifiers) are read from the registry.
+  - Dependency licences join the combination check.
+  - `--no-dependency-check` turns the check off. Plans record `dependencies` for each checked pick.
+- `CNRI-Python` is classified as permissive.
 - Candidates have a `repository` field. PyPI repository links are found under any label (`Code`,
   `repository`, `Source`…) or taken from an issues/changelog link.
 

@@ -11,7 +11,7 @@ downgraded to REFERENCE because you'd own every future fix.
 from __future__ import annotations
 
 from wheeling.licenses import evaluate
-from wheeling.models import Advisory, Candidate, Evaluation, LicenseCategory, Source
+from wheeling.models import Advisory, Candidate, DependencyCheck, Evaluation, LicenseCategory, Source
 from wheeling.models import ReuseMode as M
 from wheeling.search.base import STACK_REGISTRY
 from wheeling.trust import TrustPolicy, assess
@@ -30,17 +30,51 @@ AS_REPORTED = object()
 SERIOUS = ("critical", "high")
 ADVISORY_PENALTY = 0.1   # per high/critical advisory affecting the latest version, capped below
 MAX_ADVISORY_PENALTY = 0.3
+NAMED = 3  # dependencies named in a reason before "and N more"
+
+
+def _names(items: list[str]) -> str:
+    more = f" and {len(items) - NAMED} more" if len(items) > NAMED else ""
+    return ", ".join(items[:NAMED]) + more
+
+
+def _dependency_reasons(deps: DependencyCheck, version: str | None, target_license: str) -> tuple[bool, list[str]]:
+    """(blocked, reasons): blocked when a dependency's licence doesn't let your project depend on it."""
+    blocking, unknown = [], []
+    for d in deps.dependencies:
+        v = evaluate(d.license, target_license)
+        label = " ".join(filter(None, [d.name, d.version]))
+        if v.category in (LicenseCategory.NONE, LicenseCategory.UNKNOWN):
+            unknown.append(label)
+        elif M.DEPEND not in v.allowed_modes:
+            blocking.append(f"{label} ({d.license}{'' if d.direct else ', indirect'})")
+    reasons = []
+    if blocking:
+        reasons.append(f"Depends on {_names(blocking)}, which a {target_license} project can't depend on: "
+                       "reference only.")
+    if unknown:
+        one = len(unknown) == 1
+        reasons.append(f"No recognised licence for {len(unknown)} dependenc{'y' if one else 'ies'} "
+                       f"({_names(unknown)}); check {'it' if one else 'them'} before you ship.")
+    if deps.source == "registry":
+        reasons.append("Only direct dependencies were checked: deps.dev has no dependency tree for this package.")
+    elif deps.approximate:
+        reasons.append(f"Dependencies are from {deps.version}, the newest release deps.dev has resolved; "
+                       f"{version or 'the latest version'} may differ.")
+    return bool(blocking), reasons
 
 
 def evaluate_candidate(c: Candidate, stack: str, target_license: str,
                        policy: TrustPolicy | None = None, license_raw: object = AS_REPORTED,
-                       advisories: list[Advisory] | None = None) -> Evaluation:
+                       advisories: list[Advisory] | None = None,
+                       dependencies: DependencyCheck | None = None) -> Evaluation:
     """Score one candidate.
 
     ``license_raw`` overrides the licence the source reported (after the repository's LICENSE file
     was checked); the candidate itself is left unchanged. ``advisories`` are the known
     vulnerabilities in its latest version: a critical one with no fixed release means do not use;
-    other high or critical ones lower the score.
+    other high or critical ones lower the score. ``dependencies`` is its dependency tree: a
+    dependency your project can't depend on (GPL for an MIT project, say) makes it reference only.
     """
     raw = c.license_raw if license_raw is AS_REPORTED else license_raw
     lic = evaluate(raw if isinstance(raw, str) else None, target_license)
@@ -60,6 +94,12 @@ def evaluate_candidate(c: Candidate, stack: str, target_license: str,
 
     if lic.category == LicenseCategory.SOURCE_AVAILABLE:
         mode = M.DO_NOT_USE if c.source != Source.GITHUB else M.REFERENCE
+
+    if dependencies is not None:
+        blocked, notes = _dependency_reasons(dependencies, c.latest_version, target_license)
+        reasons += notes
+        if blocked and mode in (M.DEPEND, M.VENDOR):
+            mode = M.REFERENCE
 
     penalty = 0.0
     if advisories:
@@ -82,4 +122,4 @@ def evaluate_candidate(c: Candidate, stack: str, target_license: str,
     relevance = 1 / (1 + c.search_rank)
     score = round(0.35 * relevance + 0.45 * trust.score + MODE_BONUS[mode] - penalty, 3)
     return Evaluation(candidate=c, license=lic, trust=trust, reuse_mode=mode, score=score, reasons=reasons,
-                      advisories=advisories)
+                      advisories=advisories, dependencies=dependencies)

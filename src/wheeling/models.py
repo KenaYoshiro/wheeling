@@ -114,6 +114,26 @@ class Advisory(BaseModel):
     url: str
 
 
+class Dependency(BaseModel):
+    """A package a pick pulls in when you install it."""
+
+    name: str
+    version: str | None = None
+    direct: bool = Field(description="Declared by the pick itself, rather than by one of its dependencies")
+    license: str | None = Field(None, description="Normalised SPDX expression; None if none was found")
+    license_source: str | None = Field(None, description="'deps.dev' or 'registry'")
+
+
+class DependencyCheck(BaseModel):
+    """The pick's dependency tree and the licences in it (task 2.6)."""
+
+    version: str = Field(description="Version whose dependencies were read")
+    source: str = Field(description="'deps.dev' (the resolved tree) or 'registry' (direct dependencies only)")
+    approximate: bool = Field(
+        False, description="The tree is from an earlier release, because deps.dev has none yet for the latest")
+    dependencies: list[Dependency] = Field(default_factory=list)
+
+
 class Evaluation(BaseModel):
     candidate: Candidate
     license: LicenseVerdict
@@ -126,6 +146,8 @@ class Evaluation(BaseModel):
                           "('none' if there is no licence file)")
     advisories: list[Advisory] | None = Field(
         None, description="Known vulnerabilities in latest_version (OSV.dev); None = not checked")
+    dependencies: DependencyCheck | None = Field(
+        None, description="Dependencies and their licences; None = not checked")
 
 
 # --------------------------------------------------------------------------- #

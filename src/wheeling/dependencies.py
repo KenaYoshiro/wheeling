@@ -1,0 +1,213 @@
+"""A pick's dependency tree and the licences in it (task 2.6, ADR 001).
+
+Installing a package installs its dependencies too, so their licences apply to your project as
+well. The tree comes from deps.dev, which resolves it the way pip and npm would:
+
+1. ``:dependencies`` for the pick's version. Recent releases often have no tree yet; then the
+   newest earlier release that has one is used, and the result is marked *approximate*.
+2. Licences of every node in one ``v3alpha/versionbatch`` request. deps.dev ignores PyPI licence
+   classifiers and says ``non-standard``; for those (and for empty answers) the registry is asked.
+3. If deps.dev has no tree at all, the registry's declared dependencies are read instead: direct
+   dependencies only, at their latest version.
+
+v3alpha may change without notice; this module is the only place that uses it, and recorded
+responses in the tests catch a change. Failures become plan warnings, never crashes.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import re
+from urllib.parse import quote
+
+import httpx
+
+from wheeling.licenses import parse
+from wheeling.models import Dependency, DependencyCheck, Source
+from wheeling.search.registries import npm_license, pypi_license
+
+log = logging.getLogger(__name__)
+API = "https://api.deps.dev"
+SYSTEM = {Source.PYPI: "pypi", Source.NPM: "npm"}
+MAX_PROBES = 7             # galloping probes back through earlier releases (up to ~64 releases)
+BATCH = 5000               # versionbatch limit
+REGISTRY_CONCURRENCY = 8
+_PRERELEASE = re.compile(r"-|(a|b|c|rc|dev|alpha|beta|pre|preview)[.\d]*$", re.I)
+_REQ_NAME = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
+
+
+def _q(s: str) -> str:
+    return quote(s, safe="")
+
+
+def is_prerelease(version: str) -> bool:
+    return bool(_PRERELEASE.search(version))
+
+
+def _expression(raw: str | None) -> str | None:
+    return parse(raw).expression if raw else None
+
+
+class DependencyLookup:
+    """Never raises: a failed lookup returns None and adds a note to ``issues``."""
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+        self.issues: list[str] = []
+        self._sem = asyncio.Semaphore(REGISTRY_CONCURRENCY)
+
+    async def check(self, source: Source, name: str, version: str | None) -> DependencyCheck | None:
+        """The dependencies of ``name`` at ``version`` with their licences. None if not checked."""
+        system = SYSTEM.get(source)
+        if system is None or not version:
+            return None
+        try:
+            graph = await self._graph(system, name, version)
+            if graph is not None:
+                used, deps = graph
+                await self._licences(system, deps)
+                check = DependencyCheck(version=used, source="deps.dev", approximate=used != version,
+                                        dependencies=deps)
+            else:
+                check = DependencyCheck(version=version, source="registry",
+                                        dependencies=await self._declared(source, name, version))
+        except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError) as e:
+            log.warning("Dependency lookup failed for %s %s: %s", name, version, e)
+            self.issues.append(f"Couldn't check the dependencies of {name} {version} ({type(e).__name__}), "
+                               "so their licences are unknown.")
+            return None
+        return check
+
+    # ------------------------------------------------------------------ deps.dev
+    async def _graph(self, system: str, name: str, version: str) -> tuple[str, list[Dependency]] | None:
+        base = f"{API}/v3/systems/{system}/packages/{_q(name)}"
+        nodes = await self._nodes(f"{base}/versions/{_q(version)}:dependencies")
+        if nodes is not None:
+            return version, nodes
+        r = await self.client.get(base)
+        if r.status_code == 404:
+            return None
+        r.raise_for_status()
+        published = {v["versionKey"]["version"]: v.get("publishedAt") or "" for v in r.json().get("versions", [])}
+        mine = published.get(version) or "9999"
+        earlier = sorted((v for v, t in published.items()
+                          if t and t < mine and v != version and not is_prerelease(v)),
+                         key=published.__getitem__, reverse=True)
+        return await self._newest_resolved(base, earlier)
+
+    async def _newest_resolved(self, base: str, earlier: list[str]) -> tuple[str, list[Dependency]] | None:
+        """The newest of ``earlier`` (newest first) that has a tree. deps.dev resolves releases a few
+        weeks after they ship, so the ones that have a tree are the older ones: probe 1, 2, 4, 8…
+        releases back, then narrow down between the last miss and the first hit."""
+        async def probe(i: int) -> list[Dependency] | None:
+            return await self._nodes(f"{base}/versions/{_q(earlier[i])}:dependencies")
+
+        miss, hit, step = -1, None, 1
+        for _ in range(MAX_PROBES):
+            i = min(miss + step, len(earlier) - 1)
+            if i <= miss:
+                return None
+            if (nodes := await probe(i)) is not None:
+                hit = (i, nodes)
+                break
+            miss, step = i, step * 2
+        if hit is None:
+            return None
+        while hit[0] - miss > 1:
+            mid = (miss + hit[0]) // 2
+            if (nodes := await probe(mid)) is not None:
+                hit = (mid, nodes)
+            else:
+                miss = mid
+        return earlier[hit[0]], hit[1]
+
+    async def _nodes(self, url: str) -> list[Dependency] | None:
+        r = await self.client.get(url)
+        if r.status_code == 404:
+            return None
+        r.raise_for_status()
+        out: dict[tuple[str, str], Dependency] = {}
+        for n in r.json().get("nodes") or []:
+            if n.get("relation") == "SELF":
+                continue
+            key = n["versionKey"]
+            dep = Dependency(name=key["name"], version=key["version"], direct=n.get("relation") == "DIRECT")
+            prev = out.get((dep.name, dep.version or ""))
+            if prev is None or (dep.direct and not prev.direct):
+                out[(dep.name, dep.version or "")] = dep
+        return list(out.values())
+
+    async def _licences(self, system: str, deps: list[Dependency]) -> None:
+        found: dict[tuple[str, str], list[str]] = {}
+        for i in range(0, len(deps), BATCH):
+            body: dict = {"requests": [{"versionKey": {"system": system.upper(), "name": d.name,
+                                                       "version": d.version}} for d in deps[i:i + BATCH]]}
+            while True:
+                r = await self.client.post(f"{API}/v3alpha/versionbatch", json=body)
+                r.raise_for_status()
+                data = r.json()
+                for resp in data.get("responses") or []:
+                    v = resp.get("version") or {}
+                    key = (v.get("versionKey") or resp.get("request", {}).get("versionKey") or {})
+                    found[(key.get("name", ""), key.get("version", ""))] = v.get("licenses") or []
+                if not (token := data.get("nextPageToken")):
+                    break
+                body["pageToken"] = token
+
+        fallback = []
+        for d in deps:
+            lics = found.get((d.name, d.version or ""), [])
+            if lics and "non-standard" not in lics:
+                d.license = _expression(" AND ".join(f"({x})" if " " in x else x for x in lics))
+                d.license_source = "deps.dev"
+            else:
+                fallback.append(d)
+        await asyncio.gather(*(self._from_registry(system, d) for d in fallback))
+
+    # ------------------------------------------------------------------ registries
+    async def _registry_json(self, url: str) -> dict | None:
+        async with self._sem:
+            try:
+                r = await self.client.get(url)
+            except httpx.HTTPError:
+                return None
+        if r.status_code != 200:
+            return None
+        try:
+            return r.json()
+        except ValueError:
+            return None
+
+    async def _from_registry(self, system: str, d: Dependency, latest: bool = False) -> None:
+        """Fill in a dependency's licence (and, with ``latest``, its version) from its registry."""
+        if system == "pypi":
+            ver = "" if latest else f"/{_q(d.version or '')}"
+            data = await self._registry_json(f"https://pypi.org/pypi/{_q(d.name)}{ver}/json")
+            info = (data or {}).get("info") or {}
+            raw, version = pypi_license(info), info.get("version")
+        else:
+            data = await self._registry_json(f"https://registry.npmjs.org/{d.name}/{'latest' if latest else d.version}")
+            raw, version = npm_license(data or {}), (data or {}).get("version")
+        if data is None:
+            return
+        d.license, d.license_source = _expression(raw), "registry"
+        if latest and version:
+            d.version = version
+
+    async def _declared(self, source: Source, name: str, version: str) -> list[Dependency]:
+        """Direct dependencies as the registry declares them (deps.dev has no tree)."""
+        if source == Source.PYPI:
+            data = await self._registry_json(f"https://pypi.org/pypi/{_q(name)}/{_q(version)}/json")
+            if data is None:
+                raise ValueError(f"PyPI has no metadata for {name} {version}")
+            names = [m.group(1) for req in (data.get("info") or {}).get("requires_dist") or []
+                     if "extra" not in req.partition(";")[2] and (m := _REQ_NAME.match(req))]
+        else:
+            data = await self._registry_json(f"https://registry.npmjs.org/{name}/{version}")
+            if data is None:
+                raise ValueError(f"npm has no metadata for {name} {version}")
+            names = list((data.get("dependencies") or {}).keys())
+        deps = [Dependency(name=n, direct=True) for n in dict.fromkeys(names)]
+        await asyncio.gather(*(self._from_registry(SYSTEM[source], d, latest=True) for d in deps))
+        return deps
