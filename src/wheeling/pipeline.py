@@ -7,14 +7,14 @@ from collections.abc import Sequence
 
 import httpx
 
-from salvage.licenses import check_combination
-from salvage.models import BuildPlan, Candidate, Component, ComponentPlan, Decomposition, ReuseMode
-from salvage.reuse import evaluate_candidate
-from salvage.search import SearchProvider, default_providers
-from salvage.trust import TrustPolicy
+from wheeling.licenses import check_combination
+from wheeling.models import BuildPlan, Candidate, Component, ComponentPlan, Decomposition, ReuseMode
+from wheeling.reuse import evaluate_candidate
+from wheeling.search import SearchProvider, default_providers
+from wheeling.trust import TrustPolicy
 
 USABLE = (ReuseMode.DEPEND, ReuseMode.VENDOR)
-USER_AGENT = "salvage/0.1 (+https://github.com/YOUR_USER/salvage)"
+USER_AGENT = "wheeling/0.1 (+https://github.com/YOUR_USER/wheeling)"
 
 
 def _dedupe(cands: list[Candidate]) -> list[Candidate]:

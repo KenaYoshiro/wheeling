@@ -7,11 +7,11 @@ from pathlib import Path
 
 import typer
 
-from salvage import __version__
-from salvage.decompose import AnthropicDecomposer, load_components
-from salvage.licenses import check_combination, evaluate
-from salvage.pipeline import build_plan
-from salvage.report import to_markdown
+from wheeling import __version__
+from wheeling.decompose import AnthropicDecomposer, load_components
+from wheeling.licenses import check_combination, evaluate
+from wheeling.pipeline import build_plan
+from wheeling.report import to_markdown
 
 app = typer.Typer(help="Find open source to reuse before your AI agent writes it from scratch.",
                   no_args_is_help=True)
@@ -50,7 +50,7 @@ def plan(
     license: str = typer.Option("MIT", "--license", "-l", help="Your project's licence (SPDX id or 'Proprietary')"),
     components: Path | None = typer.Option(None, "--components", "-c",
                                               help="YAML/JSON component list; skips the LLM"),
-    out: Path = typer.Option(Path("salvage-plan"), "--out", "-o", help="Output path without extension"),
+    out: Path = typer.Option(Path("wheeling-plan"), "--out", "-o", help="Output path without extension"),
     limit: int = typer.Option(5, help="Candidates per provider per component"),
 ) -> None:
     """Build a reuse plan: components, vetted picks, licence check, what's left to write."""
@@ -91,7 +91,7 @@ def license_compat(licenses: list[str] = typer.Argument(..., help="Licences of t
 @app.command()
 def mcp() -> None:
     """Run the MCP server over stdio (for Claude Code, Cursor, Codex…)."""
-    from salvage.mcp_server import main
+    from wheeling.mcp_server import main
 
     main()
 

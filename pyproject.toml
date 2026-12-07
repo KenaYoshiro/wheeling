@@ -3,9 +3,9 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "salvage"
+name = "wheeling"
 version = "0.1.0"
-description = "Find maintained, licence-compatible open source to reuse before your AI agent writes it from scratch."
+description = "Stop reinventing the wheel. Start wheeling. Find maintained, licence-compatible open source to reuse before your AI agent writes it from scratch."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
@@ -28,18 +28,18 @@ dependencies = [
 [project.optional-dependencies]
 llm = ["anthropic>=0.40"]
 mcp = ["mcp>=2.0"]
-all = ["salvage[llm,mcp]"]
-dev = ["salvage[all]", "pytest>=8", "pytest-asyncio>=0.23", "respx>=0.21", "ruff>=0.6"]
+all = ["wheeling[llm,mcp]"]
+dev = ["wheeling[all]", "pytest>=8", "pytest-asyncio>=0.23", "respx>=0.21", "ruff>=0.6"]
 
 [project.scripts]
-salvage = "salvage.cli:app"
+wheeling = "wheeling.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/YOUR_USER/salvage"
-Issues = "https://github.com/YOUR_USER/salvage/issues"
+Homepage = "https://github.com/YOUR_USER/wheeling"
+Issues = "https://github.com/YOUR_USER/wheeling/issues"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/salvage"]
+packages = ["src/wheeling"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

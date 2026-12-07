@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from salvage.models import Candidate, TrustReport, utcnow
+from wheeling.models import Candidate, TrustReport, utcnow
 
 
 @dataclass

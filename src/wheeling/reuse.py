@@ -10,11 +10,11 @@ downgraded to REFERENCE because you'd own every future fix.
 
 from __future__ import annotations
 
-from salvage.licenses import evaluate
-from salvage.models import Candidate, Evaluation, LicenseCategory, Source
-from salvage.models import ReuseMode as M
-from salvage.search.base import STACK_REGISTRY
-from salvage.trust import TrustPolicy, assess
+from wheeling.licenses import evaluate
+from wheeling.models import Candidate, Evaluation, LicenseCategory, Source
+from wheeling.models import ReuseMode as M
+from wheeling.search.base import STACK_REGISTRY
+from wheeling.trust import TrustPolicy, assess
 
 MODE_BONUS = {M.DEPEND: 0.2, M.VENDOR: 0.12, M.REFERENCE: 0.0, M.DO_NOT_USE: -1.0}
 FALLBACK = [M.DEPEND, M.VENDOR, M.REFERENCE]

@@ -1,6 +1,6 @@
 ---
 name: Wrong licence verdict
-about: salvage misread a licence or made a wrong compatibility call
+about: wheeling misread a licence or made a wrong compatibility call
 labels: licence
 ---
 
@@ -8,6 +8,6 @@ labels: licence
 
 **Your project's licence (`--license`):**
 
-**What salvage said:** (paste `salvage license check "<licence>" --target <yours>` output)
+**What wheeling said:** (paste `wheeling license check "<licence>" --target <yours>` output)
 
 **What it should say, and a source** (FSF, OSI, licence FAQ, licence text):

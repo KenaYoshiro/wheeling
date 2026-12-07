@@ -5,7 +5,7 @@ Thanks for helping! The project is young, so small PRs are very welcome.
 ## Setup
 
 ```bash
-git clone https://github.com/YOUR_USER/salvage && cd salvage
+git clone https://github.com/YOUR_USER/wheeling && cd wheeling
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 pytest && ruff check src tests
@@ -16,8 +16,8 @@ add tests that call real APIs.
 
 ## Good first contributions
 
-- **Licence aliases**: found a licence string salvage gets wrong? Add it to `_ALIASES` in
-  `src/salvage/licenses/spdx.py` with a test in `tests/test_licenses.py`.
+- **Licence aliases**: found a licence string wheeling gets wrong? Add it to `_ALIASES` in
+  `src/wheeling/licenses/spdx.py` with a test in `tests/test_licenses.py`.
 - **Search providers**: crates.io, Go, Maven, GitLab, Codeberg (see `search/base.py`).
 - **Benchmark ideas**: add realistic project ideas to `benchmark/ideas.yaml`.
 

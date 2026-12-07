@@ -1,8 +1,8 @@
 import httpx
 
-from salvage.search.base import SearchProvider
-from salvage.search.github import GitHubSearch
-from salvage.search.registries import NpmSearch, PyPISearch
+from wheeling.search.base import SearchProvider
+from wheeling.search.github import GitHubSearch
+from wheeling.search.registries import NpmSearch, PyPISearch
 
 
 def default_providers(client: httpx.AsyncClient) -> list[SearchProvider]:

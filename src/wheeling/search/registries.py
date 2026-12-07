@@ -14,8 +14,8 @@ from datetime import datetime
 
 import httpx
 
-from salvage.models import Candidate, Component, Source
-from salvage.search.base import query_terms
+from wheeling.models import Candidate, Component, Source
+from wheeling.search.base import query_terms
 
 log = logging.getLogger(__name__)
 

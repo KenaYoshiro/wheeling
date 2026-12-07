@@ -19,17 +19,22 @@ Short checklist. For the detailed plan to 1.0 (tasks, acceptance criteria, effor
 - [ ] Handle `WITH` exceptions properly (Classpath, LLVM, GCC runtime)
 - [ ] Generate `THIRD_PARTY_NOTICES.md` for picks
 - [ ] Tell "finished" packages (stable, rarely updated) apart from abandoned ones
-- [ ] Configurable policy file (`salvage.toml`: banned licences, minimum stars, max age)
+- [ ] Configurable policy file (`wheeling.toml`: banned licences, minimum stars, max age)
 - [ ] More decomposers (OpenAI-compatible, local models via Ollama)
+
+## v0.3: More ecosystems
 - [ ] More sources: crates.io, Go modules, Maven Central, GitLab, Codeberg
 
-## v0.3: Integrate
+## v0.4: Integrate
 - [ ] Generate a project skeleton with chosen dependencies
 - [ ] Sandbox (container) to install picks and run smoke tests
 - [ ] On failure, try the next candidate (`find_alternative` loop)
 - [ ] Copy vendored code with licence headers and NOTICE files
 
+## v0.5 (beta) → v1.0
+- [ ] Agent-vs-agent benchmark, frozen JSON schema, docs site, external licence review
+
 ## Benchmark (ongoing)
 - [ ] Grow `benchmark/ideas.yaml` to 20+ ideas across stacks
-- [ ] Baseline: plain agent vs agent + salvage (pass rate, tokens, time, licence errors)
+- [ ] Baseline: plain agent vs agent + wheeling (pass rate, tokens, time, licence errors)
 - [ ] Publish results in the README at every release

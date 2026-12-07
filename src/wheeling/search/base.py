@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from salvage.models import Candidate, Component
+from wheeling.models import Candidate, Component
 
 STACK_LANGUAGE = {  # stack -> GitHub language qualifier
     "python": "Python", "typescript": "TypeScript", "javascript": "JavaScript", "node": "JavaScript",

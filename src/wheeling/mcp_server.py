@@ -1,4 +1,4 @@
-"""MCP server: lets any MCP-capable coding agent use salvage as tools.
+"""MCP server: lets any MCP-capable coding agent use wheeling as tools.
 
 The *agent* does the decomposition (it already is an LLM), so the MCP server
 needs no API key. Typical agent flow:
@@ -12,13 +12,13 @@ from __future__ import annotations
 
 from mcp.server.mcpserver import MCPServer
 
-from salvage.licenses import check_combination, evaluate
-from salvage.models import Component, Decomposition
-from salvage.pipeline import build_plan
-from salvage.report import to_markdown
+from wheeling.licenses import check_combination, evaluate
+from wheeling.models import Component, Decomposition
+from wheeling.pipeline import build_plan
+from wheeling.report import to_markdown
 
 server = MCPServer(
-    "salvage",
+    "wheeling",
     instructions=(
         "Before writing a new feature or project from scratch, break it into components and call "
         "build_reuse_plan to find maintained, licence-compatible open source to reuse. Respect the "

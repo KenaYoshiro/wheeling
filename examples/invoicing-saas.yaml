@@ -1,5 +1,5 @@
 # Hand-written decomposition: run without an LLM.
-#   salvage plan --components examples/invoicing-saas.yaml --license MIT
+#   wheeling plan --components examples/invoicing-saas.yaml --license MIT
 idea: "A small SaaS that lets freelancers create, send and track invoices as PDFs"
 stack: python
 components:

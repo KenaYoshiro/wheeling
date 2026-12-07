@@ -2,7 +2,7 @@
 
 Two decomposers ship today:
 - ``AnthropicDecomposer`` asks Claude to split the idea (needs ANTHROPIC_API_KEY
-  and ``pip install salvage[llm]``).
+  and ``pip install wheeling[llm]``).
 - ``load_components`` reads a hand-written YAML/JSON file, so the tool is usable
   with no LLM at all and benchmarks are reproducible.
 
@@ -19,9 +19,9 @@ from typing import Protocol
 
 import yaml
 
-from salvage.models import Component, Decomposition
+from wheeling.models import Component, Decomposition
 
-DEFAULT_MODEL = os.getenv("SALVAGE_MODEL", "claude-sonnet-5-5")
+DEFAULT_MODEL = os.getenv("WHEELING_MODEL", "claude-sonnet-5-5")
 
 PROMPT = """You are a senior software architect. Break the project idea below into the
 independent technical components it needs, so each can be searched for in open-source
@@ -52,7 +52,7 @@ class AnthropicDecomposer:
         try:
             import anthropic
         except ImportError as e:  # pragma: no cover
-            raise RuntimeError("Install the LLM extra: pip install 'salvage[llm]'") from e
+            raise RuntimeError("Install the LLM extra: pip install 'wheeling[llm]'") from e
         self.client = anthropic.Anthropic(api_key=api_key)
         self.model = model
 

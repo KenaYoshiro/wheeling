@@ -17,10 +17,10 @@ from __future__ import annotations
 
 from itertools import combinations
 
-from salvage.licenses import spdx
-from salvage.models import CompatibilityIssue, LicenseVerdict
-from salvage.models import LicenseCategory as C
-from salvage.models import ReuseMode as M
+from wheeling.licenses import spdx
+from wheeling.models import CompatibilityIssue, LicenseVerdict
+from wheeling.models import LicenseCategory as C
+from wheeling.models import ReuseMode as M
 
 ALL_MODES = [M.DEPEND, M.VENDOR, M.REFERENCE]
 REFERENCE_ONLY = [M.REFERENCE]

@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from salvage.models import LicenseCategory as C
+from wheeling.models import LicenseCategory as C
 
 # SPDX id -> category. Extend freely; unknown ids become UNKNOWN.
 CATEGORIES: dict[str, C] = {

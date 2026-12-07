@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from salvage.models import BuildPlan, Evaluation
+from wheeling.models import BuildPlan, Evaluation
 
 MODE_LABEL = {"depend": "📦 depend", "vendor": "📁 vendor", "reference": "👀 reference only",
               "do-not-use": "⛔ do not use"}

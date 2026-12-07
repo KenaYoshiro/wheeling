@@ -8,6 +8,6 @@ build/
 .pytest_cache/
 .ruff_cache/
 .env
-salvage-plan.md
-salvage-plan.json
+wheeling-plan.md
+wheeling-plan.json
 benchmark/results.json

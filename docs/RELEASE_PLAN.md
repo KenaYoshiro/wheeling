@@ -29,14 +29,14 @@ We release 1.0 when **all** of these are true:
    commands and flags and the MCP tool names and parameters are frozen. Breaking changes after
    1.0 need a major version.
 2. **Licence engine accuracy.** On a labelled set of at least 300 real licence strings from
-   GitHub, PyPI, npm, crates.io and Maven, salvage gets **≥ 98%** right, and **0** cases where a
+   GitHub, PyPI, npm, crates.io and Maven, wheeling gets **≥ 98%** right, and **0** cases where a
    copyleft or no-licence project is marked *depend* or *vendor* for an incompatible target.
 3. **Dependency licences.** Every pick's dependency tree (direct and transitive) is checked.
 4. **Security.** Every pick is checked for known vulnerabilities.
 5. **Ecosystems.** At least 5 sources work: GitHub, PyPI, npm, crates.io, plus Go or Maven.
-6. **Integration.** For Python and TypeScript, salvage can install the picks in a sandbox,
+6. **Integration.** For Python and TypeScript, wheeling can install the picks in a sandbox,
    smoke-test them, and fall back to the next candidate on failure.
-7. **Proven value.** A published benchmark of 20+ ideas shows agent + salvage against a plain
+7. **Proven value.** A published benchmark of 20+ ideas shows agent + wheeling against a plain
    agent on pass rate, tokens, time and licence errors.
 8. **Docs.** There is a docs site with quick start, MCP setup for the main agents, the licence
    policy, and the configuration reference.
@@ -51,7 +51,7 @@ Goal: a real, installable project that other people can try.
 
 | # | Task | Details | Done when | Depends on | Effort |
 |---|---|---|---|---|---|
-| 1.1 | Pick the final name | "salvage" is taken on PyPI. Check PyPI, npm and GitHub, and a domain if you want one. | Name is free in all three places; replaced everywhere (`YOUR_USER`, `YOUR NAME`, package name). | — | 0.5 d |
+| 1.1 | Claim the name | Name chosen: **wheeling** (free on PyPI as of Dec 2026; npm has an unrelated inactive package, so use the `@wheeling` scope there later). Create the GitHub repo/org, reserve the PyPI name with the first release, optionally get a domain. Replace `YOUR_USER` / `YOUR NAME` placeholders. | GitHub repo exists; PyPI name claimed; no placeholders left. | — | 0.5 d |
 | 1.2 | Live-test GitHub search | It couldn't be tested from the build sandbox. Run with and without `GITHUB_TOKEN`; handle 403, 422 and rate-limit headers (`X-RateLimit-Remaining`, `Retry-After`). | `examples/invoicing-saas.yaml` returns GitHub results; rate-limit errors give a clear message. | 1.1 | 1 d |
 | 1.3 | Provider tests with mocks | Use `respx` with recorded responses for GitHub, PyPI and npm, including 404, 403, timeouts and odd licence fields. | Each provider has ≥ 5 tests; coverage ≥ 80%. | 1.2 | 1.5 d |
 | 1.4 | HTTP cache | Use a SQLite cache (e.g. `hishel`) with a TTL of about 24 h. It cuts rate-limit problems and speeds up benchmark runs. | A second run of the same plan makes almost no network calls. | — | 1 d |
@@ -77,8 +77,8 @@ of what makes the project stand out, so it comes before integration.
 | 2.4 | Registry vs repo licence check | Packages sometimes declare a different licence than their repo's LICENSE file. Fetch both and flag mismatches. | Mismatch shows as a warning in the plan; tested. | 1.2 | 1.5 d |
 | 2.5 | Security advisories | Check each pick's latest version against OSV.dev (or deps.dev from 2.1). Flag known vulnerabilities by severity; mark critical, unfixed ones `do-not-use`. | Plan shows advisories; a deliberately vulnerable old version is caught in tests. | 2.1 | 2 d |
 | 2.6 | **Transitive licence check** | Resolve each pick's dependency tree: deps.dev if adopted; otherwise read `requires_dist` (PyPI) and `dependencies` (npm) recursively, with a depth limit. Run every dependency through the licence engine and the combination check. | A pick with a GPL dependency is flagged for an MIT project; test fixtures cover it. | 2.1, 2.3 | 5 d |
-| 2.7 | THIRD_PARTY_NOTICES generator | `salvage notices` writes a notices file with each pick's (and dependency's) licence text and copyright. | File generated for the invoicing example; includes Apache NOTICE content where present. | 2.6 | 2 d |
-| 2.8 | Policy file | Add `salvage.toml` for banned or allowed licences, minimum stars and downloads, maximum age, and an "allow internal-only GPL use" switch, documented. | Policy changes the plan; invalid config gives a clear error. | — | 2 d |
+| 2.7 | THIRD_PARTY_NOTICES generator | `wheeling notices` writes a notices file with each pick's (and dependency's) licence text and copyright. | File generated for the invoicing example; includes Apache NOTICE content where present. | 2.6 | 2 d |
+| 2.8 | Policy file | Add `wheeling.toml` for banned or allowed licences, minimum stars and downloads, maximum age, and an "allow internal-only GPL use" switch, documented. | Policy changes the plan; invalid config gives a clear error. | — | 2 d |
 | 2.9 | Finished vs abandoned | Small, stable libraries (e.g. `qrcode`) look "stale". Use issue/PR activity, open-issue ratio and downloads to tell them apart. | Benchmark libraries known to be stable aren't downgraded; archived ones still are. | 1.2 | 2 d |
 | 2.10 | More AI providers | Add an OpenAI-compatible decomposer (which also covers Ollama and local models) behind the `Decomposer` interface. | `--provider openai` works; documented. | — | 1 d |
 
@@ -111,7 +111,7 @@ the hardest milestone; keep the scope to **Python and TypeScript** for 1.0.
 | 4.2 | Sandbox runner | Start a container per plan, install dependencies (`uv` / `npm`), run a command, capture output, enforce timeouts, block network after install. | Can install and import every pick from the invoicing example in < 2 min. | 4.1 | 5 d |
 | 4.3 | Smoke-test generation | For each pick, generate a tiny usage test (import plus one documented call). Use the LLM, guided by the package's README and examples. | ≥ 80% of benchmark picks get a passing smoke test. | 4.2 | 5 d |
 | 4.4 | Fallback loop | If install or smoke test fails, try the next candidate allowed by its licence; record why in the plan. | A broken pick (fixture) is replaced automatically. | 4.3 | 3 d |
-| 4.5 | Skeleton generation | `salvage init` creates a project from the plan: `pyproject.toml` / `package.json` with the picks, folder layout, notices file, and a README listing what's still to write. | Generated skeleton installs and its smoke tests pass in CI. | 4.4, 2.7 | 5 d |
+| 4.5 | Skeleton generation | `wheeling init` creates a project from the plan: `pyproject.toml` / `package.json` with the picks, folder layout, notices file, and a README listing what's still to write. | Generated skeleton installs and its smoke tests pass in CI. | 4.4, 2.7 | 5 d |
 | 4.6 | Vendoring with notices | For `vendor` picks, copy only the needed files into `third_party/<name>/`, keep licence headers, add the LICENSE and NOTICE files, and record the source commit. | Vendored files pass a header check; provenance in a lock file. | 4.5 | 3 d |
 | 4.7 | MCP: integration tools | Add `integrate_plan` and `find_alternative` tools so agents can drive the loop. | Works end to end from Claude Code on the benchmark ideas. | 4.4 | 2 d |
 | 4.8 | Hardening | Add timeouts, cleanup, clear errors, and test on macOS and Linux. | 10 consecutive benchmark runs finish without manual cleanup. | 4.2–4.7 | 3 d |
@@ -125,8 +125,8 @@ the hardest milestone; keep the scope to **Python and TypeScript** for 1.0.
 | # | Task | Details | Done when | Depends on | Effort |
 |---|---|---|---|---|---|
 | 5.1 | Grow the benchmark | 20+ ideas across Python, TypeScript, Rust, Go and Java, including licence traps (AGPL, no-licence, GPL dependency) and "nothing exists" cases. | `benchmark/ideas.yaml` ≥ 20 ideas, each with expectations. | M3 | 3 d |
-| 5.2 | Agent-vs-agent harness | Run the same ideas with a plain coding agent and with agent + salvage (MCP), headless. Measure pass rate (tests), tokens, wall time and licence errors. Run each 3× to account for randomness. | `benchmark/compare.py` produces a results table. | M4, 5.1 | 5 d |
-| 5.3 | Publish results | Add results to the README and a `docs/benchmark.md` page with method and raw data. Be honest about where salvage doesn't help. | Published; reproducible with one command. | 5.2 | 1 d |
+| 5.2 | Agent-vs-agent harness | Run the same ideas with a plain coding agent and with agent + wheeling (MCP), headless. Measure pass rate (tests), tokens, wall time and licence errors. Run each 3× to account for randomness. | `benchmark/compare.py` produces a results table. | M4, 5.1 | 5 d |
+| 5.3 | Publish results | Add results to the README and a `docs/benchmark.md` page with method and raw data. Be honest about where wheeling doesn't help. | Published; reproducible with one command. | 5.2 | 1 d |
 | 5.4 | Freeze formats | Export JSON Schema from the models (`schema/v1/plan.json`); add a `schema_version` field; write a deprecation policy. | Schema is published and tested against generated plans. | — | 2 d |
 | 5.5 | Docs site | MkDocs Material on GitHub Pages: quick start, MCP setup per agent (Claude Code, Cursor, Codex, Copilot, Gemini CLI), licence policy, configuration, architecture, FAQ. | Site live; linked from README and PyPI. | — | 3 d |
 | 5.6 | Beta feedback | Announce the beta; collect issues from real users for 2 weeks; fix the top problems. | All "bug" issues labelled `beta-blocker` closed. | 5.3, 5.5 | ongoing |
@@ -184,7 +184,7 @@ and thank contributors in release notes.
 |---|---|---|---|
 | A wrong licence verdict causes someone legal trouble | Medium | High | Conservative defaults; disclaimer in every report; labelled dataset (2.2); external review (6.2); never say "safe", only "no conflicts found". |
 | GitHub API rate limits make plans slow or incomplete | High | Medium | Token support, HTTP cache (1.4), deps.dev as an alternative source (2.1), backoff on `Retry-After`. |
-| Major agent vendors build "check for existing libraries" in | Medium | High | Depth is the defence: transitive licence checks, notices, integration loop, and benchmark evidence. Being an MCP server means salvage works *with* them, not against them. |
+| Major agent vendors build "check for existing libraries" in | Medium | High | Depth is the defence: transitive licence checks, notices, integration loop, and benchmark evidence. Being an MCP server means wheeling works *with* them, not against them. |
 | Integration loop (M4) takes much longer than planned | High | Medium | Limit to Python and TypeScript; ship M4 behind an `--experimental` flag if needed; 1.0 can ship "plan + notices" if integration slips, with integration in 1.1. |
 | An existing project (e.g. reuse-before-generate, Implementation Intelligence MCP) gains traction first | Medium | Medium | Watch them; differentiate on licence depth and whole-idea decomposition; consider collaborating or sharing the licence dataset. |
 | Maintainer burnout | Medium | High | Part-time pace; strict scope per milestone; recruit at least one co-maintainer by v0.5. |

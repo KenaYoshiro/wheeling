@@ -6,8 +6,8 @@ from datetime import datetime
 
 import httpx
 
-from salvage.models import Candidate, Component, Source
-from salvage.search.base import STACK_LANGUAGE, query_terms
+from wheeling.models import Candidate, Component, Source
+from wheeling.search.base import STACK_LANGUAGE, query_terms
 
 log = logging.getLogger(__name__)
 API = "https://api.github.com"

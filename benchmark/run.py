@@ -15,9 +15,9 @@ from pathlib import Path
 
 import yaml
 
-from salvage.decompose import load_components
-from salvage.models import Component, Decomposition
-from salvage.pipeline import build_plan
+from wheeling.decompose import load_components
+from wheeling.models import Component, Decomposition
+from wheeling.pipeline import build_plan
 
 HERE = Path(__file__).parent
 

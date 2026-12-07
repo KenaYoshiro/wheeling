@@ -2,10 +2,10 @@
 
 from datetime import timedelta
 
-from salvage.models import Candidate, Component, Decomposition, Source, utcnow
-from salvage.models import ReuseMode as M
-from salvage.pipeline import build_plan
-from salvage.report import to_markdown
+from wheeling.models import Candidate, Component, Decomposition, Source, utcnow
+from wheeling.models import ReuseMode as M
+from wheeling.pipeline import build_plan
+from wheeling.report import to_markdown
 
 RECENT = utcnow() - timedelta(days=20)
 OLD = utcnow() - timedelta(days=1500)

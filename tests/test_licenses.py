@@ -1,8 +1,8 @@
 import pytest
 
-from salvage.licenses import check_combination, evaluate, parse
-from salvage.models import LicenseCategory as C
-from salvage.models import ReuseMode as M
+from wheeling.licenses import check_combination, evaluate, parse
+from wheeling.models import LicenseCategory as C
+from wheeling.models import ReuseMode as M
 
 
 @pytest.mark.parametrize("raw,expected", [

@@ -1,18 +1,25 @@
-# salvage
+# wheeling
+
+> **Stop reinventing the wheel. Start wheeling.**
 
 **Find maintained, licence-compatible open source to reuse before your AI agent writes it from scratch.**
 
-Coding agents tend to write everything themselves. `salvage` takes a project idea, breaks it
+Coding agents tend to write everything themselves. `wheeling` takes a project idea, breaks it
 into components, searches GitHub, PyPI and npm for each one, **checks licences and project
 health**, and tells you what to reuse (and *how*) and what you actually have to write.
 
 ```
 Your idea ─► Decompose ─► Search ─► Licence + health check ─► Reuse mode ─► Build plan
-                                                                           (+ integrate, v0.3)
+                                                                           (+ integrate, v0.4)
 ```
 
 > Status: **pre-alpha (v0.1)**. The plan stage works; automatic integration is on the [roadmap](ROADMAP.md).
 > The full path to 1.0 is in the [release plan](docs/RELEASE_PLAN.md).
+
+### Not to be confused with Python wheels
+
+`wheeling` has nothing to do with Python's `.whl` package format. It's about not reinventing the
+wheel: reusing existing open source instead of generating it again.
 
 ## Why it's different
 
@@ -32,33 +39,33 @@ pip install -e ".[all]"          # from a clone; PyPI release coming
 export GITHUB_TOKEN=ghp_...       # optional, raises GitHub search rate limits
 
 # No LLM needed: use a hand-written component list
-salvage plan --components examples/invoicing-saas.yaml --license MIT
-# -> salvage-plan.md (human report) + salvage-plan.json (machine-readable)
+wheeling plan --components examples/invoicing-saas.yaml --license MIT
+# -> wheeling-plan.md (human report) + wheeling-plan.json (machine-readable)
 
 # Let Claude decompose the idea (needs ANTHROPIC_API_KEY)
-salvage plan "A Discord bot that summarises long threads" --stack python --license Apache-2.0
+wheeling plan "A Discord bot that summarises long threads" --stack python --license Apache-2.0
 ```
 
-`salvage plan` exits with code **2** when it finds a licence conflict, so you can use it in CI.
+`wheeling plan` exits with code **2** when it finds a licence conflict, so you can use it in CI.
 
 ### Licence checks on their own
 
 ```bash
-salvage license check "GPL-3.0" --target MIT
-salvage license check "MIT OR Apache-2.0" --target GPL-2.0-only
-salvage license compat Apache-2.0 GPL-2.0-only --target GPL-2.0-only
+wheeling license check "GPL-3.0" --target MIT
+wheeling license check "MIT OR Apache-2.0" --target GPL-2.0-only
+wheeling license compat Apache-2.0 GPL-2.0-only --target GPL-2.0-only
 ```
 
 ### Use from a coding agent (MCP)
 
 ```bash
-claude mcp add salvage -- salvage mcp
+claude mcp add wheeling -- wheeling mcp
 ```
 
 Or in any MCP client config:
 
 ```json
-{ "mcpServers": { "salvage": { "command": "salvage", "args": ["mcp"] } } }
+{ "mcpServers": { "wheeling": { "command": "wheeling", "args": ["mcp"] } } }
 ```
 
 Tools: `build_reuse_plan`, `check_license`, `check_license_compatibility`. The agent handles the
@@ -78,7 +85,7 @@ decomposition itself, so the MCP server needs no API key.
 ## How it works
 
 See [docs/architecture.md](docs/architecture.md). Each stage is a separate module that passes
-JSON (Pydantic models in `src/salvage/models.py`) to the next. You can swap in your own
+JSON (Pydantic models in `src/wheeling/models.py`) to the next. You can swap in your own
 decomposer, search provider or licence policy.
 
 ## ⚠️ Not legal advice

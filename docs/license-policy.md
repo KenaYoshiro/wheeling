@@ -1,6 +1,6 @@
 # Licence policy
 
-`salvage` answers two questions for every plan:
+`wheeling` answers two questions for every plan:
 
 1. **Per candidate:** given *your* project's licence, may you **depend** on this code, **vendor**
    (copy) it, or only **reference** (read) it?
@@ -26,10 +26,10 @@ projects.
 
 ## Normalisation
 
-- GitHub reports ambiguous ids (`GPL-3.0`); salvage reads them as `-only`.
+- GitHub reports ambiguous ids (`GPL-3.0`); wheeling reads them as `-only`.
 - `BSD` / `BSD License` → `BSD-3-Clause` (with a warning).
 - PyPI trove classifiers and PEP 639 `License-Expression` are supported.
-- `A OR B`: the licensee may choose, so salvage evaluates each option and keeps the one that
+- `A OR B`: the licensee may choose, so wheeling evaluates each option and keeps the one that
   allows the most.
 - `A AND B`: every licence must allow the mode.
 - `WITH` exceptions (e.g. Classpath) are stripped. That is stricter than the real terms; it is
@@ -37,13 +37,13 @@ projects.
 
 ## Combination check
 
-After picks are chosen, salvage checks:
+After picks are chosen, wheeling checks:
 
 - known incompatible pairs (Apache-2.0 + GPL-2.0-only, GPL-2.0-only + GPL-3.0, EPL + GPL,
   CDDL + GPL, …), including against your own licence;
 - whether any copyleft pick forces a licence that differs from yours.
 
-Errors make `salvage plan` exit with code 2.
+Errors make `wheeling plan` exit with code 2.
 
 ## Known limits (help wanted)
 
