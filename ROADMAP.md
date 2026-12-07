@@ -20,10 +20,9 @@ Short checklist. For the detailed plan to 1.0 (tasks, acceptance criteria, effor
 - [x] Plans flag failed searches ("Search incomplete") instead of hiding them
 - [x] Demo GIF, CHANGELOG, SECURITY, Code of Conduct, issue and PR templates
 
-## v0.2: Trust & licence depth
+## v0.2: Trust & licence depth ✅ (v0.2.0, December 2026)
 - [x] Security advisories via OSV.dev (known vulnerabilities in the latest version)
 - [x] Transitive licence check (each pick's dependency tree, via deps.dev)
-- [ ] File-level licence scan of vendored code (ScanCode toolkit)
 - [x] Licence normaliser measured on 408 labelled strings plus two holdout reviews (100% / ~94% on unseen strings, 0 dangerous)
 - [x] Handle `WITH` exceptions properly (Classpath, LLVM, GCC runtime)
 - [x] Compare each pick's registry licence with its repository's LICENSE file
@@ -40,6 +39,7 @@ Short checklist. For the detailed plan to 1.0 (tasks, acceptance criteria, effor
 - [ ] Sandbox (container) to install picks and run smoke tests
 - [ ] On failure, try the next candidate (`find_alternative` loop)
 - [ ] Copy vendored code with licence headers and NOTICE files
+- [ ] File-level licence scan of vendored code (ScanCode toolkit)
 
 ## v0.5 (beta) → v1.0
 - [ ] Agent-vs-agent benchmark, frozen JSON schema, docs site, external licence review
