@@ -26,11 +26,18 @@ def offline_plan(monkeypatch):
     seen = {}
 
     async def fake_build_plan(d, target_license="MIT", limit=5, use_cache=True, **kw):
-        seen.update(license=target_license, limit=limit, use_cache=use_cache, components=len(d.components))
+        seen.update(license=target_license, limit=limit, use_cache=use_cache, components=len(d.components),
+                    repo_check=kw.get("check_repo_licences"))
         return await build_plan(d, target_license, providers=[EmptyProvider()], limit=limit)
 
     monkeypatch.setattr(cli, "build_plan", fake_build_plan)
     return seen
+
+
+def test_plan_no_repo_check_flag(tmp_path, offline_plan):
+    args = ["plan", "--components", str(EXAMPLE), "--out", str(tmp_path / "plan")]
+    assert runner.invoke(cli.app, args).exit_code == 0 and offline_plan["repo_check"] is True
+    assert runner.invoke(cli.app, [*args, "--no-repo-check"]).exit_code == 0 and offline_plan["repo_check"] is False
 
 
 def test_version():
@@ -43,7 +50,7 @@ def test_plan_from_components_file(tmp_path, offline_plan):
     r = runner.invoke(cli.app, ["plan", "--components", str(EXAMPLE), "--license", "Apache-2.0",
                                 "--out", str(out), "--no-cache", "--limit", "2"])
     assert r.exit_code == 0, r.output
-    assert offline_plan == {"license": "Apache-2.0", "limit": 2, "use_cache": False,
+    assert offline_plan == {"license": "Apache-2.0", "limit": 2, "use_cache": False, "repo_check": True,
                             "components": offline_plan["components"]}
     assert offline_plan["components"] > 0
     data = json.loads(out.with_suffix(".json").read_text())

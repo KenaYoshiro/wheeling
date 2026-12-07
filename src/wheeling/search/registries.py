@@ -14,6 +14,7 @@ from datetime import datetime
 
 import httpx
 
+from wheeling.licenses.repo import github_repo
 from wheeling.models import Candidate, Component, Source
 from wheeling.search.base import query_terms
 
@@ -59,12 +60,12 @@ class PyPISearch:
         urls = data.get("urls") or []
         released = _dt(urls[0]["upload_time_iso_8601"]) if urls else None
         lic = info.get("license_expression") or _license_from_info(info)
-        project_urls = info.get("project_urls") or {}
-        url = (project_urls.get("Source") or project_urls.get("Repository") or project_urls.get("Homepage")
-               or f"https://pypi.org/project/{name}/")
+        urls = _project_urls(info)
+        repository = _repository(urls)
+        url = _page_url(urls, repository) or f"https://pypi.org/project/{name}/"
         return Candidate(
             source=Source.PYPI, name=info["name"], url=url, description=info.get("summary") or "",
-            license_raw=lic, monthly_downloads=await self._downloads(name),
+            license_raw=lic, repository=repository, monthly_downloads=await self._downloads(name),
             last_activity=released, is_package=True, latest_version=info.get("version"), search_rank=rank,
         )
 
@@ -74,6 +75,32 @@ class PyPISearch:
             return r.json()["data"]["last_month"] if r.status_code == 200 else None
         except (httpx.HTTPError, KeyError, ValueError):
             return None
+
+
+def _project_urls(info: dict) -> dict[str, str]:
+    """PyPI project URLs with lower-cased labels ("Source", "source", "Source Code"…), plus home_page."""
+    urls = {str(k).strip().lower(): v for k, v in (info.get("project_urls") or {}).items() if isinstance(v, str)}
+    if isinstance(info.get("home_page"), str) and info["home_page"]:
+        urls.setdefault("homepage", info["home_page"])
+    return urls
+
+
+def _repository(urls: dict[str, str]) -> str | None:
+    """The GitHub repository among a package's links: a source-like label first, else any GitHub link
+    (issues, changelog) cut back to the repository root."""
+    for label in ("source", "source code", "repository", "code", "github", "homepage"):
+        if github_repo(urls.get(label)):
+            return urls[label]
+    for link in urls.values():
+        if repo := github_repo(link):
+            return f"https://github.com/{repo[0]}/{repo[1]}"
+    return None
+
+
+def _page_url(urls: dict[str, str], repository: str | None) -> str | None:
+    """The link to show for a package: its source, else its homepage, else the repository found elsewhere."""
+    return next((urls[k] for k in ("source", "source code", "repository", "code", "homepage") if k in urls),
+                None) or repository
 
 
 def _license_from_info(info: dict) -> str | None:
@@ -120,6 +147,7 @@ class NpmSearch:
                 source=Source.NPM, name=pkg["name"],
                 url=links.get("repository") or links.get("npm") or f"https://www.npmjs.com/package/{pkg['name']}",
                 description=pkg.get("description") or "", license_raw=pkg.get("license"),
+                repository=links.get("repository"),
                 monthly_downloads=dl, last_activity=_dt(pkg.get("date")),
                 is_package=True, latest_version=pkg.get("version"), search_rank=rank,
             ))

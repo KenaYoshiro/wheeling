@@ -26,9 +26,15 @@ def preferred_mode(c: Candidate, stack: str) -> M:
     return M.VENDOR
 
 
+_AS_REPORTED = object()
+
+
 def evaluate_candidate(c: Candidate, stack: str, target_license: str,
-                       policy: TrustPolicy | None = None) -> Evaluation:
-    lic = evaluate(c.license_raw, target_license)
+                       policy: TrustPolicy | None = None, license_raw: object = _AS_REPORTED) -> Evaluation:
+    """Score one candidate. ``license_raw`` overrides the licence the source reported (used after the
+    repository's LICENSE file has been checked); the candidate itself is left unchanged."""
+    raw = c.license_raw if license_raw is _AS_REPORTED else license_raw
+    lic = evaluate(raw if isinstance(raw, str) else None, target_license)
     trust = assess(c, policy)
     reasons: list[str] = []
 
