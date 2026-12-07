@@ -14,7 +14,7 @@
 | 1. Decompose | `decompose.py` | idea + stack → `Decomposition` (list of `Component`) |
 | 2. Search | `search/` | `Component` → `Candidate[]` (one provider per source) |
 | 3a. Licence | `licenses/` | licence string + your licence → `LicenseVerdict` (allowed modes, obligations, warnings) |
-| 3b. Trust | `trust.py` | `Candidate` → `TrustReport` (score 0–1, flags) |
+| 3b. Trust | `trust.py` | `Candidate` (+ its repository's data, when looked up) → `TrustReport` (score 0–1, status: active / slow / finished / stale / archived, flags) |
 | 4. Reuse mode | `reuse.py` | candidate + verdicts → `Evaluation` (mode + score) |
 | 4b. Verify | `licenses/repo.py`, `advisories.py`, `dependencies.py` | would-be pick → re-evaluated with its repository's LICENSE file (GitHub), known vulnerabilities in its latest version (OSV.dev) and the licences of its dependency tree (deps.dev) |
 | 5. Plan | `pipeline.py` | evaluations → `ComponentPlan` per component, cross-licence check → `BuildPlan` |

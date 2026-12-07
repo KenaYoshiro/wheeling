@@ -1,0 +1,304 @@
+{
+ "as_of": "2026-12-07",
+ "packages": {
+  "qrcode": {
+   "release_days": 584,
+   "downloads": 35544806,
+   "repo": {
+    "full_name": "lincolnloop/python-qrcode",
+    "archived": false,
+    "push_days": 257,
+    "stars": 4966,
+    "open_issues": 68
+   }
+  },
+  "six": {
+   "release_days": 732,
+   "downloads": 943623157,
+   "repo": {
+    "full_name": "benjaminp/six",
+    "archived": false,
+    "push_days": 287,
+    "stars": 1037,
+    "open_issues": 116
+   }
+  },
+  "colorama": {
+   "release_days": 1504,
+   "downloads": 290995896,
+   "repo": {
+    "full_name": "tartley/colorama",
+    "archived": false,
+    "push_days": 207,
+    "stars": 3801,
+    "open_issues": 155
+   }
+  },
+  "html5lib": {
+   "release_days": 2358,
+   "downloads": 27986904,
+   "repo": {
+    "full_name": "html5lib/html5lib-python",
+    "archived": false,
+    "push_days": 229,
+    "stars": 1222,
+    "open_issues": 112
+   }
+  },
+  "text-unidecode": {
+   "release_days": 2655,
+   "downloads": 81059127,
+   "repo": {
+    "full_name": "kmike/text-unidecode",
+    "archived": false,
+    "push_days": 1362,
+    "stars": 70,
+    "open_issues": 4
+   }
+  },
+  "sortedcontainers": {
+   "release_days": 2030,
+   "downloads": 247862436,
+   "repo": null
+  },
+  "ordered-set": {
+   "release_days": 1776,
+   "downloads": 24909561,
+   "repo": {
+    "full_name": "rspeer/ordered-set",
+    "archived": false,
+    "push_days": 849,
+    "stars": 232,
+    "open_issues": 24
+   }
+  },
+  "blinker": {
+   "release_days": 758,
+   "downloads": 157963523,
+   "repo": {
+    "full_name": "pallets-eco/blinker",
+    "archived": false,
+    "push_days": 383,
+    "stars": 2120,
+    "open_issues": 0
+   }
+  },
+  "itsdangerous": {
+   "release_days": 964,
+   "downloads": 199545609,
+   "repo": {
+    "full_name": "pallets/itsdangerous",
+    "archived": false,
+    "push_days": 540,
+    "stars": 3146,
+    "open_issues": 4
+   }
+  },
+  "jmespath": {
+   "release_days": 318,
+   "downloads": 626623022,
+   "repo": {
+    "full_name": "jmespath/jmespath.py",
+    "archived": false,
+    "push_days": 230,
+    "stars": 2456,
+    "open_issues": 93
+   }
+  },
+  "backoff": {
+   "release_days": 1523,
+   "downloads": 139279133,
+   "repo": {
+    "full_name": "litl/backoff",
+    "archived": true,
+    "push_days": 948,
+    "stars": 2693,
+    "open_issues": 64
+   }
+  },
+  "oauth2client": {
+   "release_days": 3012,
+   "downloads": 26851181,
+   "repo": {
+    "full_name": "googleapis/oauth2client",
+    "archived": true,
+    "push_days": 2592,
+    "stars": 789,
+    "open_issues": 2
+   }
+  },
+  "flask-script": {
+   "release_days": 3379,
+   "downloads": 346009,
+   "repo": {
+    "full_name": "smurfix/flask-script",
+    "archived": true,
+    "push_days": 2463,
+    "stars": 671,
+    "open_issues": 33
+   }
+  },
+  "keras-preprocessing": {
+   "release_days": 2398,
+   "downloads": 1664717,
+   "repo": {
+    "full_name": "keras-team/keras-preprocessing",
+    "archived": true,
+    "push_days": 1753,
+    "stars": 1020,
+    "open_issues": 93
+   }
+  },
+  "pytest-runner": {
+   "release_days": 1099,
+   "downloads": 38028118,
+   "repo": {
+    "full_name": "pytest-dev/pytest-runner",
+    "archived": true,
+    "push_days": 1099,
+    "stars": 56,
+    "open_issues": 0
+   }
+  },
+  "atomicwrites": {
+   "release_days": 1612,
+   "downloads": 4032674,
+   "repo": {
+    "full_name": "untitaker/python-atomicwrites",
+    "archived": true,
+    "push_days": 1612,
+    "stars": 321,
+    "open_issues": 5
+   }
+  },
+  "attrdict": {
+   "release_days": 2865,
+   "downloads": 469708,
+   "repo": {
+    "full_name": "bcj/AttrDict",
+    "archived": true,
+    "push_days": 2865,
+    "stars": 271,
+    "open_issues": 17
+   }
+  },
+  "trollius": {
+   "release_days": 2048,
+   "downloads": 14311,
+   "repo": {
+    "full_name": "jamadden/trollius",
+    "archived": true,
+    "push_days": 2048,
+    "stars": 184,
+    "open_issues": 6
+   }
+  },
+  "elasticsearch-dsl": {
+   "release_days": 600,
+   "downloads": 4207354,
+   "repo": {
+    "full_name": "elastic/elasticsearch-dsl-py",
+    "archived": true,
+    "push_days": 598,
+    "stars": 3865,
+    "open_issues": 45
+   }
+  },
+  "mxnet": {
+   "release_days": 1664,
+   "downloads": 273339,
+   "repo": {
+    "full_name": "apache/mxnet",
+    "archived": true,
+    "push_days": 1138,
+    "stars": 20789,
+    "open_issues": 2006
+   }
+  },
+  "docopt": {
+   "release_days": 4557,
+   "downloads": 24080417,
+   "repo": null
+  },
+  "nose": {
+   "release_days": 4206,
+   "downloads": 5351534,
+   "repo": null
+  },
+  "pycrypto": {
+   "release_days": 4553,
+   "downloads": 9552143,
+   "repo": null
+  },
+  "asynctest": {
+   "release_days": 2763,
+   "downloads": 6162847,
+   "repo": {
+    "full_name": "Martiusweb/asynctest",
+    "archived": false,
+    "push_days": 959,
+    "stars": 309,
+    "open_issues": 50
+   }
+  },
+  "flask-restplus": {
+   "release_days": 2673,
+   "downloads": 72873,
+   "repo": {
+    "full_name": "noirbizarre/flask-restplus",
+    "archived": false,
+    "push_days": 1355,
+    "stars": 2725,
+    "open_issues": 370
+   }
+  },
+  "imgaug": {
+   "release_days": 2496,
+   "downloads": 246606,
+   "repo": {
+    "full_name": "aleju/imgaug",
+    "archived": false,
+    "push_days": 860,
+    "stars": 14742,
+    "open_issues": 311
+   }
+  },
+  "retry": {
+   "release_days": 3862,
+   "downloads": 27312304,
+   "repo": {
+    "full_name": "invl/retry",
+    "archived": false,
+    "push_days": 885,
+    "stars": 755,
+    "open_issues": 48
+   }
+  },
+  "flask-cache": {
+   "release_days": 4613,
+   "downloads": 29330,
+   "repo": {
+    "full_name": "thadeusb/flask-cache",
+    "archived": false,
+    "push_days": 2651,
+    "stars": 691,
+    "open_issues": 74
+   }
+  },
+  "theano": {
+   "release_days": 2323,
+   "downloads": 102871,
+   "repo": null
+  },
+  "tensorflow-addons": {
+   "release_days": 1105,
+   "downloads": 916878,
+   "repo": null
+  },
+  "pytest-pep8": {
+   "release_days": 4607,
+   "downloads": 370597,
+   "repo": null
+  }
+ }
+}

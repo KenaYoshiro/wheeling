@@ -1,0 +1,15 @@
+{
+  "full_name": "jpadilla/pyjwt",
+  "html_url": "https://github.com/jpadilla/pyjwt",
+  "archived": false,
+  "pushed_at": "2026-11-30T21:57:17Z",
+  "stargazers_count": 5734,
+  "open_issues_count": 92,
+  "license": {
+    "key": "mit",
+    "name": "MIT License",
+    "spdx_id": "MIT",
+    "url": "https://api.github.com/licenses/mit",
+    "node_id": "MDc6TGljZW5zZTEz"
+  }
+}

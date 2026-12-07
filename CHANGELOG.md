@@ -52,6 +52,15 @@ changes; each one is called out below.
     with a "did you mean" hint.
   - Plans record the policy they used (`policy`), and the report shows it. The MCP server
     applies a policy found in its working folder.
+- Finished vs abandoned (task 2.9). A package with no release for two years is no longer
+  automatically stale:
+  - if its repository still gets commits, it's active;
+  - if it's widely used and has few open issues, it's finished and can be picked;
+  - otherwise it's stale, as before.
+  - Packages whose repository is archived are now caught even when their last release is recent.
+  - Plans record each candidate's `trust.status`.
+  - On a benchmark of 31 labelled libraries (`benchmark/stability/`), correct verdicts go from
+    22 to 31; a holdout of 12 scored 11.
 - Third-party notices (task 2.7). `wheeling notices wheeling-plan.json` writes
   `THIRD_PARTY_NOTICES.md`, and the MCP server has a `third_party_notices` tool:
   - Includes the licence files, copyright lines and NOTICE files of every pick and dependency,
@@ -64,6 +73,9 @@ changes; each one is called out below.
   `repository`, `Source`…) or taken from an issues/changelog link.
 
 ### Changed
+- The repository check now uses GitHub's `/repos/{owner}/{repo}` instead of `/license`: the
+  same single request also gives the archived flag, last push, stars and open issues. Each
+  repository is fetched once per run.
 - `wheeling plan --license` defaults to the policy file's licence, then MIT. The MCP tool's
   `target_license` works the same way.
 - Licence normaliser rewritten (task 2.3). It now:

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 import time
@@ -7,7 +8,7 @@ from datetime import datetime
 
 import httpx
 
-from wheeling.models import Candidate, Component, Source
+from wheeling.models import Candidate, Component, RepoInfo, Source
 from wheeling.search.base import STACK_LANGUAGE, query_terms
 
 log = logging.getLogger(__name__)
@@ -72,6 +73,7 @@ class GitHubSearch:
                     description=item.get("description") or "",
                     license_raw=None if lic in (None, "NOASSERTION") else lic,
                     stars=item.get("stargazers_count"),
+                    open_issues=item.get("open_issues_count"),
                     last_activity=_dt(item.get("pushed_at")),
                     archived=item.get("archived", False),
                     is_package=False,
@@ -95,11 +97,13 @@ class GitHubSearch:
         return []
 
 
-class RepoLicenseLookup:
-    """Which licence GitHub detects in a repository's LICENSE file (GET /repos/{owner}/{repo}/license).
+class RepoLookup:
+    """Facts about a repository from GET /repos/{owner}/{repo}: the licence GitHub detects in its
+    LICENSE file, whether it's archived, its last push, stars and open issues.
 
-    Uses GitHub's core API (60 requests/hour without a token, 5,000 with one), separate from the
-    search limit. Like the search providers it never raises: failures go to ``issues``.
+    One request per repository, remembered for the run. Uses GitHub's core API (60 requests/hour
+    without a token, 5,000 with one), separate from the search limit. Never raises: failures go to
+    ``issues``.
     """
 
     def __init__(self, client: httpx.AsyncClient, token: str | None = None):
@@ -107,37 +111,55 @@ class RepoLicenseLookup:
         self.token = token or os.getenv("GITHUB_TOKEN") or os.getenv("GH_TOKEN")
         self.issues: list[str] = []
         self._limited_until = 0.0
+        self._seen: dict[str, asyncio.Task[RepoInfo | None]] = {}
+
+    async def repo(self, owner: str, name: str) -> RepoInfo | None:
+        """The repository's facts, or None if it couldn't be read (missing, rate limit, error)."""
+        key = f"{owner}/{name}".lower()
+        if key not in self._seen:
+            self._seen[key] = asyncio.ensure_future(self._fetch(owner, name))
+        return await self._seen[key]
 
     async def license(self, owner: str, name: str) -> tuple[bool, str | None]:
-        """(checked, spdx_id). spdx_id is None when the repository has no licence file, and
-        "NOASSERTION" when it has one GitHub can't identify. checked is False if the lookup failed."""
+        """(checked, spdx_id): spdx_id is None when the repository has no licence file, and
+        "NOASSERTION" when it has one GitHub can't identify."""
+        info = await self.repo(owner, name)
+        return (False, None) if info is None else (True, info.license)
+
+    async def _fetch(self, owner: str, name: str) -> RepoInfo | None:
         if time.time() < self._limited_until:
-            return False, None
+            return None
         try:
-            r = await self.client.get(f"{API}/repos/{owner}/{name}/license", headers=_headers(self.token))
+            r = await self.client.get(f"{API}/repos/{owner}/{name}", headers=_headers(self.token))
         except httpx.HTTPError as e:
             return self._failed(owner, name, type(e).__name__)
         if r.status_code == 404:
-            return True, None
+            log.info("GitHub repository %s/%s not found", owner, name)
+            return None
         if _is_rate_limited(r):
             wait = _wait_seconds(r)
             self._limited_until = time.time() + (wait if wait is not None else 60)
             hint = "" if self.token else " Set GITHUB_TOKEN to raise the limit."
-            self.issues.append("GitHub's API limit was reached, so some picks' repository licences weren't "
-                               f"compared with their registry licence.{hint}")
-            return False, None
+            self.issues.append("GitHub's API limit was reached, so some picks' repositories weren't checked "
+                               f"(licence file, archived, recent activity).{hint}")
+            return None
         if r.status_code != 200:
             return self._failed(owner, name, f"HTTP {r.status_code}")
         try:
-            return True, (r.json().get("license") or {}).get("spdx_id") or "NOASSERTION"
-        except (ValueError, AttributeError):
+            j = r.json()
+            lic = j.get("license")
+            return RepoInfo(full_name=j.get("full_name") or f"{owner}/{name}",
+                            license=(lic.get("spdx_id") or "NOASSERTION") if isinstance(lic, dict) else None,
+                            archived=bool(j.get("archived")), pushed_at=_dt(j.get("pushed_at")),
+                            stars=j.get("stargazers_count"), open_issues=j.get("open_issues_count"))
+        except (ValueError, AttributeError, TypeError):
             return self._failed(owner, name, "invalid JSON")
 
-    def _failed(self, owner: str, name: str, reason: str) -> tuple[bool, None]:
-        log.warning("GitHub licence lookup failed for %s/%s: %s", owner, name, reason)
-        self.issues.append(f"Couldn't read the repository licence of {owner}/{name} ({reason}), so it wasn't "
-                           "compared with the registry licence.")
-        return False, None
+    def _failed(self, owner: str, name: str, reason: str) -> None:
+        log.warning("GitHub repository lookup failed for %s/%s: %s", owner, name, reason)
+        self.issues.append(f"Couldn't read the repository {owner}/{name} ({reason}), so its licence file and "
+                           "activity weren't checked.")
+        return None
 
 
 class RepoFiles:

@@ -1,5 +1,7 @@
 """Registry licence vs the repository's LICENSE file (task 2.4). No network: respx."""
 
+import asyncio
+
 import httpx
 import pytest
 
@@ -8,7 +10,7 @@ from wheeling.models import Candidate, Component, Decomposition, Source
 from wheeling.models import ReuseMode as M
 from wheeling.pipeline import build_plan
 from wheeling.report import to_markdown
-from wheeling.search.github import RepoLicenseLookup
+from wheeling.search.github import RepoLookup
 
 
 # --------------------------------------------------------------------------- #
@@ -78,22 +80,26 @@ def test_unidentified_file_is_a_note_only():
 # --------------------------------------------------------------------------- #
 @pytest.fixture
 def lic_route(respx_mock):
-    return respx_mock.get(host="api.github.com", path__regex=r"^/repos/[^/]+/[^/]+/license$")
+    return respx_mock.get(host="api.github.com", path__regex=r"^/repos/[^/]+/[^/]+$")
 
 
 async def lookup(owner="jpadilla", name="pyjwt", token=None):
     async with httpx.AsyncClient() as client:
-        lk = RepoLicenseLookup(client, token=token)
+        lk = RepoLookup(client, token=token)
         return await lk.license(owner, name), lk.issues
 
 
-async def test_lookup_reads_spdx_id(lic_route, recorded):
-    lic_route.respond(200, json=recorded("github_repo_license_pyjwt.json"))
+async def test_lookup_reads_the_repository(lic_route, recorded):
+    lic_route.respond(200, json=recorded("github_repo_pyjwt.json"))
+    async with httpx.AsyncClient() as client:
+        info = await RepoLookup(client).repo("jpadilla", "pyjwt")
+    assert info.license == "MIT" and not info.archived and info.stars == 5734 and info.open_issues == 92
+    assert info.pushed_at.year == 2026
     assert await lookup() == ((True, "MIT"), [])
 
 
 async def test_lookup_no_licence_file(lic_route):
-    lic_route.respond(404, json={"message": "Not Found"})
+    lic_route.respond(200, json={"full_name": "o/r", "license": None})
     assert await lookup() == ((True, None), [])
 
 
@@ -102,10 +108,24 @@ async def test_lookup_unidentified(lic_route):
     assert (await lookup())[0] == (True, "NOASSERTION")
 
 
+async def test_missing_repository_is_not_checked(lic_route):
+    lic_route.respond(404, json={"message": "Not Found"})
+    assert await lookup() == ((False, None), [])
+
+
+async def test_each_repository_is_fetched_once(lic_route, recorded):
+    lic_route.respond(200, json=recorded("github_repo_pyjwt.json"))
+    async with httpx.AsyncClient() as client:
+        lk = RepoLookup(client)
+        await asyncio.gather(lk.repo("jpadilla", "pyjwt"), lk.repo("JPadilla", "PyJWT"),
+                             lk.license("jpadilla", "pyjwt"))
+    assert lic_route.call_count == 1
+
+
 async def test_lookup_rate_limit_is_reported_once_and_skips_later_calls(lic_route):
     lic_route.respond(403, headers={"x-ratelimit-remaining": "0"}, json={"message": "API rate limit exceeded"})
     async with httpx.AsyncClient() as client:
-        lk = RepoLicenseLookup(client)
+        lk = RepoLookup(client)
         assert await lk.license("a", "b") == (False, None)
         assert await lk.license("c", "d") == (False, None)
     assert lic_route.call_count == 1
@@ -119,7 +139,7 @@ async def test_lookup_server_error(lic_route):
 
 
 async def test_lookup_sends_token(lic_route, recorded):
-    lic_route.respond(200, json=recorded("github_repo_license_pyjwt.json"))
+    lic_route.respond(200, json=recorded("github_repo_pyjwt.json"))
     await lookup(token="t0ken")
     assert lic_route.calls.last.request.headers["Authorization"] == "Bearer t0ken"
 
@@ -147,9 +167,9 @@ DECOMP = Decomposition(idea="x", stack="python", components=[
 
 
 async def test_mismatch_moves_the_pick_and_is_shown(respx_mock):
-    respx_mock.get("https://api.github.com/repos/org/claims-mit/license").respond(
+    respx_mock.get("https://api.github.com/repos/org/claims-mit").respond(
         200, json={"license": {"spdx_id": "GPL-3.0"}})
-    respx_mock.get("https://api.github.com/repos/org/really-mit/license").respond(
+    respx_mock.get("https://api.github.com/repos/org/really-mit").respond(
         200, json={"license": {"spdx_id": "MIT"}})
     cands = [pkg("claims-mit", "MIT", "https://github.com/org/claims-mit", 0),
              pkg("really-mit", "MIT", "https://github.com/org/really-mit", 1)]
@@ -165,7 +185,7 @@ async def test_mismatch_moves_the_pick_and_is_shown(respx_mock):
 
 
 async def test_repo_licence_rescues_a_package_without_metadata(respx_mock):
-    respx_mock.get("https://api.github.com/repos/org/quiet/license").respond(
+    respx_mock.get("https://api.github.com/repos/org/quiet").respond(
         200, json={"license": {"spdx_id": "Apache-2.0"}})
     plan = await build_plan(DECOMP, "MIT", providers=[FakeProvider(
         [pkg("quiet", None, "https://github.com/org/quiet", 0)])])
@@ -176,7 +196,7 @@ async def test_repo_licence_rescues_a_package_without_metadata(respx_mock):
 
 
 async def test_failed_lookup_keeps_registry_licence_and_warns(respx_mock):
-    respx_mock.get("https://api.github.com/repos/org/pkg/license").respond(502)
+    respx_mock.get("https://api.github.com/repos/org/pkg").respond(502)
     plan = await build_plan(DECOMP, "MIT", providers=[FakeProvider(
         [pkg("pkg", "MIT", "https://github.com/org/pkg", 0)])])
 

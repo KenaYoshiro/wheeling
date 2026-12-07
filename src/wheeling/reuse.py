@@ -11,7 +11,7 @@ downgraded to REFERENCE because you'd own every future fix.
 from __future__ import annotations
 
 from wheeling.licenses import NO_RULES, LicenseRules, evaluate
-from wheeling.models import Advisory, Candidate, DependencyCheck, Evaluation, LicenseCategory, Source
+from wheeling.models import Advisory, Candidate, DependencyCheck, Evaluation, LicenseCategory, RepoInfo, Source
 from wheeling.models import ReuseMode as M
 from wheeling.policy import DEFAULT, Policy
 from wheeling.search.base import STACK_REGISTRY
@@ -73,7 +73,8 @@ def _dependency_reasons(deps: DependencyCheck, version: str | None, target_licen
 def evaluate_candidate(c: Candidate, stack: str, target_license: str,
                        policy: Policy | None = None, license_raw: object = AS_REPORTED,
                        advisories: list[Advisory] | None = None,
-                       dependencies: DependencyCheck | None = None) -> Evaluation:
+                       dependencies: DependencyCheck | None = None,
+                       repo: RepoInfo | None = None) -> Evaluation:
     """Score one candidate.
 
     ``license_raw`` overrides the licence the source reported (after the repository's LICENSE file
@@ -81,12 +82,13 @@ def evaluate_candidate(c: Candidate, stack: str, target_license: str,
     vulnerabilities in its latest version: a critical one with no fixed release means do not use;
     other high or critical ones lower the score. ``dependencies`` is its dependency tree: a
     dependency your project can't depend on (GPL for an MIT project, say) makes it reference only.
-    ``policy`` adds your licence rules and health minimums (wheeling.toml).
+    ``policy`` adds your licence rules and health minimums (wheeling.toml). ``repo`` is its GitHub
+    repository's data: archived, recent commits, open issues (finished vs abandoned).
     """
     policy = policy or DEFAULT
     raw = c.license_raw if license_raw is AS_REPORTED else license_raw
     lic = evaluate(raw if isinstance(raw, str) else None, target_license, policy.rules)
-    trust = assess(c, policy.trust)
+    trust = assess(c, policy.trust, repo)
     reasons: list[str] = []
 
     want = preferred_mode(c, stack)
