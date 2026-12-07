@@ -62,6 +62,7 @@ async def test_tree_for_the_exact_version(respx_mock, recorded):
     assert len(by_name) == 10
     assert by_name["starlette"].direct and not by_name["idna"].direct
     assert by_name["typing-extensions"].license == "PSF-2.0"
+    assert by_name["starlette"].repository == "https://github.com/kludex/starlette"
     assert {d.license_source for d in result.dependencies} == {"deps.dev"}
     sent = json.loads(route.calls.last.request.content)["requests"]
     assert len(sent) == 10 and sent[0]["versionKey"]["system"] == "PYPI"
@@ -128,7 +129,8 @@ async def test_unknown_to_deps_dev_falls_back_to_pypi_requires_dist(respx_mock):
     respx_mock.get("https://pypi.org/pypi/pkg/1.0/json").respond(200, json={"info": {"requires_dist": [
         "requests>=2.0", "GPLed (>=1.0) ; python_version >= '3.8'", "pytest ; extra == 'test'"]}})
     respx_mock.get("https://pypi.org/pypi/requests/json").respond(
-        200, json={"info": {"version": "2.32.3", "license_expression": "Apache-2.0"}})
+        200, json={"info": {"version": "2.32.3", "license_expression": "Apache-2.0",
+                            "project_urls": {"Source": "https://github.com/psf/requests"}}})
     respx_mock.get("https://pypi.org/pypi/GPLed/json").respond(
         200, json={"info": {"version": "1.2", "license": "GPL-3.0-only"}})
     result, issues = await check()
@@ -136,6 +138,7 @@ async def test_unknown_to_deps_dev_falls_back_to_pypi_requires_dist(respx_mock):
     assert result.source == "registry" and issues == []
     assert [(d.name, d.version, d.license, d.direct) for d in result.dependencies] == [
         ("requests", "2.32.3", "Apache-2.0", True), ("GPLed", "1.2", "GPL-3.0-only", True)]
+    assert [d.repository for d in result.dependencies] == ["https://github.com/psf/requests", None]
 
 
 async def test_npm_registry_fallback(respx_mock):

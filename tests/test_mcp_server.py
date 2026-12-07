@@ -1,4 +1,4 @@
-"""MCP server: tools are registered and the licence tools answer without network."""
+"""MCP server: tools are registered and answer without network (respx where they fetch)."""
 
 from wheeling import __version__, mcp_server
 
@@ -17,3 +17,20 @@ def test_check_license_compatibility_tool():
     assert mcp_server.check_license_compatibility(["MIT", "BSD-3-Clause"], "MIT") == []
     [issue] = mcp_server.check_license_compatibility(["Apache-2.0", "GPL-2.0-only"], "GPL-2.0-only")
     assert issue["severity"] == "error"
+
+
+async def test_third_party_notices_tool(respx_mock):
+    from wheeling.models import BuildPlan
+
+    respx_mock.get("https://pypi.org/pypi/x/json").respond(404)
+    respx_mock.get("https://raw.githubusercontent.com/spdx/license-list-data/main/text/MIT.txt").respond(
+        200, text="MIT License")
+    plan = BuildPlan.model_validate({
+        "idea": "x", "stack": "python", "target_license": "MIT", "components": [{
+            "component": {"id": "a", "name": "A", "description": "a"}, "status": "reuse",
+            "pick": {"candidate": {"source": "pypi", "name": "x", "url": "https://pypi.org/project/x/",
+                                   "license_raw": "MIT", "is_package": True, "latest_version": "1.0"},
+                     "license": {"expression": "MIT", "category": "permissive", "allowed_modes": ["depend"]},
+                     "trust": {"score": 0.9}, "reuse_mode": "depend", "score": 1.0}}]})
+    md = await mcp_server.third_party_notices(plan.model_dump_json())
+    assert md.startswith("# Third-party notices") and "### MIT (standard text)" in md

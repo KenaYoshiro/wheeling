@@ -140,6 +140,45 @@ class RepoLicenseLookup:
         return False, None
 
 
+class RepoFiles:
+    """The files at a repository's root (GET /repos/{owner}/{repo}/contents), used to find its
+    LICENSE and NOTICE files. One core-API request per repository; never raises."""
+
+    def __init__(self, client: httpx.AsyncClient, token: str | None = None):
+        self.client = client
+        self.token = token or os.getenv("GITHUB_TOKEN") or os.getenv("GH_TOKEN")
+        self.issues: list[str] = []
+        self._limited_until = 0.0
+
+    async def root(self, owner: str, name: str) -> list[dict] | None:
+        """[{"name", "type", "download_url"}, …]; [] if the repository doesn't exist; None if the
+        listing failed (rate limit, network)."""
+        if time.time() < self._limited_until:
+            return None
+        try:
+            r = await self.client.get(f"{API}/repos/{owner}/{name}/contents", headers=_headers(self.token))
+        except httpx.HTTPError as e:
+            log.warning("GitHub listing failed for %s/%s: %s", owner, name, e)
+            return None
+        if r.status_code == 404:
+            return []
+        if _is_rate_limited(r):
+            wait = _wait_seconds(r)
+            self._limited_until = time.time() + (wait if wait is not None else 60)
+            hint = "" if self.token else " Set GITHUB_TOKEN to raise the limit."
+            self.issues.append("GitHub's API limit was reached, so some licence files were looked for by "
+                               f"common names only.{hint}")
+            return None
+        if r.status_code != 200:
+            log.warning("GitHub listing failed for %s/%s: HTTP %s", owner, name, r.status_code)
+            return None
+        try:
+            data = r.json()
+        except ValueError:
+            return None
+        return [f for f in data if isinstance(f, dict)] if isinstance(data, list) else []
+
+
 def _headers(token: str | None) -> dict[str, str]:
     h = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
     if token:

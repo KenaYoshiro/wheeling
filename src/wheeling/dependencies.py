@@ -25,7 +25,7 @@ import httpx
 
 from wheeling.licenses import parse
 from wheeling.models import Dependency, DependencyCheck, Source
-from wheeling.search.registries import npm_license, pypi_license
+from wheeling.search.registries import npm_license, npm_repository, pypi_license, pypi_repository
 
 log = logging.getLogger(__name__)
 API = "https://api.deps.dev"
@@ -47,6 +47,14 @@ def is_prerelease(version: str) -> bool:
 
 def _expression(raw: str | None) -> str | None:
     return parse(raw).expression if raw else None
+
+
+def _source_repo(version: dict) -> str | None:
+    """The source repository deps.dev links a version to."""
+    for p in version.get("relatedProjects") or []:
+        if p.get("relationType") == "SOURCE_REPO" and (pid := (p.get("projectKey") or {}).get("id")):
+            return f"https://{pid}"
+    return None
 
 
 class DependencyLookup:
@@ -140,6 +148,7 @@ class DependencyLookup:
 
     async def _licences(self, system: str, deps: list[Dependency]) -> None:
         found: dict[tuple[str, str], list[str]] = {}
+        repos: dict[tuple[str, str], str] = {}
         for i in range(0, len(deps), BATCH):
             body: dict = {"requests": [{"versionKey": {"system": system.upper(), "name": d.name,
                                                        "version": d.version}} for d in deps[i:i + BATCH]]}
@@ -150,13 +159,17 @@ class DependencyLookup:
                 for resp in data.get("responses") or []:
                     v = resp.get("version") or {}
                     key = (v.get("versionKey") or resp.get("request", {}).get("versionKey") or {})
-                    found[(key.get("name", ""), key.get("version", ""))] = v.get("licenses") or []
+                    k = (key.get("name", ""), key.get("version", ""))
+                    found[k] = v.get("licenses") or []
+                    if repo := _source_repo(v):
+                        repos[k] = repo
                 if not (token := data.get("nextPageToken")):
                     break
                 body["pageToken"] = token
 
         fallback = []
         for d in deps:
+            d.repository = repos.get((d.name, d.version or ""))
             lics = found.get((d.name, d.version or ""), [])
             if lics and "non-standard" not in lics:
                 d.license = _expression(" AND ".join(f"({x})" if " " in x else x for x in lics))
@@ -185,13 +198,14 @@ class DependencyLookup:
             ver = "" if latest else f"/{_q(d.version or '')}"
             data = await self._registry_json(f"https://pypi.org/pypi/{_q(d.name)}{ver}/json")
             info = (data or {}).get("info") or {}
-            raw, version = pypi_license(info), info.get("version")
+            raw, version, repo = pypi_license(info), info.get("version"), pypi_repository(info)
         else:
             data = await self._registry_json(f"https://registry.npmjs.org/{d.name}/{'latest' if latest else d.version}")
-            raw, version = npm_license(data or {}), (data or {}).get("version")
+            raw, version, repo = npm_license(data or {}), (data or {}).get("version"), npm_repository(data or {})
         if data is None:
             return
         d.license, d.license_source = _expression(raw), "registry"
+        d.repository = d.repository or repo
         if latest and version:
             d.version = version
 

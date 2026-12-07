@@ -18,6 +18,7 @@
 | 4b. Verify | `licenses/repo.py`, `advisories.py`, `dependencies.py` | would-be pick → re-evaluated with its repository's LICENSE file (GitHub), known vulnerabilities in its latest version (OSV.dev) and the licences of its dependency tree (deps.dev) |
 | 5. Plan | `pipeline.py` | evaluations → `ComponentPlan` per component, cross-licence check → `BuildPlan` |
 | Output | `report.py`, `cli.py`, `mcp_server.py` | `BuildPlan` → Markdown / JSON / MCP |
+| Notices | `notices.py` | `BuildPlan` → THIRD_PARTY_NOTICES.md (licence, copyright and NOTICE files of picks and dependencies) |
 
 All contracts live in `models.py`. Every model serialises to JSON, so stages can run as separate
 processes or be replaced.

@@ -1,0 +1,128 @@
+[
+ {
+  "name": ".coveragerc",
+  "path": ".coveragerc",
+  "type": "file",
+  "download_url": "https://raw.githubusercontent.com/psf/requests/main/.coveragerc"
+ },
+ {
+  "name": ".git-blame-ignore-revs",
+  "path": ".git-blame-ignore-revs",
+  "type": "file",
+  "download_url": "https://raw.githubusercontent.com/psf/requests/main/.git-blame-ignore-revs"
+ },
+ {
+  "name": ".github",
+  "path": ".github",
+  "type": "dir",
+  "download_url": null
+ },
+ {
+  "name": ".gitignore",
+  "path": ".gitignore",
+  "type": "file",
+  "download_url": "https://raw.githubusercontent.com/psf/requests/main/.gitignore"
+ },
+ {
+  "name": ".pre-commit-config.yaml",
+  "path": ".pre-commit-config.yaml",
+  "type": "file",
+  "download_url": "https://raw.githubusercontent.com/psf/requests/main/.pre-commit-config.yaml"
+ },
+ {
+  "name": ".readthedocs.yaml",
+  "path": ".readthedocs.yaml",
+  "type": "file",
+  "download_url": "https://raw.githubusercontent.com/psf/requests/main/.readthedocs.yaml"
+ },
+ {
+  "name": "AUTHORS.rst",
+  "path": "AUTHORS.rst",
+  "type": "file",
+  "download_url": "https://raw.githubusercontent.com/psf/requests/main/AUTHORS.rst"
+ },
+ {
+  "name": "HISTORY.md",
+  "path": "HISTORY.md",
+  "type": "file",
+  "download_url": "https://raw.githubusercontent.com/psf/requests/main/HISTORY.md"
+ },
+ {
+  "name": "LICENSE",
+  "path": "LICENSE",
+  "type": "file",
+  "download_url": "https://raw.githubusercontent.com/psf/requests/main/LICENSE"
+ },
+ {
+  "name": "MANIFEST.in",
+  "path": "MANIFEST.in",
+  "type": "file",
+  "download_url": "https://raw.githubusercontent.com/psf/requests/main/MANIFEST.in"
+ },
+ {
+  "name": "Makefile",
+  "path": "Makefile",
+  "type": "file",
+  "download_url": "https://raw.githubusercontent.com/psf/requests/main/Makefile"
+ },
+ {
+  "name": "NOTICE",
+  "path": "NOTICE",
+  "type": "file",
+  "download_url": "https://raw.githubusercontent.com/psf/requests/main/NOTICE"
+ },
+ {
+  "name": "README.md",
+  "path": "README.md",
+  "type": "file",
+  "download_url": "https://raw.githubusercontent.com/psf/requests/main/README.md"
+ },
+ {
+  "name": "docs",
+  "path": "docs",
+  "type": "dir",
+  "download_url": null
+ },
+ {
+  "name": "ext",
+  "path": "ext",
+  "type": "dir",
+  "download_url": null
+ },
+ {
+  "name": "pyproject.toml",
+  "path": "pyproject.toml",
+  "type": "file",
+  "download_url": "https://raw.githubusercontent.com/psf/requests/main/pyproject.toml"
+ },
+ {
+  "name": "requirements-dev.txt",
+  "path": "requirements-dev.txt",
+  "type": "file",
+  "download_url": "https://raw.githubusercontent.com/psf/requests/main/requirements-dev.txt"
+ },
+ {
+  "name": "setup.py",
+  "path": "setup.py",
+  "type": "file",
+  "download_url": "https://raw.githubusercontent.com/psf/requests/main/setup.py"
+ },
+ {
+  "name": "src",
+  "path": "src",
+  "type": "dir",
+  "download_url": null
+ },
+ {
+  "name": "tests",
+  "path": "tests",
+  "type": "dir",
+  "download_url": null
+ },
+ {
+  "name": "tox.ini",
+  "path": "tox.ini",
+  "type": "file",
+  "download_url": "https://raw.githubusercontent.com/psf/requests/main/tox.ini"
+ }
+]
