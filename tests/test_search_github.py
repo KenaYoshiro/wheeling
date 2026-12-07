@@ -21,6 +21,9 @@ async def search(stack="python", token=None, limit=5):
         return await GitHubSearch(client, token=token).search(COMP, stack, limit)
 
 
+OTHER = Component(id="email", name="Email", description="Send email", keywords=["smtp"])
+
+
 async def test_parses_results(route, recorded):
     route.respond(200, json=recorded("github_search_pdf.json"))
     results = await search()
@@ -86,7 +89,7 @@ async def test_secondary_rate_limit_retry_after(route, caplog):
     route.respond(403, headers={"retry-after": "60"}, json={"message": "You have exceeded a secondary rate limit."})
     with caplog.at_level(logging.WARNING):
         assert await search(token="t") == []
-    assert "retry after 60 s" in caplog.text and "GITHUB_TOKEN" not in caplog.text
+    assert "resets in 60 s" in caplog.text and "GITHUB_TOKEN" not in caplog.text
 
 
 async def test_429_is_rate_limit(route, caplog):
@@ -131,3 +134,55 @@ async def test_malformed_item_is_skipped(route, recorded):
                                                                           "pushed_at": "yesterday"}]})
     results = await search()
     assert [c.name for c in results] == ["Kozea/WeasyPrint"]
+
+
+async def test_after_rate_limit_later_searches_skip_github(route):
+    route.respond(403, headers={"x-ratelimit-remaining": "0", "retry-after": "30"})
+    async with httpx.AsyncClient() as client:
+        gh = GitHubSearch(client)
+        assert await gh.search(COMP, "python") == []
+        assert await gh.search(OTHER, "python") == []
+    assert route.call_count == 1  # the second search didn't spend a request
+    assert len(gh.issues) == 2
+    assert "rate-limited for 'pdf'" in gh.issues[0] and "rate-limited for 'email'" in gh.issues[1]
+    assert "GITHUB_TOKEN" in gh.issues[0]
+
+
+async def test_rate_limit_window_expires(route, monkeypatch):
+    route.respond(429, headers={"retry-after": "0"})
+    async with httpx.AsyncClient() as client:
+        gh = GitHubSearch(client, token="t")
+        await gh.search(COMP, "python")
+        route.respond(200, json={"items": []})
+        await gh.search(OTHER, "python")
+    assert route.call_count == 2
+    assert "GITHUB_TOKEN" not in gh.issues[0]
+
+
+@pytest.mark.parametrize("response, reason", [
+    (httpx.Response(502), "HTTP 502"),
+    (httpx.Response(422, json={"message": "Validation Failed"}), "query rejected"),
+    (httpx.Response(200, text="nope"), "invalid JSON"),
+])
+async def test_failures_are_recorded_as_issues(route, response, reason):
+    route.mock(return_value=response)
+    async with httpx.AsyncClient() as client:
+        gh = GitHubSearch(client)
+        await gh.search(COMP, "python")
+    assert gh.issues == [f"GitHub search failed for 'pdf' ({reason}), so it has no GitHub results."]
+
+
+async def test_timeout_recorded_as_issue(route):
+    route.side_effect = httpx.ReadTimeout("slow")
+    async with httpx.AsyncClient() as client:
+        gh = GitHubSearch(client)
+        await gh.search(COMP, "python")
+    assert "ReadTimeout" in gh.issues[0]
+
+
+async def test_success_records_no_issue(route, recorded):
+    route.respond(200, json=recorded("github_search_pdf.json"))
+    async with httpx.AsyncClient() as client:
+        gh = GitHubSearch(client)
+        await gh.search(COMP, "python")
+    assert gh.issues == []

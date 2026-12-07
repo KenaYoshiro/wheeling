@@ -14,7 +14,12 @@ STACK_REGISTRY = {"python": "pypi", "typescript": "npm", "javascript": "npm", "n
 
 class SearchProvider(Protocol):
     """Finds candidates for one component. Implementations must never raise on
-    network errors; return [] and let the pipeline continue."""
+    network errors; return [] and let the pipeline continue.
+
+    Providers may also keep an ``issues`` list of human-readable strings. When a search fails
+    (rate limit, timeout, server error), append a short note there: the pipeline copies new notes
+    into ``BuildPlan.warnings`` so users and agents know the plan is incomplete, rather than
+    reading an empty result as "nothing exists"."""
 
     name: str
 

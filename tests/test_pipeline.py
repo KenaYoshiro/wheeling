@@ -66,3 +66,35 @@ async def test_gpl_project_can_use_gpl():
     plan = await build_plan(DECOMP, "GPL-3.0-or-later", providers=[FakeProvider(DATA)])
     auth = next(p for p in plan.components if p.component.id == "auth")
     assert auth.pick.reuse_mode == M.DEPEND
+
+
+class FlakyProvider(FakeProvider):
+    """Finds candidates but reports one failed search per run, like a rate-limited GitHub."""
+
+    def __init__(self, data):
+        super().__init__(data)
+        self.issues: list[str] = []
+
+    async def search(self, component, stack, limit=5):
+        if component.id == "pdf":
+            self.issues.append("GitHub search was rate-limited for 'pdf', so it has no GitHub results.")
+            self.issues.append("GitHub search was rate-limited for 'pdf', so it has no GitHub results.")
+        return await super().search(component, stack, limit)
+
+
+async def test_search_issues_become_plan_warnings():
+    provider = FlakyProvider(DATA)
+    plan = await build_plan(DECOMP, "MIT", providers=[provider, FakeProvider({})])
+    assert plan.warnings == ["GitHub search was rate-limited for 'pdf', so it has no GitHub results."]  # deduped
+    md = to_markdown(plan)
+    assert "Search incomplete" in md and "rate-limited for 'pdf'" in md
+
+    # A reused provider only contributes issues from the new run.
+    provider.issues.append("old issue from somewhere else")
+    again = await build_plan(DECOMP, "MIT", providers=[provider])
+    assert again.warnings == plan.warnings
+
+
+async def test_clean_run_has_no_warnings():
+    plan = await build_plan(DECOMP, "MIT", providers=[FakeProvider(DATA)])
+    assert plan.warnings == [] and "Search incomplete" not in to_markdown(plan)

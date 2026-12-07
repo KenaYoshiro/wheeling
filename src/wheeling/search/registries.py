@@ -34,6 +34,7 @@ class PyPISearch:
 
     def __init__(self, client: httpx.AsyncClient):
         self.client = client
+        self.issues: list[str] = []
 
     async def search(self, component: Component, stack: str, limit: int = 5) -> list[Candidate]:
         if stack.lower() != "python" or not component.suggested_packages:
@@ -53,6 +54,7 @@ class PyPISearch:
             info = data["info"]
         except (httpx.HTTPError, ValueError, KeyError, TypeError) as e:
             log.warning("PyPI lookup failed for %s: %s", name, e)
+            self.issues.append(f"PyPI lookup failed for '{name}' ({type(e).__name__}), so it couldn't be checked.")
             return None
         urls = data.get("urls") or []
         released = _dt(urls[0]["upload_time_iso_8601"]) if urls else None
@@ -89,6 +91,7 @@ class NpmSearch:
 
     def __init__(self, client: httpx.AsyncClient):
         self.client = client
+        self.issues: list[str] = []
 
     async def search(self, component: Component, stack: str, limit: int = 5) -> list[Candidate]:
         if stack.lower() not in ("typescript", "javascript", "node"):
@@ -101,6 +104,8 @@ class NpmSearch:
                     if isinstance(o.get("package"), dict) and o["package"].get("name")]
         except (httpx.HTTPError, ValueError, KeyError, TypeError) as e:
             log.warning("npm search failed for %s: %s", component.id, e)
+            self.issues.append(f"npm search failed for '{component.id}' ({type(e).__name__}), "
+                               "so it has no npm results.")
             return []
         # Suggested names go first (verified against the registry), then search hits.
         found = {p["name"] for p in pkgs}
@@ -135,6 +140,7 @@ class NpmSearch:
             name = meta["name"]
         except (httpx.HTTPError, ValueError, KeyError, TypeError) as e:
             log.warning("npm lookup failed for %s: %s", name, e)
+            self.issues.append(f"npm lookup failed for '{name}' ({type(e).__name__}), so it couldn't be checked.")
             return None
         repo = meta.get("repository")
         repo_url = repo.get("url") if isinstance(repo, dict) else repo
