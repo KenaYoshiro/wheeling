@@ -102,6 +102,18 @@ class TrustReport(BaseModel):
     flags: list[str] = Field(default_factory=list)
 
 
+class Advisory(BaseModel):
+    """A known vulnerability affecting the version wheeling looked at (from OSV.dev)."""
+
+    id: str = Field(description="Preferred id, usually GHSA-…")
+    aliases: list[str] = Field(default_factory=list, description="The same issue in other databases (CVE-…, PYSEC-…)")
+    summary: str = ""
+    severity: str = Field(description="critical, high, medium, low or unknown")
+    cvss: float | None = Field(None, description="CVSS v3 base score, when OSV gives a vector")
+    fixed_in: list[str] = Field(default_factory=list, description="Versions that fix it; empty = no fix released")
+    url: str
+
+
 class Evaluation(BaseModel):
     candidate: Candidate
     license: LicenseVerdict
@@ -112,6 +124,8 @@ class Evaluation(BaseModel):
     repo_license: str | None = Field(
         None, description="Licence GitHub detects in the source repository's LICENSE file, when it was checked "
                           "('none' if there is no licence file)")
+    advisories: list[Advisory] | None = Field(
+        None, description="Known vulnerabilities in latest_version (OSV.dev); None = not checked")
 
 
 # --------------------------------------------------------------------------- #

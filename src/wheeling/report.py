@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from wheeling.models import BuildPlan, Evaluation
+from wheeling.models import Advisory, BuildPlan, Evaluation
 
 MODE_LABEL = {"depend": "📦 depend", "vendor": "📁 vendor", "reference": "👀 reference only",
               "do-not-use": "⛔ do not use"}
@@ -15,7 +15,16 @@ def _metric(e: Evaluation) -> str:
         bits.append(f"{c.monthly_downloads:,} dl/mo")
     if e.trust.days_since_activity is not None:
         bits.append(f"active {e.trust.days_since_activity}d ago")
+    if e.advisories:
+        worst = e.advisories[0].severity
+        bits.append(f"⚠️ {len(e.advisories)} advisor{'y' if len(e.advisories) == 1 else 'ies'} ({worst})")
     return " · ".join(bits) or "—"
+
+
+def _advisory_line(a: Advisory) -> str:
+    fix = f"fixed in {', '.join(a.fixed_in)}" if a.fixed_in else "**no fixed release**"
+    score = f", CVSS {a.cvss}" if a.cvss is not None else ""
+    return f"[{a.id}]({a.url}) ({a.severity}{score}, {fix}): {a.summary or 'no summary'}"
 
 
 def to_markdown(plan: BuildPlan) -> str:
@@ -41,6 +50,16 @@ def to_markdown(plan: BuildPlan) -> str:
     elif plan.reused:
         L += ["## ✅ Licence compatibility", "", "No conflicts found between the chosen components "
               "and your licence.", ""]
+
+    flagged = [cp.pick for cp in plan.components if cp.pick and cp.pick.advisories]
+    if flagged:
+        L += ["## ⚠️ Security advisories", "",
+              "Known vulnerabilities in the latest version of these picks (from OSV.dev):", ""]
+        for e in flagged:
+            label = " ".join(filter(None, [e.candidate.name, e.candidate.latest_version]))
+            L.append(f"- **{label}**")
+            L += [f"  - {_advisory_line(a)}" for a in e.advisories or []]
+        L.append("")
 
     L += ["## Components", "", "| Component | Pick | How | Licence | Health |", "|---|---|---|---|---|"]
     for cp in plan.components:

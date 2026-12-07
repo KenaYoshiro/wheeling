@@ -21,7 +21,7 @@ Short checklist. For the detailed plan to 1.0 (tasks, acceptance criteria, effor
 - [x] Demo GIF, CHANGELOG, SECURITY, Code of Conduct, issue and PR templates
 
 ## v0.2: Trust & licence depth
-- [ ] Security advisories via OSV.dev (known vulnerabilities in the latest version)
+- [x] Security advisories via OSV.dev (known vulnerabilities in the latest version)
 - [ ] Transitive licence check (resolve each pick's dependency tree)
 - [ ] File-level licence scan of vendored code (ScanCode toolkit)
 - [x] Licence normaliser measured on 408 labelled strings plus two holdout reviews (100% / ~94% on unseen strings, 0 dangerous)

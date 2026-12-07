@@ -23,6 +23,13 @@ changes; each one is called out below.
   - A package with no licence metadata gets its repository's licence.
   - `--no-repo-check` turns the check off.
   - Plans show the result as `repo_license`.
+- Security advisories (task 2.5). Each package pick's latest version is checked on OSV.dev:
+  - A critical vulnerability with no fixed release makes it do-not-use, and the next candidate is picked.
+  - Other high or critical ones lower its score and are listed.
+  - The report gets a "Security advisories" section with severity, CVSS score and fixed versions.
+  - Duplicate GHSA / PYSEC / CVE records are merged.
+  - `--no-advisories` turns the check off.
+  - Plans record `advisories` for each checked pick.
 - Candidates have a `repository` field. PyPI repository links are found under any label (`Code`,
   `repository`, `Source`…) or taken from an issues/changelog link.
 
