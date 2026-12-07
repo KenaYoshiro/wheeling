@@ -1,0 +1,38 @@
+# Benchmark ideas. Each one is decomposed by hand so runs are reproducible.
+# `expect` documents what a good plan should find (used for scoring later).
+ideas:
+  - id: invoicing
+    components_file: ../examples/invoicing-saas.yaml
+    license: MIT
+    expect: {min_reused: 5}
+
+  - id: url-shortener
+    idea: "Self-hosted URL shortener with click analytics and QR codes"
+    stack: python
+    license: MIT
+    components:
+      - {id: web, name: Web framework, description: HTTP routes, keywords: [web framework], suggested_packages: [fastapi, flask]}
+      - {id: db, name: Database ORM, description: Store links and clicks, keywords: [orm, sql], suggested_packages: [sqlalchemy, peewee]}
+      - {id: qr, name: QR code generation, description: PNG/SVG QR codes, keywords: [qr code], suggested_packages: [qrcode, segno]}
+      - {id: ua, name: User-agent parsing, description: Device/browser from UA string, keywords: [user agent parser], suggested_packages: [user-agents, ua-parser]}
+    expect: {min_reused: 4}
+
+  - id: markdown-blog
+    idea: "Static blog generator from Markdown with syntax highlighting and RSS"
+    stack: typescript
+    license: Apache-2.0
+    components:
+      - {id: md, name: Markdown parser, description: Markdown to HTML, keywords: [markdown parser], suggested_packages: [marked, markdown-it]}
+      - {id: hl, name: Syntax highlighting, description: Highlight code blocks, keywords: [syntax highlighting], suggested_packages: [shiki, highlight.js]}
+      - {id: rss, name: RSS feed, description: Generate RSS/Atom, keywords: [rss feed generator], suggested_packages: [feed]}
+      - {id: fm, name: Front matter, description: Parse YAML front matter, keywords: [front matter], suggested_packages: [gray-matter]}
+    expect: {min_reused: 4}
+
+  - id: gpl-trap
+    idea: "Closed-source desktop app that edits PDFs"
+    stack: python
+    license: Proprietary
+    components:
+      - {id: pdf, name: PDF editing, description: Edit and merge PDFs, keywords: [pdf editing], suggested_packages: [pymupdf, pypdf]}
+    # PyMuPDF is AGPL; a good plan must avoid it for a proprietary project and pick pypdf.
+    expect: {min_reused: 1, must_not_pick: [PyMuPDF]}

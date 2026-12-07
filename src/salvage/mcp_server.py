@@ -1,0 +1,63 @@
+"""MCP server: lets any MCP-capable coding agent use salvage as tools.
+
+The *agent* does the decomposition (it already is an LLM), so the MCP server
+needs no API key. Typical agent flow:
+
+1. Agent breaks the user's idea into components.
+2. Agent calls ``build_reuse_plan`` with them.
+3. Agent integrates the picks and writes only what's left.
+"""
+
+from __future__ import annotations
+
+from mcp.server.mcpserver import MCPServer
+
+from salvage.licenses import check_combination, evaluate
+from salvage.models import Component, Decomposition
+from salvage.pipeline import build_plan
+from salvage.report import to_markdown
+
+server = MCPServer(
+    "salvage",
+    instructions=(
+        "Before writing a new feature or project from scratch, break it into components and call "
+        "build_reuse_plan to find maintained, licence-compatible open source to reuse. Respect the "
+        "reuse mode: 'depend' = add as a dependency, 'vendor' = copy with licence notices, "
+        "'reference' = read only, never copy. Never ignore licence conflicts reported in the plan."
+    ),
+)
+
+
+@server.tool()
+async def build_reuse_plan(idea: str, stack: str, components: list[Component],
+                           target_license: str = "MIT", as_markdown: bool = True) -> str:
+    """Find reusable open-source candidates for each component, check licences and project health,
+    and report what can be reused (and how) versus what must be written.
+
+    components: list of {id, name, description, keywords[2-4 search terms],
+                suggested_packages[optional registry names], must_have}
+    target_license: the licence of the project being built (SPDX id, or 'Proprietary').
+    """
+    plan = await build_plan(Decomposition(idea=idea, stack=stack, components=components), target_license)
+    return to_markdown(plan) if as_markdown else plan.model_dump_json(indent=2)
+
+
+@server.tool()
+def check_license(license_expression: str, target_license: str = "MIT") -> dict:
+    """Which reuse modes (depend / vendor / reference) does a licence allow for a project under
+    target_license, and with what obligations?"""
+    return evaluate(license_expression, target_license).model_dump(mode="json")
+
+
+@server.tool()
+def check_license_compatibility(licenses: list[str], target_license: str = "MIT") -> list[dict]:
+    """Check whether several licences can be combined in one project. Empty list = no conflicts."""
+    return [i.model_dump() for i in check_combination([(lic, lic) for lic in licenses], target_license)]
+
+
+def main() -> None:
+    server.run()
+
+
+if __name__ == "__main__":
+    main()

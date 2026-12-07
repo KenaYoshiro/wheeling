@@ -1,0 +1,36 @@
+# Hand-written decomposition: run without an LLM.
+#   salvage plan --components examples/invoicing-saas.yaml --license MIT
+idea: "A small SaaS that lets freelancers create, send and track invoices as PDFs"
+stack: python
+components:
+  - id: web-api
+    name: Web API framework
+    description: HTTP API with request validation and OpenAPI docs
+    keywords: [web framework, rest api, openapi]
+    suggested_packages: [fastapi, litestar, flask]
+  - id: auth
+    name: User authentication
+    description: Email/password signup, login and JWT sessions
+    keywords: [authentication, jwt, login]
+    suggested_packages: [pyjwt, authlib, fastapi-users]
+  - id: pdf
+    name: PDF invoice rendering
+    description: Turn an HTML/Jinja invoice template into a PDF
+    keywords: [html to pdf, pdf generation]
+    suggested_packages: [weasyprint, reportlab, xhtml2pdf]
+  - id: email
+    name: Transactional email
+    description: Send invoice emails with attachments
+    keywords: [send email, smtp, transactional email]
+    suggested_packages: [fastapi-mail, yagmail]
+  - id: jobs
+    name: Background jobs
+    description: Send reminders for overdue invoices on a schedule
+    keywords: [task queue, background jobs, scheduler]
+    suggested_packages: [rq, celery, dramatiq, apscheduler]
+  - id: payments
+    name: Payment links
+    description: Let clients pay an invoice online
+    keywords: [stripe, payments]
+    suggested_packages: [stripe]
+    must_have: false

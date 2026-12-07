@@ -1,0 +1,150 @@
+"""Package-registry providers.
+
+npm has a real search API; PyPI does not (its XML-RPC search was retired).
+For both, package names suggested during decomposition are *verified*: each
+name is looked up in the registry and only real packages survive. This keeps the LLM
+from inventing dependencies ("slopsquatting" risk).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from datetime import datetime
+
+import httpx
+
+from salvage.models import Candidate, Component, Source
+from salvage.search.base import query_terms
+
+log = logging.getLogger(__name__)
+
+
+def _dt(s: str | None) -> datetime | None:
+    if not s:
+        return None
+    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
+class PyPISearch:
+    name = "pypi"
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def search(self, component: Component, stack: str, limit: int = 5) -> list[Candidate]:
+        if stack.lower() != "python" or not component.suggested_packages:
+            return []
+        names = component.suggested_packages[:limit]
+        results = await asyncio.gather(*(self._lookup(n, i) for i, n in enumerate(names)))
+        return [c for c in results if c]
+
+    async def _lookup(self, name: str, rank: int) -> Candidate | None:
+        try:
+            r = await self.client.get(f"https://pypi.org/pypi/{name}/json")
+            if r.status_code == 404:
+                log.info("Suggested PyPI package %r does not exist; dropped", name)
+                return None
+            r.raise_for_status()
+        except httpx.HTTPError as e:
+            log.warning("PyPI lookup failed for %s: %s", name, e)
+            return None
+        info = r.json()["info"]
+        urls = r.json().get("urls") or []
+        released = _dt(urls[0]["upload_time_iso_8601"]) if urls else None
+        lic = info.get("license_expression") or _license_from_info(info)
+        project_urls = info.get("project_urls") or {}
+        url = (project_urls.get("Source") or project_urls.get("Repository") or project_urls.get("Homepage")
+               or f"https://pypi.org/project/{name}/")
+        return Candidate(
+            source=Source.PYPI, name=info["name"], url=url, description=info.get("summary") or "",
+            license_raw=lic, monthly_downloads=await self._downloads(name),
+            last_activity=released, is_package=True, latest_version=info.get("version"), search_rank=rank,
+        )
+
+    async def _downloads(self, name: str) -> int | None:
+        try:
+            r = await self.client.get(f"https://pypistats.org/api/packages/{name.lower()}/recent")
+            return r.json()["data"]["last_month"] if r.status_code == 200 else None
+        except (httpx.HTTPError, KeyError, ValueError):
+            return None
+
+
+def _license_from_info(info: dict) -> str | None:
+    lic = (info.get("license") or "").strip()
+    if lic and len(lic) < 100 and lic.upper() != "UNKNOWN":
+        return lic
+    for cls in info.get("classifiers") or []:
+        if cls.startswith("License :: OSI Approved :: "):
+            return cls
+    return lic or None  # may be full licence text; the normaliser handles it
+
+
+class NpmSearch:
+    name = "npm"
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    async def search(self, component: Component, stack: str, limit: int = 5) -> list[Candidate]:
+        if stack.lower() not in ("typescript", "javascript", "node"):
+            return []
+        try:
+            r = await self.client.get("https://registry.npmjs.org/-/v1/search",
+                                      params={"text": query_terms(component), "size": limit})
+            r.raise_for_status()
+        except httpx.HTTPError as e:
+            log.warning("npm search failed for %s: %s", component.id, e)
+            return []
+        objs = r.json().get("objects", [])
+        pkgs = [o["package"] for o in objs]
+        # Suggested names go first (verified against the registry), then search hits.
+        found = {p["name"] for p in pkgs}
+        suggested = await asyncio.gather(*(self._lookup(n) for n in component.suggested_packages[:limit]
+                                           if n not in found))
+        pkgs = [p for p in suggested if p] + pkgs
+        downloads = await asyncio.gather(*(self._downloads(p["name"]) for p in pkgs))
+        out = []
+        for rank, (pkg, dl) in enumerate(zip(pkgs, downloads, strict=True)):
+            links = pkg.get("links") or {}
+            out.append(Candidate(
+                source=Source.NPM, name=pkg["name"],
+                url=links.get("repository") or links.get("npm") or f"https://www.npmjs.com/package/{pkg['name']}",
+                description=pkg.get("description") or "", license_raw=pkg.get("license"),
+                monthly_downloads=dl, last_activity=_dt(pkg.get("date")),
+                is_package=True, latest_version=pkg.get("version"), search_rank=rank,
+            ))
+        return out
+
+    async def _lookup(self, name: str) -> dict | None:
+        """Fetch one package's latest metadata in the same shape as a search hit."""
+        try:
+            r = await self.client.get(f"https://registry.npmjs.org/{name}/latest")
+            if r.status_code == 404:
+                log.info("Suggested npm package %r does not exist; dropped", name)
+                return None
+            r.raise_for_status()
+            meta = r.json()
+            t = await self.client.get(f"https://registry.npmjs.org/{name}",
+                                      headers={"Accept": "application/vnd.npm.install-v1+json"})
+            modified = t.json().get("modified") if t.status_code == 200 else None
+        except (httpx.HTTPError, ValueError) as e:
+            log.warning("npm lookup failed for %s: %s", name, e)
+            return None
+        repo = meta.get("repository")
+        repo_url = repo.get("url") if isinstance(repo, dict) else repo
+        if repo_url:
+            repo_url = repo_url.removeprefix("git+").removesuffix(".git").replace("git://", "https://")
+        lic = meta.get("license")
+        if isinstance(lic, dict):  # legacy {"type": "MIT"}
+            lic = lic.get("type")
+        return {"name": meta["name"], "description": meta.get("description"), "license": lic,
+                "version": meta.get("version"), "date": modified,
+                "links": {"repository": repo_url, "npm": f"https://www.npmjs.com/package/{name}"}}
+
+    async def _downloads(self, name: str) -> int | None:
+        try:
+            r = await self.client.get(f"https://api.npmjs.org/downloads/point/last-month/{name}")
+            return r.json().get("downloads") if r.status_code == 200 else None
+        except (httpx.HTTPError, ValueError):
+            return None

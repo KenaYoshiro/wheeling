@@ -1,0 +1,96 @@
+# salvage
+
+**Find maintained, licence-compatible open source to reuse before your AI agent writes it from scratch.**
+
+Coding agents tend to write everything themselves. `salvage` takes a project idea, breaks it
+into components, searches GitHub, PyPI and npm for each one, **checks licences and project
+health**, and tells you what to reuse (and *how*) and what you actually have to write.
+
+```
+Your idea ─► Decompose ─► Search ─► Licence + health check ─► Reuse mode ─► Build plan
+                                                                           (+ integrate, v0.3)
+```
+
+> Status: **pre-alpha (v0.1)**. The plan stage works; automatic integration is on the [roadmap](ROADMAP.md).
+
+## Why it's different
+
+| | |
+|---|---|
+| 🧩 **Whole-idea decomposition** | Give it a full idea, not one feature at a time. You get a list of components and what's left to write. |
+| ⚖️ **Licence checks built in** | Every candidate is checked against *your* project's licence, and every pick is checked against the others (e.g. Apache-2.0 + GPL-2.0-only conflict). See [licence policy](docs/license-policy.md). |
+| 🩺 **Health signals** | Archived, stale and low-adoption projects are flagged and downgraded. |
+| 📦 **Reuse mode** | Each pick is labelled **depend** (add as a package), **vendor** (copy, keeping notices) or **reference** (read only, don't copy). |
+| 🛡️ **No invented packages** | Package names suggested by an LLM are checked against the registry; names that don't exist are dropped. |
+| 🔌 **MCP + CLI** | Use it inside Claude Code, Cursor, Codex, etc., or from the terminal and CI. |
+
+## Quick start
+
+```bash
+pip install -e ".[all]"          # from a clone; PyPI release coming
+export GITHUB_TOKEN=ghp_...       # optional, raises GitHub search rate limits
+
+# No LLM needed: use a hand-written component list
+salvage plan --components examples/invoicing-saas.yaml --license MIT
+# -> salvage-plan.md (human report) + salvage-plan.json (machine-readable)
+
+# Let Claude decompose the idea (needs ANTHROPIC_API_KEY)
+salvage plan "A Discord bot that summarises long threads" --stack python --license Apache-2.0
+```
+
+`salvage plan` exits with code **2** when it finds a licence conflict, so you can use it in CI.
+
+### Licence checks on their own
+
+```bash
+salvage license check "GPL-3.0" --target MIT
+salvage license check "MIT OR Apache-2.0" --target GPL-2.0-only
+salvage license compat Apache-2.0 GPL-2.0-only --target GPL-2.0-only
+```
+
+### Use from a coding agent (MCP)
+
+```bash
+claude mcp add salvage -- salvage mcp
+```
+
+Or in any MCP client config:
+
+```json
+{ "mcpServers": { "salvage": { "command": "salvage", "args": ["mcp"] } } }
+```
+
+Tools: `build_reuse_plan`, `check_license`, `check_license_compatibility`. The agent handles the
+decomposition itself, so the MCP server needs no API key.
+
+## Example output
+
+```
+| Component             | Pick       | How       | Licence      |
+|-----------------------|------------|-----------|--------------|
+| Web API framework     | fastapi    | 📦 depend | MIT          |
+| User authentication   | PyJWT      | 📦 depend | MIT          |
+| PDF invoice rendering | weasyprint | 📦 depend | BSD-3-Clause |
+| Background jobs       | rq         | 📦 depend | BSD-2-Clause |
+```
+
+## How it works
+
+See [docs/architecture.md](docs/architecture.md). Each stage is a separate module that passes
+JSON (Pydantic models in `src/salvage/models.py`) to the next. You can swap in your own
+decomposer, search provider or licence policy.
+
+## ⚠️ Not legal advice
+
+The licence checks are a conservative screening tool. When a licence string is ambiguous, they
+assume the stricter reading. Always confirm licences in the source repository, and talk to a
+lawyer about anything you ship commercially.
+
+## Contributing
+
+PRs welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Good first issues: licence aliases,
+new search providers (crates.io, Go, Maven), and benchmark ideas.
+
+## Licence
+
+[Apache-2.0](LICENSE)

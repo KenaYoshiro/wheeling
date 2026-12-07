@@ -1,0 +1,149 @@
+"""Data contracts passed between pipeline stages.
+
+Every stage consumes and produces these models, and every model serialises to
+JSON. That keeps stages swappable: you can run only the licence checker, feed
+in your own component list, or plug a different search provider in.
+"""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from enum import StrEnum
+
+from pydantic import BaseModel, Field
+
+
+def utcnow() -> datetime:
+    return datetime.now(UTC)
+
+
+# --------------------------------------------------------------------------- #
+# Stage 1: decomposition
+# --------------------------------------------------------------------------- #
+class Component(BaseModel):
+    """One buildable part of the user's idea (e.g. "JWT authentication")."""
+
+    id: str = Field(description="Short slug, unique within a decomposition")
+    name: str
+    description: str
+    keywords: list[str] = Field(default_factory=list, description="Search terms")
+    suggested_packages: list[str] = Field(
+        default_factory=list,
+        description="Package names an LLM believes fit; always verified against the registry",
+    )
+    must_have: bool = True
+
+
+class Decomposition(BaseModel):
+    idea: str
+    stack: str = Field(description="e.g. python, typescript")
+    components: list[Component]
+
+
+# --------------------------------------------------------------------------- #
+# Stage 2: search
+# --------------------------------------------------------------------------- #
+class Source(StrEnum):
+    GITHUB = "github"
+    PYPI = "pypi"
+    NPM = "npm"
+
+
+class Candidate(BaseModel):
+    source: Source
+    name: str
+    url: str
+    description: str = ""
+    license_raw: str | None = Field(None, description="Licence string exactly as the source reported it")
+    stars: int | None = None
+    monthly_downloads: int | None = None
+    last_activity: datetime | None = None
+    archived: bool = False
+    is_package: bool = Field(description="Installable from a package registry")
+    latest_version: str | None = None
+    search_rank: int = Field(0, description="0 = best match from the provider")
+
+
+# --------------------------------------------------------------------------- #
+# Stage 3: licence + trust
+# --------------------------------------------------------------------------- #
+class LicenseCategory(StrEnum):
+    PUBLIC_DOMAIN = "public-domain"
+    PERMISSIVE = "permissive"
+    WEAK_COPYLEFT = "weak-copyleft"
+    STRONG_COPYLEFT = "strong-copyleft"
+    NETWORK_COPYLEFT = "network-copyleft"
+    SOURCE_AVAILABLE = "source-available"  # BUSL, SSPL, Elastic... not open source
+    PROPRIETARY = "proprietary"            # used for closed-source *target* projects
+    NONE = "none"                          # no licence found = all rights reserved
+    UNKNOWN = "unknown"                    # a licence exists but we can't classify it
+
+
+class ReuseMode(StrEnum):
+    DEPEND = "depend"          # install as a package dependency
+    VENDOR = "vendor"          # copy source into your repo, keeping notices
+    REFERENCE = "reference"    # read it to learn; do not copy code
+    DO_NOT_USE = "do-not-use"
+
+
+class LicenseVerdict(BaseModel):
+    expression: str | None = Field(description="Normalised SPDX expression, or None if no licence")
+    chosen: str | None = Field(None, description="For 'A OR B', the option we evaluated")
+    category: LicenseCategory
+    allowed_modes: list[ReuseMode]
+    obligations: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+
+
+class TrustReport(BaseModel):
+    score: float = Field(ge=0, le=1)
+    days_since_activity: int | None = None
+    flags: list[str] = Field(default_factory=list)
+
+
+class Evaluation(BaseModel):
+    candidate: Candidate
+    license: LicenseVerdict
+    trust: TrustReport
+    reuse_mode: ReuseMode
+    score: float
+    reasons: list[str] = Field(default_factory=list)
+
+
+# --------------------------------------------------------------------------- #
+# Stage 4: plan
+# --------------------------------------------------------------------------- #
+class ComponentPlan(BaseModel):
+    component: Component
+    pick: Evaluation | None = None
+    alternatives: list[Evaluation] = Field(default_factory=list)
+    status: str = Field(description="'reuse' or 'write'")
+
+
+class CompatibilityIssue(BaseModel):
+    severity: str = Field(description="'error' or 'warning'")
+    licenses: list[str]
+    components: list[str]
+    message: str
+
+
+class BuildPlan(BaseModel):
+    idea: str
+    stack: str
+    target_license: str
+    components: list[ComponentPlan]
+    compatibility: list[CompatibilityIssue] = Field(default_factory=list)
+    obligations: list[str] = Field(default_factory=list)
+    generated_at: datetime = Field(default_factory=utcnow)
+    disclaimer: str = (
+        "Automated licence analysis is a starting point, not legal advice. "
+        "Verify licences in the source repository and consult a lawyer for anything you ship."
+    )
+
+    @property
+    def reused(self) -> list[ComponentPlan]:
+        return [c for c in self.components if c.status == "reuse"]
+
+    @property
+    def to_write(self) -> list[ComponentPlan]:
+        return [c for c in self.components if c.status == "write"]

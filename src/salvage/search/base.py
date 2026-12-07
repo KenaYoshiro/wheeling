@@ -1,0 +1,26 @@
+from __future__ import annotations
+
+from typing import Protocol
+
+from salvage.models import Candidate, Component
+
+STACK_LANGUAGE = {  # stack -> GitHub language qualifier
+    "python": "Python", "typescript": "TypeScript", "javascript": "JavaScript", "node": "JavaScript",
+    "go": "Go", "rust": "Rust", "java": "Java", "kotlin": "Kotlin", "ruby": "Ruby", "php": "PHP",
+    "csharp": "C#", "swift": "Swift",
+}
+STACK_REGISTRY = {"python": "pypi", "typescript": "npm", "javascript": "npm", "node": "npm"}
+
+
+class SearchProvider(Protocol):
+    """Finds candidates for one component. Implementations must never raise on
+    network errors; return [] and let the pipeline continue."""
+
+    name: str
+
+    async def search(self, component: Component, stack: str, limit: int = 5) -> list[Candidate]: ...
+
+
+def query_terms(component: Component, max_terms: int = 3) -> str:
+    terms = component.keywords[:max_terms] or [component.name]
+    return " ".join(terms)

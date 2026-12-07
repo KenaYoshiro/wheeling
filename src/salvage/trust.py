@@ -1,0 +1,57 @@
+"""Stage 3b: is this candidate healthy enough to build on?
+
+v0.1 uses signals every provider gives us: activity date, archived flag,
+stars / downloads. Security advisories (OSV.dev) and dependency weight are on
+the roadmap and slot in here as extra flags.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+from salvage.models import Candidate, TrustReport, utcnow
+
+
+@dataclass
+class TrustPolicy:
+    stale_days: int = 730          # no activity for 2 years -> stale
+    slow_days: int = 365
+    min_stars: int = 20
+    min_monthly_downloads: int = 1_000
+
+
+def assess(c: Candidate, policy: TrustPolicy | None = None) -> TrustReport:
+    p = policy or TrustPolicy()
+    flags: list[str] = []
+
+    days = (utcnow() - c.last_activity).days if c.last_activity else None
+    if c.archived:
+        flags.append("archived")
+        maintenance = 0.0
+    elif days is None:
+        flags.append("activity-unknown")
+        maintenance = 0.4
+    elif days > p.stale_days:
+        flags.append(f"stale ({days} days since last activity)")
+        maintenance = 0.15
+    elif days > p.slow_days:
+        flags.append(f"slow ({days} days since last activity)")
+        maintenance = 0.55
+    else:
+        maintenance = 1.0 - 0.3 * (days / p.slow_days)
+
+    # Popularity on a log scale: 10k stars or 10M monthly downloads ~= 1.0
+    pop_signals = []
+    if c.stars is not None:
+        pop_signals.append(min(1.0, math.log10(c.stars + 1) / 4))
+        if c.stars < p.min_stars:
+            flags.append(f"low adoption ({c.stars} stars)")
+    if c.monthly_downloads is not None:
+        pop_signals.append(min(1.0, math.log10(c.monthly_downloads + 1) / 7))
+        if c.monthly_downloads < p.min_monthly_downloads:
+            flags.append(f"low adoption ({c.monthly_downloads} downloads/month)")
+    popularity = max(pop_signals) if pop_signals else 0.3
+
+    score = round(0.55 * maintenance + 0.45 * popularity, 3)
+    return TrustReport(score=score, days_since_activity=days, flags=flags)

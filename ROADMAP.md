@@ -1,0 +1,32 @@
+# Roadmap
+
+## v0.1: Plan ✅ (this release)
+- [x] Decompose an idea (Claude, or a hand-written YAML file)
+- [x] Search GitHub, npm; verify PyPI suggestions against the registry
+- [x] Licence engine: SPDX normalisation, per-candidate verdicts, cross-pick compatibility
+- [x] Health signals: archived, stale, adoption
+- [x] Reuse mode: depend / vendor / reference
+- [x] Markdown + JSON report, CLI, MCP server
+- [x] Offline test suite
+
+## v0.2: Trust & licence depth
+- [ ] Security advisories via OSV.dev (known vulnerabilities in the latest version)
+- [ ] Transitive licence check (resolve each pick's dependency tree)
+- [ ] File-level licence scan of vendored code (ScanCode toolkit)
+- [ ] Handle `WITH` exceptions properly (Classpath, LLVM, GCC runtime)
+- [ ] Generate `THIRD_PARTY_NOTICES.md` for picks
+- [ ] Tell "finished" packages (stable, rarely updated) apart from abandoned ones
+- [ ] Configurable policy file (`salvage.toml`: banned licences, minimum stars, max age)
+- [ ] More decomposers (OpenAI-compatible, local models via Ollama)
+- [ ] More sources: crates.io, Go modules, Maven Central, GitLab, Codeberg
+
+## v0.3: Integrate
+- [ ] Generate a project skeleton with chosen dependencies
+- [ ] Sandbox (container) to install picks and run smoke tests
+- [ ] On failure, try the next candidate (`find_alternative` loop)
+- [ ] Copy vendored code with licence headers and NOTICE files
+
+## Benchmark (ongoing)
+- [ ] Grow `benchmark/ideas.yaml` to 20+ ideas across stacks
+- [ ] Baseline: plain agent vs agent + salvage (pass rate, tokens, time, licence errors)
+- [ ] Publish results in the README at every release
