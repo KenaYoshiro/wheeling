@@ -43,6 +43,7 @@ def to_markdown(plan: BuildPlan) -> str:
     L: list[str] = [
         "# Build plan", "",
         f"**Idea:** {plan.idea}  ", f"**Stack:** {plan.stack} · **Your licence:** {plan.target_license}", "",
+        *([f"**Policy:** {plan.policy['source']}: {plan.policy['summary']}", ""] if plan.policy else []),
         f"**{len(plan.reused)}** of {len(plan.components)} components can reuse existing open source; "
         f"**{len(plan.to_write)}** need new code.", "",
     ]

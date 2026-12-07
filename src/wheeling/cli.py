@@ -14,6 +14,7 @@ from wheeling.models import BuildPlan
 from wheeling.notices import NoticeCollector, Notices
 from wheeling.notices import to_markdown as notices_markdown
 from wheeling.pipeline import build_plan, make_client
+from wheeling.policy import FILE_NAME, Policy, PolicyError, find_policy, load_policy
 from wheeling.report import to_markdown
 
 app = typer.Typer(help="Find open source to reuse before your AI agent writes it from scratch.",
@@ -23,6 +24,9 @@ app.add_typer(lic_app, name="license")
 cache_app = typer.Typer(help="HTTP cache (responses kept for 24 h; WHEELING_NO_CACHE=1 turns it off).",
                         no_args_is_help=True)
 app.add_typer(cache_app, name="cache")
+policy_app = typer.Typer(help="Policy file (wheeling.toml): banned or allowed licences, health minimums.",
+                         no_args_is_help=True)
+app.add_typer(policy_app, name="policy")
 
 
 @app.callback()
@@ -53,7 +57,9 @@ def decompose(idea: str, stack: str = typer.Option("python", "--stack", "-s"),
 def plan(
     idea: str | None = typer.Argument(None, help="Project idea (omit when using --components)"),
     stack: str = typer.Option("python", "--stack", "-s", help="python, typescript, go, rust..."),
-    license: str = typer.Option("MIT", "--license", "-l", help="Your project's licence (SPDX id or 'Proprietary')"),
+    license: str | None = typer.Option(None, "--license", "-l",
+                                       help="Your project's licence (SPDX id or 'Proprietary'). Default: the "
+                                            "policy file's [project] license, else MIT"),
     components: Path | None = typer.Option(None, "--components", "-c",
                                               help="YAML/JSON component list; skips the LLM"),
     out: Path = typer.Option(Path("wheeling-plan"), "--out", "-o", help="Output path without extension"),
@@ -66,8 +72,13 @@ def plan(
                                        help="Don't check picks for known vulnerabilities on OSV.dev"),
     no_dependency_check: bool = typer.Option(False, "--no-dependency-check",
                                              help="Don't check the licences of picks' dependencies (deps.dev)"),
+    policy_file: Path | None = typer.Option(None, "--policy", "-p",
+                                            help="Policy file. Default: ./wheeling.toml, or [tool.wheeling] in "
+                                                 "./pyproject.toml"),
+    no_policy: bool = typer.Option(False, "--no-policy", help="Ignore any policy file"),
 ) -> None:
     """Build a reuse plan: components, vetted picks, licence check, what's left to write."""
+    policy = None if no_policy else _policy(policy_file)
     if components:
         d = load_components(components, idea=idea, stack=stack if stack != "python" else None)
     elif idea:
@@ -77,7 +88,8 @@ def plan(
         raise typer.BadParameter("Give an idea or --components FILE")
 
     typer.echo(f"Searching for {len(d.components)} components…", err=True)
-    result = asyncio.run(build_plan(d, target_license=license, limit=limit, use_cache=not no_cache,
+    target = license or (policy.license if policy else None) or "MIT"
+    result = asyncio.run(build_plan(d, target_license=target, limit=limit, use_cache=not no_cache, policy=policy,
                                     check_repo_licences=not no_repo_check, check_advisories=not no_advisories,
                                     check_dependencies=not no_dependency_check))
     out.with_suffix(".json").write_text(result.model_dump_json(indent=2))
@@ -90,6 +102,38 @@ def plan(
     typer.echo(f"{len(result.reused)}/{len(result.components)} components reusable · "
                f"{errors} licence conflict(s){incomplete} · wrote {out}.md and {out}.json")
     raise typer.Exit(code=2 if errors else 0)
+
+
+def _policy(path: Path | None) -> Policy | None:
+    """The policy to apply: the given file, else one found in the current folder. Exits on errors."""
+    if path is not None and not path.is_file():
+        typer.echo(f"Error: policy file {path} not found.", err=True)
+        raise typer.Exit(code=1)
+    path = path or find_policy()
+    if path is None:
+        return None
+    try:
+        policy = load_policy(path)
+    except PolicyError as e:
+        typer.echo(f"Error: the policy file has problems:\n{e}", err=True)
+        raise typer.Exit(code=1) from None
+    typer.echo(f"Policy: {path} ({policy.summary()})", err=True)
+    return policy
+
+
+@policy_app.command("check")
+def policy_check(path: Path | None = typer.Argument(None, help="Default: ./wheeling.toml or ./pyproject.toml")) -> None:
+    """Check a policy file and show what it changes."""
+    if path is None and find_policy() is None:
+        typer.echo(f"No policy file here: create {FILE_NAME}, or add [tool.wheeling] to pyproject.toml.",
+                   err=True)
+        raise typer.Exit(code=1)
+    policy = _policy(path)
+    assert policy is not None
+    typer.echo(f"OK: {policy.source}")
+    if policy.license:
+        typer.echo(f"Your licence: {policy.license}")
+    typer.echo(f"Applies: {policy.summary()}")
 
 
 @app.command()

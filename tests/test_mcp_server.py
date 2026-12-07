@@ -34,3 +34,14 @@ async def test_third_party_notices_tool(respx_mock):
                      "trust": {"score": 0.9}, "reuse_mode": "depend", "score": 1.0}}]})
     md = await mcp_server.third_party_notices(plan.model_dump_json())
     assert md.startswith("# Third-party notices") and "### MIT (standard text)" in md
+
+
+async def test_build_reuse_plan_reports_a_broken_policy(tmp_path, monkeypatch):
+    import pytest
+
+    from wheeling.policy import PolicyError
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "wheeling.toml").write_text("[licenses]\ndeny = ['MTI']\n")
+    with pytest.raises(PolicyError, match="Did you mean 'MIT'"):
+        await mcp_server.build_reuse_plan("x", "python", [])

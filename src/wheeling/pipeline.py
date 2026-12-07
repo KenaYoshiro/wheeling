@@ -15,10 +15,10 @@ from wheeling.dependencies import DependencyLookup
 from wheeling.licenses import check_combination
 from wheeling.licenses.repo import RepoLicense, cross_check, github_repo
 from wheeling.models import BuildPlan, Candidate, Component, ComponentPlan, Decomposition, Evaluation, ReuseMode, Source
+from wheeling.policy import DEFAULT, Policy
 from wheeling.reuse import AS_REPORTED, evaluate_candidate
 from wheeling.search import SearchProvider, default_providers
 from wheeling.search.github import RepoLicenseLookup
-from wheeling.trust import TrustPolicy
 
 USABLE = (ReuseMode.DEPEND, ReuseMode.VENDOR)
 MAX_CHECKS = 3  # would-be picks verified per component: enough to settle a pick, gentle on GitHub's API limit
@@ -62,7 +62,7 @@ async def _none() -> None:
     return None
 
 
-async def _verify(e: Evaluation, stack: str, target_license: str, policy: TrustPolicy | None,
+async def _verify(e: Evaluation, stack: str, target_license: str, policy: Policy | None,
                   checks: Verifiers) -> Evaluation:
     """Re-evaluate a would-be pick with what its listing alone doesn't tell: the LICENSE file in its
     repository, known vulnerabilities in its latest version, and the licences of its dependencies."""
@@ -89,7 +89,7 @@ async def _verify(e: Evaluation, stack: str, target_license: str, policy: TrustP
     return new
 
 
-async def _verify_picks(evals: list[Evaluation], stack: str, target_license: str, policy: TrustPolicy | None,
+async def _verify_picks(evals: list[Evaluation], stack: str, target_license: str, policy: Policy | None,
                         checks: Verifiers) -> list[Evaluation]:
     """Verify the would-be pick; if that changes the ranking, verify the next one."""
     checked: set[tuple[str, str]] = set()
@@ -118,7 +118,7 @@ async def _verify_picks(evals: list[Evaluation], stack: str, target_license: str
 
 async def plan_component(component: Component, stack: str, target_license: str,
                          providers: Sequence[SearchProvider], limit: int = 5,
-                         policy: TrustPolicy | None = None, checks: Verifiers | None = None) -> ComponentPlan:
+                         policy: Policy | None = None, checks: Verifiers | None = None) -> ComponentPlan:
     batches = await asyncio.gather(*(p.search(component, stack, limit) for p in providers))
     candidates = _dedupe([c for batch in batches for c in batch])
     evals = _by_score([evaluate_candidate(c, stack, target_license, policy) for c in candidates])
@@ -132,7 +132,7 @@ async def plan_component(component: Component, stack: str, target_license: str,
 
 async def build_plan(decomposition: Decomposition, target_license: str = "MIT",
                      providers: Sequence[SearchProvider] | None = None, limit: int = 5,
-                     policy: TrustPolicy | None = None, use_cache: bool = True,
+                     policy: Policy | None = None, use_cache: bool = True,
                      check_repo_licences: bool = True, check_advisories: bool = True,
                      check_dependencies: bool = True) -> BuildPlan:
     """Run the full pipeline for an already-decomposed idea.
@@ -143,6 +143,7 @@ async def build_plan(decomposition: Decomposition, target_license: str = "MIT",
     vulnerabilities. With ``check_dependencies`` each package pick's dependency tree is read from
     deps.dev and every dependency's licence is checked too.
     """
+    policy = policy or DEFAULT
     async with make_client(use_cache) as client:
         provs = list(providers) if providers is not None else default_providers(client)
         checks = Verifiers(repo=RepoLicenseLookup(client) if check_repo_licences else None,
@@ -173,6 +174,7 @@ async def build_plan(decomposition: Decomposition, target_license: str = "MIT",
 
     return BuildPlan(
         idea=decomposition.idea, stack=decomposition.stack, target_license=target_license,
-        components=list(plans), compatibility=check_combination(picks, target_license),
+        components=list(plans), compatibility=check_combination(picks, target_license, policy.rules),
         obligations=obligations, warnings=list(dict.fromkeys(warnings)),
+        policy={"source": policy.source, "summary": policy.summary(), **policy.settings} if policy.source else None,
     )

@@ -42,6 +42,16 @@ changes; each one is called out below.
   - Dependency licences join the combination check.
   - `--no-dependency-check` turns the check off. Plans record `dependencies` for each checked pick.
 - `CNRI-Python` is classified as permissive.
+- Policy file (task 2.8). `wheeling.toml`, or `[tool.wheeling]` in `pyproject.toml`, is found
+  in the current folder (or given with `--policy`). It can:
+  - allow or ban licences by SPDX id or pattern (`AGPL-*`), for picks and their dependencies
+  - mark the project internal-only, which allows the GPL family (not AGPL)
+  - set the default licence
+  - enforce minimum stars, minimum downloads and a maximum age
+  - `wheeling policy check` validates the file; mistakes give a clear error naming the setting,
+    with a "did you mean" hint.
+  - Plans record the policy they used (`policy`), and the report shows it. The MCP server
+    applies a policy found in its working folder.
 - Third-party notices (task 2.7). `wheeling notices wheeling-plan.json` writes
   `THIRD_PARTY_NOTICES.md`, and the MCP server has a `third_party_notices` tool:
   - Includes the licence files, copyright lines and NOTICE files of every pick and dependency,
@@ -54,6 +64,8 @@ changes; each one is called out below.
   `repository`, `Source`…) or taken from an issues/changelog link.
 
 ### Changed
+- `wheeling plan --license` defaults to the policy file's licence, then MIT. The MCP tool's
+  `target_license` works the same way.
 - Licence normaliser rewritten (task 2.3). It now:
   - reads full SPDX expressions with nesting
   - reads Cargo's `MIT/Apache-2.0` and similar separators

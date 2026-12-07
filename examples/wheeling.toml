@@ -1,0 +1,16 @@
+# Example policy for wheeling. Copy it to your project's root as wheeling.toml
+# (or put the same tables under [tool.wheeling] in pyproject.toml).
+# Every setting is optional; check the file with `wheeling policy check`.
+
+[project]
+license = "MIT"          # used when you don't pass --license
+internal_only = false    # true = never distributed: GPL may be used (AGPL still may not)
+
+[licenses]
+# allow = ["MIT", "BSD-*", "ISC", "Apache-2.0"]   # if set, anything else is reference only
+deny = ["AGPL-*", "SSPL-1.0", "BUSL-*"]           # never depend on or copy these
+
+[health]
+min_stars = 50                 # GitHub candidates below this are reference only
+min_monthly_downloads = 5000   # registry candidates below this are reference only
+max_age_days = 540             # no release or commit for longer: reference only

@@ -29,7 +29,7 @@ Short checklist. For the detailed plan to 1.0 (tasks, acceptance criteria, effor
 - [x] Compare each pick's registry licence with its repository's LICENSE file
 - [x] Generate `THIRD_PARTY_NOTICES.md` for picks and their dependencies
 - [ ] Tell "finished" packages (stable, rarely updated) apart from abandoned ones
-- [ ] Configurable policy file (`wheeling.toml`: banned licences, minimum stars, max age)
+- [x] Configurable policy file (`wheeling.toml`: allowed and banned licences, internal-only use, minimum stars and downloads, max age)
 - [ ] More decomposers (OpenAI-compatible, local models via Ollama)
 
 ## v0.3: More ecosystems

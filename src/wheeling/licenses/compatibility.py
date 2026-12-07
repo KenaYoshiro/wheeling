@@ -15,6 +15,8 @@ docs/license-policy.md. They are a screening tool, not legal advice.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+from fnmatch import fnmatchcase
 from itertools import combinations
 
 from wheeling.licenses import spdx
@@ -82,6 +84,38 @@ LINKING_EXCEPTIONS: dict[str, tuple[str, bool]] = {
 _LLVM = "LLVM-exception"
 
 
+@dataclass(frozen=True)
+class LicenseRules:
+    """Your organisation's licence policy, from wheeling.toml.
+
+    ``allow`` and ``deny`` hold SPDX ids or glob patterns (``AGPL-*``), matched case-insensitively
+    against each licence's id without its exception. Deny wins. ``internal_only`` means the project
+    is never distributed, so the GPL family's obligations (triggered by distribution) don't apply;
+    AGPL's do, because they're triggered by network use.
+    """
+
+    allow: tuple[str, ...] | None = None
+    deny: tuple[str, ...] = ()
+    internal_only: bool = False
+
+    @staticmethod
+    def _matches(lic: str, patterns: tuple[str, ...]) -> bool:
+        return any(fnmatchcase(lic.lower(), p.lower()) for p in patterns)
+
+    def blocked(self, lic: str) -> str | None:
+        """Why the policy rules out this licence, or None."""
+        b = spdx.base(lic)
+        if self._matches(b, self.deny):
+            return f"{b} is banned by your policy (wheeling.toml)."
+        if self.allow is not None and not self._matches(b, self.allow):
+            return f"{b} isn't on your policy's allow list (wheeling.toml)."
+        return None
+
+
+NO_RULES = LicenseRules()
+_INTERNAL_NOTE = " This only matters if you distribute the project; your policy says it's internal-only."
+
+
 def _exception(lic: str) -> str | None:
     return lic.split(" WITH ", 1)[1] if " WITH " in lic else None
 
@@ -124,8 +158,11 @@ def _target(target: str) -> tuple[str, C]:
     return tid, spdx.category(tid)
 
 
-def _evaluate_single(lic: str, target_id: str, target_cat: C) -> tuple[list[M], list[str]]:
+def _evaluate_single(lic: str, target_id: str, target_cat: C,
+                     rules: LicenseRules = NO_RULES) -> tuple[list[M], list[str]]:
     """Allowed modes for one SPDX id. Returns (modes, warnings)."""
+    if why := rules.blocked(lic):
+        return REFERENCE_ONLY, [why]
     cat = spdx.category(lic)
     warnings: list[str] = []
     exc, lic = _exception(lic), spdx.base(lic)
@@ -168,12 +205,18 @@ def _evaluate_single(lic: str, target_id: str, target_cat: C) -> tuple[list[M], 
             warnings.append("GPL-3.0 §13 allows combining with AGPL-3.0, but the AGPL parts keep their "
                             "network-use obligations.")
             return ALL_MODES, warnings
+        if rules.internal_only and cat == C.STRONG_COPYLEFT:
+            return ALL_MODES, [f"{lic} is allowed because your policy says this project is internal-only. "
+                               f"If you ever distribute it, it must be released under {lic}-compatible terms."]
         what = "network copyleft (AGPL)" if cat == C.NETWORK_COPYLEFT else "strong copyleft (GPL family)"
         warnings.append(f"{lic} is {what}: using it would require releasing your project under a "
                         f"compatible licence, not {target_id}. Safe only to read for reference.")
         if cat == C.STRONG_COPYLEFT:
             warnings.append("GPL obligations are triggered by distribution; purely internal or server-side "
                             "use may be different. Get legal advice if you rely on this.")
+        elif rules.internal_only:
+            warnings.append("AGPL obligations are triggered by network use too, so internal-only use doesn't "
+                            "lift them.")
         return REFERENCE_ONLY, warnings
 
     if cat == C.SOURCE_AVAILABLE:
@@ -186,8 +229,8 @@ def _evaluate_single(lic: str, target_id: str, target_cat: C) -> tuple[list[M], 
     return REFERENCE_ONLY, [f"Unrecognised licence ‘{lic}’; review it manually before reusing."]
 
 
-def evaluate(raw_license: str | None, target: str = "MIT") -> LicenseVerdict:
-    """Decide which reuse modes a candidate's licence permits for your project."""
+def evaluate(raw_license: str | None, target: str = "MIT", rules: LicenseRules = NO_RULES) -> LicenseVerdict:
+    """Decide which reuse modes a candidate's licence permits for your project (and your policy)."""
     target_id, target_cat = _target(target)
     parsed = spdx.parse(raw_license)
 
@@ -201,7 +244,7 @@ def evaluate(raw_license: str | None, target: str = "MIT") -> LicenseVerdict:
     for alt in parsed.alternatives:
         mode_sets, warns = [], []
         for lic in alt:  # AND: every licence must allow the mode
-            modes, w = _evaluate_single(lic, target_id, target_cat)
+            modes, w = _evaluate_single(lic, target_id, target_cat, rules)
             mode_sets.append(set(modes))
             warns += w
         allowed = [m for m in ALL_MODES if all(m in s for s in mode_sets)] or REFERENCE_ONLY
@@ -225,10 +268,12 @@ def evaluate(raw_license: str | None, target: str = "MIT") -> LicenseVerdict:
     )
 
 
-def check_combination(picks: list[tuple[str, str | None]], target: str = "MIT") -> list[CompatibilityIssue]:
+def check_combination(picks: list[tuple[str, str | None]], target: str = "MIT",
+                      rules: LicenseRules = NO_RULES) -> list[CompatibilityIssue]:
     """Check that the licences of every component you *depend on or vendor* coexist.
 
-    ``picks`` is a list of (component_name, spdx_expression_or_None).
+    ``picks`` is a list of (component_name, spdx_expression_or_None). With ``rules.internal_only``
+    the conflicts that only matter when you distribute the project become warnings (AGPL's don't).
     """
     target_id, _ = _target(target)
     flat: list[tuple[str, str]] = []
@@ -236,7 +281,7 @@ def check_combination(picks: list[tuple[str, str | None]], target: str = "MIT") 
         parsed = spdx.parse(expr)
         if parsed.alternatives:
             # Use the alternative evaluate() would pick, to match per-candidate decisions.
-            verdict = evaluate(expr, target)
+            verdict = evaluate(expr, target, rules)
             chosen = (verdict.chosen or parsed.alternatives[0][0]).split(" AND ")
             flat += [(comp, lic) for lic in chosen]
 
@@ -250,10 +295,11 @@ def check_combination(picks: list[tuple[str, str | None]], target: str = "MIT") 
         if l1 == l2 or pair in seen or pair not in INCOMPATIBLE_PAIRS:
             continue
         seen.add(pair)
+        internal = rules.internal_only and not any(spdx.category(x) == C.NETWORK_COPYLEFT for x in pair)
         issues.append(CompatibilityIssue(
-            severity="warning" if pair in _ADVISORY else "error",
+            severity="warning" if pair in _ADVISORY or internal else "error",
             licenses=sorted(pair), components=sorted({c1, c2}),
-            message=INCOMPATIBLE_PAIRS[pair],
+            message=INCOMPATIBLE_PAIRS[pair] + (_INTERNAL_NOTE if internal else ""),
         ))
 
     # Any copyleft component dictates the licence of the whole distributed work.
@@ -265,6 +311,13 @@ def check_combination(picks: list[tuple[str, str | None]], target: str = "MIT") 
                 issues.append(CompatibilityIssue(
                     severity="warning", licenses=[lic, target_id], components=[comp, "your project"],
                     message=f"{comp} is {full}: depend on it unchanged; don't copy its code into your project.",
+                ))
+                continue
+            if rules.internal_only and cat == C.STRONG_COPYLEFT:
+                issues.append(CompatibilityIssue(
+                    severity="warning", licenses=[lic, target_id], components=[comp, "your project"],
+                    message=f"{comp} is {lic}: fine while your project is internal-only; distributing it "
+                            f"would require a {lic}-compatible licence instead of {target_id}.",
                 ))
                 continue
             issues.append(CompatibilityIssue(

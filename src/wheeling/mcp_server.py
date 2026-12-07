@@ -19,6 +19,7 @@ from wheeling.models import BuildPlan, Component, Decomposition
 from wheeling.notices import NoticeCollector
 from wheeling.notices import to_markdown as notices_markdown
 from wheeling.pipeline import build_plan, make_client
+from wheeling.policy import find_policy, load_policy
 from wheeling.report import to_markdown
 
 server = MCPServer(
@@ -36,15 +37,22 @@ server = MCPServer(
 
 @server.tool()
 async def build_reuse_plan(idea: str, stack: str, components: list[Component],
-                           target_license: str = "MIT", as_markdown: bool = True) -> str:
+                           target_license: str | None = None, as_markdown: bool = True) -> str:
     """Find reusable open-source candidates for each component, check licences and project health,
     and report what can be reused (and how) versus what must be written.
 
     components: list of {id, name, description, keywords[2-4 search terms],
                 suggested_packages[optional registry names], must_have}
-    target_license: the licence of the project being built (SPDX id, or 'Proprietary').
+    target_license: the licence of the project being built (SPDX id, or 'Proprietary'). Default: the
+                    policy file's licence, else MIT.
+
+    A policy file (wheeling.toml, or [tool.wheeling] in pyproject.toml) in the server's working
+    folder is applied: banned or allowed licences, internal-only use, health minimums.
     """
-    plan = await build_plan(Decomposition(idea=idea, stack=stack, components=components), target_license)
+    path = find_policy()
+    policy = load_policy(path) if path else None   # PolicyError explains what's wrong
+    target = target_license or (policy.license if policy else None) or "MIT"
+    plan = await build_plan(Decomposition(idea=idea, stack=stack, components=components), target, policy=policy)
     return to_markdown(plan) if as_markdown else plan.model_dump_json(indent=2)
 
 
