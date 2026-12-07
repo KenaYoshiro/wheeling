@@ -57,12 +57,25 @@ class Candidate(BaseModel):
     license_raw: str | None = Field(None, description="Licence string exactly as the source reported it")
     repository: str | None = Field(None, description="Source repository URL, when the registry gives one")
     stars: int | None = None
+    open_issues: int | None = Field(None, description="Open issues and pull requests (GitHub)")
     monthly_downloads: int | None = None
     last_activity: datetime | None = None
     archived: bool = False
     is_package: bool = Field(description="Installable from a package registry")
     latest_version: str | None = None
     search_rank: int = Field(0, description="0 = best match from the provider")
+
+
+class RepoInfo(BaseModel):
+    """Facts about a candidate's GitHub repository (GET /repos/{owner}/{repo})."""
+
+    full_name: str
+    license: str | None = Field(None, description="SPDX id GitHub detects; None = no licence file; "
+                                                  "'NOASSERTION' = a file GitHub can't identify")
+    archived: bool = False
+    pushed_at: datetime | None = None
+    stars: int | None = None
+    open_issues: int | None = Field(None, description="Open issues and pull requests")
 
 
 # --------------------------------------------------------------------------- #
@@ -99,6 +112,7 @@ class LicenseVerdict(BaseModel):
 class TrustReport(BaseModel):
     score: float = Field(ge=0, le=1)
     days_since_activity: int | None = None
+    status: str = Field("unknown", description="active, slow, finished, stale, archived or unknown")
     flags: list[str] = Field(default_factory=list)
 
 

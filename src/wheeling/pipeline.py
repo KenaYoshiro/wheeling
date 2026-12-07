@@ -18,7 +18,7 @@ from wheeling.models import BuildPlan, Candidate, Component, ComponentPlan, Deco
 from wheeling.policy import DEFAULT, Policy
 from wheeling.reuse import AS_REPORTED, evaluate_candidate
 from wheeling.search import SearchProvider, default_providers
-from wheeling.search.github import RepoLicenseLookup
+from wheeling.search.github import RepoLookup
 
 USABLE = (ReuseMode.DEPEND, ReuseMode.VENDOR)
 MAX_CHECKS = 3  # would-be picks verified per component: enough to settle a pick, gentle on GitHub's API limit
@@ -50,7 +50,7 @@ def _by_score(evals: list[Evaluation]) -> list[Evaluation]:
 class Verifiers:
     """Checks run on would-be picks only, because each costs requests: None = turned off."""
 
-    repo: RepoLicenseLookup | None = None
+    repo: RepoLookup | None = None
     osv: OSVClient | None = None
     deps: DependencyLookup | None = None
 
@@ -58,8 +58,8 @@ class Verifiers:
         return any((self.repo, self.osv, self.deps))
 
 
-async def _none() -> None:
-    return None
+async def _value(x):
+    return x
 
 
 async def _verify(e: Evaluation, stack: str, target_license: str, policy: Policy | None,
@@ -68,25 +68,44 @@ async def _verify(e: Evaluation, stack: str, target_license: str, policy: Policy
     repository, known vulnerabilities in its latest version, and the licences of its dependencies."""
     c = e.candidate
     repo = github_repo(c.repository or c.url) if c.source != Source.GITHUB else None
-    repo_task = checks.repo.license(repo[0], repo[1]) if checks.repo and repo else _none()
-    osv_task = checks.osv.advisories(c.source, c.name, c.latest_version) if checks.osv else _none()
-    deps_task = checks.deps.check(c.source, c.name, c.latest_version) if checks.deps else _none()
-    found, advisories, dependencies = await asyncio.gather(repo_task, osv_task, deps_task)
+    repo_task = checks.repo.repo(repo[0], repo[1]) if checks.repo and repo else _value(None)
+    osv_task = checks.osv.advisories(c.source, c.name, c.latest_version) if checks.osv else _value(None)
+    deps_task = checks.deps.check(c.source, c.name, c.latest_version) if checks.deps else _value(None)
+    info, advisories, dependencies = await asyncio.gather(repo_task, osv_task, deps_task)
 
     license_raw: object = AS_REPORTED
     repo_license, note = None, None
-    if found is not None and found[0] and repo is not None:
-        owner, name, subfolder = repo
-        check = cross_check(c.license_raw, RepoLicense(f"{owner}/{name}", found[1], subfolder))
-        license_raw, repo_license, note = check.effective, found[1] or "none", check.message
-    if license_raw is AS_REPORTED and advisories is None and dependencies is None:
+    if info is not None and repo is not None:
+        check = cross_check(c.license_raw, RepoLicense(f"{repo[0]}/{repo[1]}", info.license, repo[2]))
+        license_raw, repo_license, note = check.effective, info.license or "none", check.message
+    if info is None and advisories is None and dependencies is None:
         return e
     new = evaluate_candidate(c, stack, target_license, policy, license_raw=license_raw, advisories=advisories,
-                             dependencies=dependencies)
+                             dependencies=dependencies, repo=info)
     new.repo_license = repo_license
     if note:
         new.license.warnings.insert(0, note)
     return new
+
+
+def _repo_of(c: Candidate) -> tuple[str, str, bool] | None:
+    return github_repo(c.repository or c.url) if c.source != Source.GITHUB else None
+
+
+async def _check_quiet(evals: list[Evaluation], stack: str, target_license: str, policy: Policy | None,
+                       lookup: RepoLookup) -> list[Evaluation]:
+    """Packages held back only because they haven't released for a long time: look at their
+    repository before ranking, so a finished library (or one still getting commits) isn't passed over."""
+    def quiet(e: Evaluation) -> bool:
+        return (e.trust.status == "stale" and _repo_of(e.candidate) is not None
+                and bool(set(USABLE) & set(e.license.allowed_modes)))
+
+    async def recheck(e: Evaluation) -> Evaluation:
+        owner, name, _ = _repo_of(e.candidate)  # type: ignore[misc]
+        info = await lookup.repo(owner, name)
+        return e if info is None else evaluate_candidate(e.candidate, stack, target_license, policy, repo=info)
+
+    return list(await asyncio.gather(*(recheck(e) if quiet(e) else _value(e) for e in evals)))
 
 
 async def _verify_picks(evals: list[Evaluation], stack: str, target_license: str, policy: Policy | None,
@@ -121,7 +140,10 @@ async def plan_component(component: Component, stack: str, target_license: str,
                          policy: Policy | None = None, checks: Verifiers | None = None) -> ComponentPlan:
     batches = await asyncio.gather(*(p.search(component, stack, limit) for p in providers))
     candidates = _dedupe([c for batch in batches for c in batch])
-    evals = _by_score([evaluate_candidate(c, stack, target_license, policy) for c in candidates])
+    evals = [evaluate_candidate(c, stack, target_license, policy) for c in candidates]
+    if checks and checks.repo:
+        evals = await _check_quiet(evals, stack, target_license, policy, checks.repo)
+    evals = _by_score(evals)
     if checks:
         evals = await _verify_picks(evals, stack, target_license, policy, checks)
     pick = next((e for e in evals if e.reuse_mode in USABLE), None)
@@ -146,7 +168,7 @@ async def build_plan(decomposition: Decomposition, target_license: str = "MIT",
     policy = policy or DEFAULT
     async with make_client(use_cache) as client:
         provs = list(providers) if providers is not None else default_providers(client)
-        checks = Verifiers(repo=RepoLicenseLookup(client) if check_repo_licences else None,
+        checks = Verifiers(repo=RepoLookup(client) if check_repo_licences else None,
                            osv=OSVClient(client) if check_advisories else None,
                            deps=DependencyLookup(client) if check_dependencies else None)
         issues_before = [len(getattr(p, "issues", [])) for p in provs]

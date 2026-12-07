@@ -1,0 +1,32 @@
+name,expected,why
+qrcode,usable,The release plan's example of a small library that looks stale but isn't.
+six,usable,Python 2/3 compatibility layer: finished; its repository still gets commits.
+colorama,usable,No release since 2022 but its repository is maintained.
+html5lib,usable,Releases are rare; its repository is maintained.
+text-unidecode,usable,A transliteration table: complete; few open issues.
+sortedcontainers,usable,"Last release 2021, widely regarded as complete; PyPI lists no source repository."
+ordered-set,usable,A small data structure: complete; few open issues.
+blinker,usable,Stable signal library maintained by Pallets.
+itsdangerous,usable,Stable library maintained by Pallets.
+jmespath,usable,Stable query language implementation used by boto3.
+backoff,abandoned,Repository archived.
+oauth2client,abandoned,Repository archived; deprecated by Google in favour of google-auth.
+flask-script,abandoned,Repository archived.
+keras-preprocessing,abandoned,Repository archived; folded into Keras.
+pytest-runner,abandoned,Repository archived; deprecated by its maintainers.
+atomicwrites,abandoned,Repository archived by its author.
+attrdict,abandoned,Repository archived.
+trollius,abandoned,Repository archived.
+elasticsearch-dsl,abandoned,Repository archived; merged into the elasticsearch client. Its last release is recent enough not to look stale.
+mxnet,abandoned,Apache MXNet was retired; repository archived.
+docopt,abandoned,No release since 2014; continued as the docopt-ng fork.
+nose,abandoned,No release since 2015; its documentation points to nose2 and pytest.
+pycrypto,abandoned,No release since 2013; pycryptodome replaced it.
+asynctest,abandoned,No release since 2020; broken on newer Python versions.
+flask-restplus,abandoned,Forked as flask-restx because it stopped being maintained.
+imgaug,abandoned,No release since 2020; hundreds of open issues.
+retry,abandoned,No release since 2016.
+flask-cache,abandoned,No release since 2014; replaced by Flask-Caching.
+theano,abandoned,Development ended in 2017.
+tensorflow-addons,abandoned,Reached end of life in 2024.
+pytest-pep8,abandoned,Replaced by pytest-pycodestyle.
