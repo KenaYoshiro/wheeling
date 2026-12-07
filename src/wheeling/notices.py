@@ -28,6 +28,7 @@ from wheeling.licenses.repo import github_repo
 from wheeling.models import BuildPlan, Source
 from wheeling.search.crates import crate_url
 from wheeling.search.github import RepoFiles
+from wheeling.search.golang import repo_url
 from wheeling.search.registries import npm_repository, pypi_repository
 
 RAW = "https://raw.githubusercontent.com"
@@ -149,6 +150,8 @@ class NoticeCollector:
 
     async def _registry_repository(self, p: Package) -> str | None:
         """For plans written before dependencies carried their repository."""
+        if p.source == Source.GO:
+            return repo_url(p.name)      # a github.com module path names its repository
         if p.source == Source.PYPI:
             url = f"https://pypi.org/pypi/{p.name}/json"
         elif p.source == Source.NPM:

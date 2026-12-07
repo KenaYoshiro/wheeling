@@ -56,7 +56,7 @@ def _quiet(c: Candidate, repo: RepoInfo | None, p: TrustPolicy, days: int) -> tu
 
     stars = repo.stars if repo and repo.stars is not None else c.stars
     open_issues = repo.open_issues if repo and repo.open_issues is not None else c.open_issues
-    if c.source == Source.GITHUB:
+    if c.source == Source.GITHUB or c.monthly_downloads is None:    # Go modules have no download counts
         popular = (stars or 0) >= p.finished_stars
     else:
         popular = (c.monthly_downloads or 0) >= p.finished_downloads

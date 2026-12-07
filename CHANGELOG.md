@@ -15,6 +15,19 @@ changes; each one is called out below.
   trees include dev-dependencies). GitHub repositories vendored into a Rust project are checked
   from their `Cargo.toml`. `wheeling notices` covers crates too.
 - Rust benchmark idea (`rust-downloader`).
+- Go modules (`--stack go`). Go has no registry search, so GitHub's `language:Go` results whose
+  `go.mod` names a module that proxy.golang.org serves become Go modules (`depend`); suggested
+  module paths (`github.com/spf13/cobra`, `go.uber.org/zap`) are verified on the proxy. Licences
+  come from deps.dev, else the repository; stars stand in for downloads, which Go doesn't publish.
+  Dependencies are the modules the release's `go.mod` requires (since Go 1.17 that includes the
+  indirect ones; older files are marked as possibly incomplete), with licences from deps.dev.
+  Advisories use OSV's `Go` ecosystem. Go benchmark idea (`go-api`).
+
+### Changed
+- A GitHub repository is no longer listed alongside a package from the same search that comes
+  from it (for example `clap-rs/clap` next to the `clap` crate): you'd install the package rather
+  than copy its source.
+- The GitHub and Go providers share one GitHub search request per component.
 
 ### Fixed
 - A deps.dev answer with no nodes and an error (an unresolved version) is no longer read as

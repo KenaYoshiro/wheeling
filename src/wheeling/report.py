@@ -35,7 +35,8 @@ def _dependency_line(d: DependencyCheck) -> str:
     direct = sum(x.direct for x in d.dependencies)
     counts = Counter(x.license or "no licence found" for x in d.dependencies)
     lics = ", ".join(f"{lic} ×{n}" if n > 1 else lic for lic, n in counts.most_common())
-    scope = f"{len(d.dependencies)} ({direct} direct)" if d.source == "deps.dev" else f"{direct} direct"
+    whole_tree = d.source in ("deps.dev", "go.mod") or direct < len(d.dependencies)
+    scope = f"{len(d.dependencies)} ({direct} direct)" if whole_tree else f"{direct} direct"
     if d.source == "repository":
         scope += f" (from {d.manifest})"
     return f"Dependencies: {scope}, licensed {lics}."

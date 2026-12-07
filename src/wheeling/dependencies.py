@@ -13,8 +13,12 @@ well. The tree comes from deps.dev, which resolves it the way pip and npm would:
 Rust crates always take step 3: deps.dev's cargo trees include dev-dependencies and optional ones
 (and often fail to resolve), so crates.io's own list of normal, non-optional dependencies is used.
 
+Go modules have no deps.dev tree at all. Their go.mod (from proxy.golang.org) is read instead:
+since Go 1.17 it lists every module the build needs, indirect ones included. Licences then come
+from the same deps.dev batch request.
+
 GitHub repositories picked to vendor (``check_repo``) are read from their manifest
-(pyproject.toml or requirements.txt; package.json; Cargo.toml). If the manifest names a published package
+(pyproject.toml or requirements.txt; package.json; Cargo.toml; go.mod). If the manifest names a published package
 that links back to the same repository, that package's tree is checked as above; otherwise the
 manifest's direct dependencies are.
 
@@ -37,20 +41,23 @@ from wheeling.licenses import parse
 from wheeling.licenses.repo import github_repo
 from wheeling.models import Dependency, DependencyCheck, Source
 from wheeling.search.crates import crate_license, crate_url, crate_version
+from wheeling.search.golang import GoProxy, module_of, repo_url, requirements
 from wheeling.search.registries import npm_license, npm_repository, pypi_license, pypi_repository
 
 log = logging.getLogger(__name__)
 API = "https://api.deps.dev"
-SYSTEM = {Source.PYPI: "pypi", Source.NPM: "npm", Source.CRATES: "cargo"}
+SYSTEM = {Source.PYPI: "pypi", Source.NPM: "npm", Source.CRATES: "cargo", Source.GO: "go"}
 SOURCE = {v: k for k, v in SYSTEM.items()}
-REGISTRY_SYSTEM = {"pypi": "pypi", "npm": "npm", "crates": "cargo"}   # STACK_REGISTRY value -> system
+REGISTRY_SYSTEM = {"pypi": "pypi", "npm": "npm", "crates": "cargo", "go": "go"}   # STACK_REGISTRY value -> system
 MAX_PROBES = 7             # galloping probes back through earlier releases (up to ~64 releases)
 BATCH = 5000               # versionbatch limit
 REGISTRY_CONCURRENCY = 8
 _PRERELEASE = re.compile(r"-|(a|b|c|rc|dev|alpha|beta|pre|preview)[.\d]*$", re.I)
+_GO_DIRECTIVE = re.compile(r"^go\s+(\d+)\.(\d+)", re.M)
 _REQ_NAME = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
 RAW = "https://raw.githubusercontent.com"
-MANIFESTS = {"pypi": ["pyproject.toml", "requirements.txt"], "npm": ["package.json"], "cargo": ["Cargo.toml"]}
+MANIFESTS = {"pypi": ["pyproject.toml", "requirements.txt"], "npm": ["package.json"], "cargo": ["Cargo.toml"],
+             "go": ["go.mod"]}
 
 
 def _q(s: str) -> str:
@@ -94,6 +101,16 @@ def _read_manifest(manifest: str, text: str) -> tuple[str | None, list[str]]:
     return project.get("name") or poetry.get("name"), names
 
 
+def _complete_go_mod(go_mod: str) -> bool:
+    """Go 1.17 and later list every module the build needs in go.mod, indirect ones included."""
+    m = _GO_DIRECTIVE.search(go_mod)
+    return bool(m) and (int(m.group(1)), int(m.group(2))) >= (1, 17)
+
+
+def _go_deps(go_mod: str) -> list[Dependency]:
+    return [Dependency(name=n, version=v, direct=direct) for n, v, direct in requirements(go_mod)]
+
+
 def _cargo_names(data: dict) -> list[str]:
     """Normal, non-optional dependencies of a Cargo.toml (a workspace root: its shared ones), by
     crate name (``package = "..."`` renames a dependency)."""
@@ -122,6 +139,7 @@ class DependencyLookup:
         self.client = client
         self.issues: list[str] = []
         self._sem = asyncio.Semaphore(REGISTRY_CONCURRENCY)
+        self._go = GoProxy(client)
 
     async def check(self, source: Source, name: str, version: str | None) -> DependencyCheck | None:
         """The dependencies of ``name`` at ``version`` with their licences. None if not checked."""
@@ -129,6 +147,8 @@ class DependencyLookup:
         if system is None or not version:
             return None
         try:
+            if system == "go":
+                return await self._go_check(name, version)
             graph = None if system == "cargo" else await self._graph(system, name, version)
             if graph is not None:
                 used, deps = graph
@@ -145,6 +165,15 @@ class DependencyLookup:
             return None
         return check
 
+    async def _go_check(self, module: str, version: str) -> DependencyCheck:
+        go_mod = await self._go.go_mod(module, version)
+        if go_mod is None:
+            raise ValueError(f"proxy.golang.org has no go.mod for {module} {version}")
+        deps = _go_deps(go_mod)
+        await self._licences("go", deps)
+        return DependencyCheck(version=version, source="go.mod", approximate=not _complete_go_mod(go_mod),
+                               dependencies=deps)
+
     async def check_repo(self, owner: str, name: str, system: str | None) -> DependencyCheck | None:
         """The dependencies of a GitHub repository picked to vendor, for a pypi, npm or crates stack."""
         system = REGISTRY_SYSTEM.get(system or "")
@@ -155,18 +184,33 @@ class DependencyLookup:
                 text = await self._raw(f"{RAW}/{owner}/{name}/HEAD/{manifest}")
                 if text is None:
                     continue
+                if system == "go":
+                    return await self._go_repo(owner, name, text)
                 package, names = _read_manifest(manifest, text)
                 if package and (published := await self._published(system, package, owner, name)):
                     return await self.check(SOURCE[system], package, published)
                 deps = [Dependency(name=n, direct=True) for n in dict.fromkeys(names)]
                 await asyncio.gather(*(self._from_registry(system, d, latest=True) for d in deps))
                 return DependencyCheck(version="HEAD", source="repository", manifest=manifest, dependencies=deps)
-        except (ValueError, KeyError, TypeError, AttributeError, tomllib.TOMLDecodeError) as e:
+        except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError, tomllib.TOMLDecodeError) as e:
             log.warning("Couldn't read the manifest of %s/%s: %s", owner, name, e)
             self.issues.append(f"Couldn't read the dependencies of {owner}/{name} from its manifest "
                                f"({type(e).__name__}), so their licences are unknown.")
             return None
         return None   # no manifest: nothing to say
+
+    async def _go_repo(self, owner: str, name: str, go_mod: str) -> DependencyCheck | None:
+        """A Go repository: its published module's release if the proxy serves it, else HEAD's go.mod."""
+        module = module_of(go_mod)
+        gh = github_repo(repo_url(module)) if module else None
+        if module and gh and (gh[0].lower(), gh[1].lower()) == (owner.lower(), name.lower()):
+            latest = await self._go.latest(module)
+            if latest:
+                return await self.check(Source.GO, module, latest[0])
+        deps = _go_deps(go_mod)
+        await self._licences("go", deps)
+        return DependencyCheck(version="HEAD", source="repository", manifest="go.mod",
+                               approximate=not _complete_go_mod(go_mod), dependencies=deps)
 
     async def _raw(self, url: str) -> str | None:
         async with self._sem:
@@ -302,6 +346,8 @@ class DependencyLookup:
 
     async def _from_registry(self, system: str, d: Dependency, latest: bool = False) -> None:
         """Fill in a dependency's licence (and, with ``latest``, its version) from its registry."""
+        if system == "go":
+            return   # Go modules always come with a version, and their licences only from deps.dev
         if system == "pypi":
             ver = "" if latest else f"/{_q(d.version or '')}"
             data = await self._registry_json(f"https://pypi.org/pypi/{_q(d.name)}{ver}/json")

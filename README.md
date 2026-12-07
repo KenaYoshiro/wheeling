@@ -7,7 +7,7 @@
 **Find maintained, licence-compatible open source to reuse before your AI agent writes it from scratch.**
 
 Coding agents tend to write everything themselves. `wheeling` takes a project idea, breaks it
-into components, searches GitHub, PyPI, npm and crates.io for each one, **checks licences and project
+into components, searches GitHub, PyPI, npm, crates.io and Go modules for each one, **checks licences and project
 health**, and tells you what to reuse (and *how*) and what you actually have to write.
 
 ![wheeling demo: a reuse plan for an invoicing SaaS, then a licence conflict caught](https://raw.githubusercontent.com/KenaYoshiro/wheeling/main/docs/demo.gif)

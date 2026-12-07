@@ -66,9 +66,14 @@ def _dependency_reasons(deps: DependencyCheck, version: str | None, target_licen
         reasons.append("Only the direct dependencies crates.io lists were checked; their own dependencies weren't.")
     elif deps.source == "registry":
         reasons.append("Only direct dependencies were checked: deps.dev has no dependency tree for this package.")
+    elif deps.source == "repository" and deps.manifest == "go.mod":
+        reasons.append("Dependencies are the modules its go.mod requires at HEAD."
+                       + (" It predates Go 1.17, so indirect ones may be missing." if deps.approximate else ""))
     elif deps.source == "repository":
         reasons.append(f"Only the direct dependencies in its {deps.manifest} were checked; their own "
                        "dependencies weren't.")
+    elif deps.source == "go.mod" and deps.approximate:
+        reasons.append("Its go.mod predates Go 1.17, so it may not list every indirect dependency.")
     elif deps.approximate:
         reasons.append(f"Dependencies are from {deps.version}, the newest release deps.dev has resolved; "
                        f"{version or 'the latest version'} may differ.")

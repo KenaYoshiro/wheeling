@@ -1,0 +1,20 @@
+{
+ "versionKey": {
+  "system": "GO",
+  "name": "go.uber.org/zap",
+  "version": "v1.28.0"
+ },
+ "publishedAt": "2026-04-28T02:13:09Z",
+ "licenses": [
+  "MIT"
+ ],
+ "relatedProjects": [
+  {
+   "projectKey": {
+    "id": "github.com/uber-go/zap"
+   },
+   "relationProvenance": "GO_ORIGIN",
+   "relationType": "SOURCE_REPO"
+  }
+ ]
+}
