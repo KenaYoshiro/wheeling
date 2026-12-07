@@ -1,0 +1,255 @@
+{
+ "responses": [
+  {
+   "request": {
+    "versionKey": {
+     "system": "PYPI",
+     "name": "annotated-doc",
+     "version": "0.0.6"
+    }
+   },
+   "version": {
+    "versionKey": {
+     "system": "PYPI",
+     "name": "annotated-doc",
+     "version": "0.0.6"
+    },
+    "licenses": [
+     "MIT"
+    ],
+    "licenseDetails": [
+     {
+      "license": "MIT",
+      "spdx": "MIT"
+     }
+    ]
+   }
+  },
+  {
+   "request": {
+    "versionKey": {
+     "system": "PYPI",
+     "name": "annotated-types",
+     "version": "0.8.0"
+    }
+   },
+   "version": {
+    "versionKey": {
+     "system": "PYPI",
+     "name": "annotated-types",
+     "version": "0.8.0"
+    },
+    "licenses": [
+     "MIT"
+    ],
+    "licenseDetails": [
+     {
+      "license": "MIT",
+      "spdx": "MIT"
+     }
+    ]
+   }
+  },
+  {
+   "request": {
+    "versionKey": {
+     "system": "PYPI",
+     "name": "anyio",
+     "version": "4.16.0"
+    }
+   },
+   "version": {
+    "versionKey": {
+     "system": "PYPI",
+     "name": "anyio",
+     "version": "4.16.0"
+    },
+    "licenses": [
+     "MIT"
+    ],
+    "licenseDetails": [
+     {
+      "license": "MIT",
+      "spdx": "MIT"
+     }
+    ]
+   }
+  },
+  {
+   "request": {
+    "versionKey": {
+     "system": "PYPI",
+     "name": "idna",
+     "version": "3.20.0"
+    }
+   },
+   "version": {
+    "versionKey": {
+     "system": "PYPI",
+     "name": "idna",
+     "version": "3.20.0"
+    },
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "licenseDetails": [
+     {
+      "license": "BSD-3-Clause",
+      "spdx": "BSD-3-Clause"
+     }
+    ]
+   }
+  },
+  {
+   "request": {
+    "versionKey": {
+     "system": "PYPI",
+     "name": "opentelemetry-api",
+     "version": "1.45.2"
+    }
+   },
+   "version": {
+    "versionKey": {
+     "system": "PYPI",
+     "name": "opentelemetry-api",
+     "version": "1.45.2"
+    },
+    "licenses": [
+     "Apache-2.0"
+    ],
+    "licenseDetails": [
+     {
+      "license": "Apache-2.0",
+      "spdx": "Apache-2.0"
+     }
+    ]
+   }
+  },
+  {
+   "request": {
+    "versionKey": {
+     "system": "PYPI",
+     "name": "pydantic",
+     "version": "2.14.3"
+    }
+   },
+   "version": {
+    "versionKey": {
+     "system": "PYPI",
+     "name": "pydantic",
+     "version": "2.14.3"
+    },
+    "licenses": [
+     "MIT"
+    ],
+    "licenseDetails": [
+     {
+      "license": "MIT",
+      "spdx": "MIT"
+     }
+    ]
+   }
+  },
+  {
+   "request": {
+    "versionKey": {
+     "system": "PYPI",
+     "name": "pydantic-core",
+     "version": "2.50.4"
+    }
+   },
+   "version": {
+    "versionKey": {
+     "system": "PYPI",
+     "name": "pydantic-core",
+     "version": "2.50.4"
+    },
+    "licenses": [
+     "MIT"
+    ],
+    "licenseDetails": [
+     {
+      "license": "MIT",
+      "spdx": "MIT"
+     }
+    ]
+   }
+  },
+  {
+   "request": {
+    "versionKey": {
+     "system": "PYPI",
+     "name": "starlette",
+     "version": "1.10.0"
+    }
+   },
+   "version": {
+    "versionKey": {
+     "system": "PYPI",
+     "name": "starlette",
+     "version": "1.10.0"
+    },
+    "licenses": [
+     "BSD-3-Clause"
+    ],
+    "licenseDetails": [
+     {
+      "license": "BSD-3-Clause",
+      "spdx": "BSD-3-Clause"
+     }
+    ]
+   }
+  },
+  {
+   "request": {
+    "versionKey": {
+     "system": "PYPI",
+     "name": "typing-extensions",
+     "version": "4.16.0"
+    }
+   },
+   "version": {
+    "versionKey": {
+     "system": "PYPI",
+     "name": "typing-extensions",
+     "version": "4.16.0"
+    },
+    "licenses": [
+     "PSF-2.0"
+    ],
+    "licenseDetails": [
+     {
+      "license": "PSF-2.0",
+      "spdx": "PSF-2.0"
+     }
+    ]
+   }
+  },
+  {
+   "request": {
+    "versionKey": {
+     "system": "PYPI",
+     "name": "typing-inspection",
+     "version": "0.4.5"
+    }
+   },
+   "version": {
+    "versionKey": {
+     "system": "PYPI",
+     "name": "typing-inspection",
+     "version": "0.4.5"
+    },
+    "licenses": [
+     "MIT"
+    ],
+    "licenseDetails": [
+     {
+      "license": "MIT",
+      "spdx": "MIT"
+     }
+    ]
+   }
+  }
+ ],
+ "nextPageToken": ""
+}

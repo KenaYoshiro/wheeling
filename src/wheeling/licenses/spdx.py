@@ -48,6 +48,7 @@ CATEGORIES: dict[str, C] = {
     "Python-2.0.1": C.PERMISSIVE, "Unicode-3.0": C.PERMISSIVE, "Unicode-DFS-2016": C.PERMISSIVE,
     "BlueOak-1.0.0": C.PERMISSIVE, "CC-BY-4.0": C.PERMISSIVE, "UPL-1.0": C.PERMISSIVE,
     "AFL-2.1": C.PERMISSIVE, "AFL-3.0": C.PERMISSIVE, "NCSA": C.PERMISSIVE, "PostgreSQL": C.PERMISSIVE,
+    "CNRI-Python": C.PERMISSIVE,
     # weak copyleft
     "LGPL-2.0-only": C.WEAK_COPYLEFT, "LGPL-2.0-or-later": C.WEAK_COPYLEFT,
     "LGPL-2.1-only": C.WEAK_COPYLEFT, "LGPL-2.1-or-later": C.WEAK_COPYLEFT,

@@ -1,0 +1,202 @@
+{
+ "nodes": [
+  {
+   "versionKey": {
+    "system": "PYPI",
+    "name": "fastapi",
+    "version": "0.162.4"
+   },
+   "bundled": false,
+   "relation": "SELF",
+   "errors": []
+  },
+  {
+   "versionKey": {
+    "system": "PYPI",
+    "name": "annotated-doc",
+    "version": "0.0.6"
+   },
+   "bundled": false,
+   "relation": "DIRECT",
+   "errors": []
+  },
+  {
+   "versionKey": {
+    "system": "PYPI",
+    "name": "annotated-types",
+    "version": "0.8.0"
+   },
+   "bundled": false,
+   "relation": "INDIRECT",
+   "errors": []
+  },
+  {
+   "versionKey": {
+    "system": "PYPI",
+    "name": "anyio",
+    "version": "4.16.0"
+   },
+   "bundled": false,
+   "relation": "DIRECT",
+   "errors": []
+  },
+  {
+   "versionKey": {
+    "system": "PYPI",
+    "name": "idna",
+    "version": "3.20.0"
+   },
+   "bundled": false,
+   "relation": "INDIRECT",
+   "errors": []
+  },
+  {
+   "versionKey": {
+    "system": "PYPI",
+    "name": "opentelemetry-api",
+    "version": "1.45.2"
+   },
+   "bundled": false,
+   "relation": "DIRECT",
+   "errors": []
+  },
+  {
+   "versionKey": {
+    "system": "PYPI",
+    "name": "pydantic",
+    "version": "2.14.3"
+   },
+   "bundled": false,
+   "relation": "DIRECT",
+   "errors": []
+  },
+  {
+   "versionKey": {
+    "system": "PYPI",
+    "name": "pydantic-core",
+    "version": "2.50.4"
+   },
+   "bundled": false,
+   "relation": "INDIRECT",
+   "errors": []
+  },
+  {
+   "versionKey": {
+    "system": "PYPI",
+    "name": "starlette",
+    "version": "1.10.0"
+   },
+   "bundled": false,
+   "relation": "DIRECT",
+   "errors": []
+  },
+  {
+   "versionKey": {
+    "system": "PYPI",
+    "name": "typing-extensions",
+    "version": "4.16.0"
+   },
+   "bundled": false,
+   "relation": "DIRECT",
+   "errors": []
+  },
+  {
+   "versionKey": {
+    "system": "PYPI",
+    "name": "typing-inspection",
+    "version": "0.4.5"
+   },
+   "bundled": false,
+   "relation": "DIRECT",
+   "errors": []
+  }
+ ],
+ "edges": [
+  {
+   "fromNode": 0,
+   "toNode": 1,
+   "requirement": ">=0.0.2"
+  },
+  {
+   "fromNode": 0,
+   "toNode": 3,
+   "requirement": ">=4.1.0"
+  },
+  {
+   "fromNode": 0,
+   "toNode": 5,
+   "requirement": ">=1.44.0"
+  },
+  {
+   "fromNode": 0,
+   "toNode": 6,
+   "requirement": ">=2.9.0"
+  },
+  {
+   "fromNode": 0,
+   "toNode": 8,
+   "requirement": ">=0.46.0"
+  },
+  {
+   "fromNode": 0,
+   "toNode": 9,
+   "requirement": ">=4.8.0"
+  },
+  {
+   "fromNode": 0,
+   "toNode": 10,
+   "requirement": ">=0.4.2"
+  },
+  {
+   "fromNode": 3,
+   "toNode": 4,
+   "requirement": ">=2.8"
+  },
+  {
+   "fromNode": 3,
+   "toNode": 9,
+   "requirement": ">=4.16.0"
+  },
+  {
+   "fromNode": 5,
+   "toNode": 9,
+   "requirement": ">=4.5.0"
+  },
+  {
+   "fromNode": 6,
+   "toNode": 2,
+   "requirement": ">=0.6.0"
+  },
+  {
+   "fromNode": 6,
+   "toNode": 7,
+   "requirement": "==2.50.4"
+  },
+  {
+   "fromNode": 6,
+   "toNode": 9,
+   "requirement": ">=4.16.0"
+  },
+  {
+   "fromNode": 6,
+   "toNode": 10,
+   "requirement": ">=0.4.4"
+  },
+  {
+   "fromNode": 7,
+   "toNode": 9,
+   "requirement": ">=4.16.0"
+  },
+  {
+   "fromNode": 8,
+   "toNode": 3,
+   "requirement": "<5,>=4.0.0"
+  },
+  {
+   "fromNode": 10,
+   "toNode": 9,
+   "requirement": ">=4.15.0"
+  }
+ ],
+ "error": ""
+}

@@ -15,7 +15,7 @@
 | 3a. Licence | `licenses/` | licence string + your licence → `LicenseVerdict` (allowed modes, obligations, warnings) |
 | 3b. Trust | `trust.py` | `Candidate` → `TrustReport` (score 0–1, flags) |
 | 4. Reuse mode | `reuse.py` | candidate + verdicts → `Evaluation` (mode + score) |
-| 4b. Verify | `licenses/repo.py`, `advisories.py` | would-be pick → re-evaluated with its repository's LICENSE file (GitHub) and known vulnerabilities in its latest version (OSV.dev) |
+| 4b. Verify | `licenses/repo.py`, `advisories.py`, `dependencies.py` | would-be pick → re-evaluated with its repository's LICENSE file (GitHub), known vulnerabilities in its latest version (OSV.dev) and the licences of its dependency tree (deps.dev) |
 | 5. Plan | `pipeline.py` | evaluations → `ComponentPlan` per component, cross-licence check → `BuildPlan` |
 | Output | `report.py`, `cli.py`, `mcp_server.py` | `BuildPlan` → Markdown / JSON / MCP |
 
@@ -44,8 +44,8 @@ score = 0.35 × relevance (1 / (1 + search rank))
 ```
 
 The pick is the highest-scoring candidate whose mode is `depend` or `vendor`. Before it's
-accepted, it's verified (stage 4b), up to 3 candidates per component. A licence mismatch or
-a critical unfixed vulnerability can lower it, and then the next candidate is verified. If no
+accepted, it's verified (stage 4b), up to 3 candidates per component. A licence mismatch, a
+critical unfixed vulnerability or a dependency your licence can't depend on can lower it, and then the next candidate is verified. If no
 candidate qualifies, the component is marked **write** and any reference-only candidates are
 listed as reading material.
 

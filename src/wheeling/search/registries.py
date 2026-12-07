@@ -59,7 +59,7 @@ class PyPISearch:
             return None
         urls = data.get("urls") or []
         released = _dt(urls[0]["upload_time_iso_8601"]) if urls else None
-        lic = info.get("license_expression") or _license_from_info(info)
+        lic = pypi_license(info)
         urls = _project_urls(info)
         repository = _repository(urls)
         url = _page_url(urls, repository) or f"https://pypi.org/project/{name}/"
@@ -101,6 +101,19 @@ def _page_url(urls: dict[str, str], repository: str | None) -> str | None:
     """The link to show for a package: its source, else its homepage, else the repository found elsewhere."""
     return next((urls[k] for k in ("source", "source code", "repository", "code", "homepage") if k in urls),
                 None) or repository
+
+
+def pypi_license(info: dict) -> str | None:
+    """The licence a PyPI release declares: its SPDX expression, else the licence field or classifier."""
+    return info.get("license_expression") or _license_from_info(info)
+
+
+def npm_license(meta: dict) -> str | None:
+    """The licence an npm manifest declares (also the legacy {"type": "MIT"} form)."""
+    lic = meta.get("license")
+    if isinstance(lic, dict):
+        lic = lic.get("type")
+    return lic if isinstance(lic, str) else None
 
 
 def _license_from_info(info: dict) -> str | None:
@@ -174,10 +187,7 @@ class NpmSearch:
         repo_url = repo.get("url") if isinstance(repo, dict) else repo
         if repo_url:
             repo_url = repo_url.removeprefix("git+").removesuffix(".git").replace("git://", "https://")
-        lic = meta.get("license")
-        if isinstance(lic, dict):  # legacy {"type": "MIT"}
-            lic = lic.get("type")
-        return {"name": name, "description": meta.get("description"), "license": lic,
+        return {"name": name, "description": meta.get("description"), "license": npm_license(meta),
                 "version": meta.get("version"), "date": modified,
                 "links": {"repository": repo_url, "npm": f"https://www.npmjs.com/package/{name}"}}
 
