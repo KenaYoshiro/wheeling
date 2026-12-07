@@ -11,7 +11,7 @@
 | Stage | Module | Input → Output |
 |---|---|---|
 | 0. Policy | `policy.py` | `wheeling.toml` → `Policy` (licence rules for stage 3a and 5, health minimums for 3b) |
-| 1. Decompose | `decompose.py` | idea + stack → `Decomposition` (list of `Component`) |
+| 1. Decompose | `decompose.py` | idea + stack → `Decomposition` (list of `Component`), via Claude, an OpenAI-compatible API, or a YAML file |
 | 2. Search | `search/` | `Component` → `Candidate[]` (one provider per source) |
 | 3a. Licence | `licenses/` | licence string + your licence → `LicenseVerdict` (allowed modes, obligations, warnings) |
 | 3b. Trust | `trust.py` | `Candidate` (+ its repository's data, when looked up) → `TrustReport` (score 0–1, status: active / slow / finished / stale / archived, flags) |
@@ -55,6 +55,7 @@ listed as reading material.
 
 - **New search source**: implement `SearchProvider.search()` (see `search/base.py`) and add it to
   `default_providers()`.
-- **New decomposer**: implement `Decomposer.decompose()`.
+- **New decomposer**: implement `Decomposer.decompose()` and add it to `make_decomposer()`. Most
+  hosted and local models already work through `OpenAIDecomposer` (OpenAI-compatible API).
 - **Licence rules**: edit `CATEGORIES` / aliases in `licenses/spdx.py` and the tables in
   `licenses/compatibility.py`. Add a test for every rule change.

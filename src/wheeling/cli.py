@@ -8,9 +8,9 @@ from pathlib import Path
 import typer
 
 from wheeling import __version__
-from wheeling.decompose import AnthropicDecomposer, load_components
+from wheeling.decompose import DecomposerError, load_components, make_decomposer
 from wheeling.licenses import check_combination, evaluate
-from wheeling.models import BuildPlan
+from wheeling.models import BuildPlan, Decomposition
 from wheeling.notices import NoticeCollector, Notices
 from wheeling.notices import to_markdown as notices_markdown
 from wheeling.pipeline import build_plan, make_client
@@ -40,11 +40,27 @@ def version() -> None:
     typer.echo(__version__)
 
 
+PROVIDER_HELP = "LLM for splitting the idea: anthropic (Claude) or openai (any OpenAI-compatible API, incl. Ollama)"
+MODEL_HELP = "Model name. Default: WHEELING_MODEL; Anthropic falls back to Claude Sonnet"
+BASE_URL_HELP = "OpenAI-compatible server, e.g. http://localhost:11434/v1 for Ollama. Default: OPENAI_BASE_URL"
+
+
+def _decompose(idea: str, stack: str, provider: str | None, model: str | None, base_url: str | None) -> Decomposition:
+    try:
+        return make_decomposer(provider, model, base_url).decompose(idea, stack)
+    except DecomposerError as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(code=1) from None
+
+
 @app.command()
 def decompose(idea: str, stack: str = typer.Option("python", "--stack", "-s"),
-              out: Path | None = typer.Option(None, "--out", "-o")) -> None:
-    """Split an idea into components with an LLM (needs ANTHROPIC_API_KEY)."""
-    d = AnthropicDecomposer().decompose(idea, stack)
+              out: Path | None = typer.Option(None, "--out", "-o"),
+              provider: str | None = typer.Option(None, "--provider", help=PROVIDER_HELP),
+              model: str | None = typer.Option(None, "--model", "-m", help=MODEL_HELP),
+              base_url: str | None = typer.Option(None, "--base-url", help=BASE_URL_HELP)) -> None:
+    """Split an idea into components with an LLM (Claude, or any OpenAI-compatible model)."""
+    d = _decompose(idea, stack, provider, model, base_url)
     text = d.model_dump_json(indent=2)
     if out:
         out.write_text(text)
@@ -76,6 +92,9 @@ def plan(
                                             help="Policy file. Default: ./wheeling.toml, or [tool.wheeling] in "
                                                  "./pyproject.toml"),
     no_policy: bool = typer.Option(False, "--no-policy", help="Ignore any policy file"),
+    provider: str | None = typer.Option(None, "--provider", help=PROVIDER_HELP),
+    model: str | None = typer.Option(None, "--model", "-m", help=MODEL_HELP),
+    base_url: str | None = typer.Option(None, "--base-url", help=BASE_URL_HELP),
 ) -> None:
     """Build a reuse plan: components, vetted picks, licence check, what's left to write."""
     policy = None if no_policy else _policy(policy_file)
@@ -83,7 +102,7 @@ def plan(
         d = load_components(components, idea=idea, stack=stack if stack != "python" else None)
     elif idea:
         typer.echo("Decomposing idea…", err=True)
-        d = AnthropicDecomposer().decompose(idea, stack)
+        d = _decompose(idea, stack, provider, model, base_url)
     else:
         raise typer.BadParameter("Give an idea or --components FILE")
 

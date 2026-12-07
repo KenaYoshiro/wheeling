@@ -61,6 +61,11 @@ changes; each one is called out below.
   - Plans record each candidate's `trust.status`.
   - On a benchmark of 31 labelled libraries (`benchmark/stability/`), correct verdicts go from
     22 to 31; a holdout of 12 scored 11.
+- OpenAI-compatible decomposer (task 2.10). `--provider openai` uses OpenAI or any server with
+  an OpenAI-compatible `/chat/completions` endpoint, including Ollama, LM Studio and vLLM
+  (`--base-url` / `OPENAI_BASE_URL`), with no extra dependency. `--model` (or
+  `WHEELING_MODEL`) names the model; `WHEELING_PROVIDER` sets the default provider. Unreachable
+  servers, rejected keys and unusable answers give a clear error.
 - Third-party notices (task 2.7). `wheeling notices wheeling-plan.json` writes
   `THIRD_PARTY_NOTICES.md`, and the MCP server has a `third_party_notices` tool:
   - Includes the licence files, copyright lines and NOTICE files of every pick and dependency,

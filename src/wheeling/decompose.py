@@ -1,8 +1,11 @@
 """Stage 1: break an idea into searchable components.
 
-Two decomposers ship today:
+Three ways to get components:
 - ``AnthropicDecomposer`` asks Claude to split the idea (needs ANTHROPIC_API_KEY
   and ``pip install wheeling[llm]``).
+- ``OpenAIDecomposer`` uses any OpenAI-compatible chat completions API: OpenAI
+  itself, or a local or self-hosted server such as Ollama, LM Studio or vLLM
+  (``OPENAI_BASE_URL``). No extra dependency.
 - ``load_components`` reads a hand-written YAML/JSON file, so the tool is usable
   with no LLM at all and benchmarks are reproducible.
 
@@ -17,11 +20,14 @@ import re
 from pathlib import Path
 from typing import Protocol
 
+import httpx
 import yaml
 
 from wheeling.models import Component, Decomposition
 
-DEFAULT_MODEL = os.getenv("WHEELING_MODEL", "claude-sonnet-5-5")
+DEFAULT_MODEL = "claude-sonnet-5-5"   # Anthropic; WHEELING_MODEL overrides it
+OPENAI_URL = "https://api.openai.com/v1"
+PROVIDERS = ("anthropic", "openai")
 
 PROMPT = """You are a senior software architect. Break the project idea below into the
 independent technical components it needs, so each can be searched for in open-source
@@ -47,25 +53,108 @@ class Decomposer(Protocol):
     def decompose(self, idea: str, stack: str) -> Decomposition: ...
 
 
+class DecomposerError(RuntimeError):
+    """The LLM couldn't be used: the message says what to fix."""
+
+
 class AnthropicDecomposer:
-    def __init__(self, model: str = DEFAULT_MODEL, api_key: str | None = None):
+    def __init__(self, model: str | None = None, api_key: str | None = None):
         try:
             import anthropic
-        except ImportError as e:  # pragma: no cover
-            raise RuntimeError("Install the LLM extra: pip install 'wheeling[llm]'") from e
+        except ImportError:  # pragma: no cover
+            raise DecomposerError("The Anthropic provider needs the LLM extra: pip install 'wheeling[llm]'. "
+                                  "Or use --provider openai.") from None
+        self._errors = (anthropic.APIError,)
         self.client = anthropic.Anthropic(api_key=api_key)
-        self.model = model
+        self.model = model or os.getenv("WHEELING_MODEL") or DEFAULT_MODEL
 
     def decompose(self, idea: str, stack: str) -> Decomposition:
-        msg = self.client.messages.create(
-            model=self.model, max_tokens=4000,
-            messages=[{"role": "user", "content": PROMPT.format(idea=idea, stack=stack)}],
-        )
+        try:
+            msg = self.client.messages.create(
+                model=self.model, max_tokens=4000,
+                messages=[{"role": "user", "content": PROMPT.format(idea=idea, stack=stack)}],
+            )
+        except self._errors as e:  # pragma: no cover - needs the API
+            raise DecomposerError(f"Claude API error: {e}") from None
         text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
         return parse_llm_json(text, idea, stack)
 
 
+class OpenAIDecomposer:
+    """Any OpenAI-compatible ``/chat/completions`` endpoint.
+
+    ``base_url`` defaults to OPENAI_BASE_URL, then OpenAI's API. ``api_key`` defaults to
+    OPENAI_API_KEY; local servers (Ollama: ``http://localhost:11434/v1``) usually need none.
+    There's no default model: name the one your server serves (``--model`` or WHEELING_MODEL).
+    """
+
+    def __init__(self, model: str | None = None, base_url: str | None = None, api_key: str | None = None,
+                 timeout: float = 180, client: httpx.Client | None = None):
+        self.model = model or os.getenv("WHEELING_MODEL")
+        self.base_url = (base_url or os.getenv("OPENAI_BASE_URL") or OPENAI_URL).rstrip("/")
+        self.api_key = api_key or os.getenv("OPENAI_API_KEY")
+        if not self.model:
+            raise DecomposerError("Name a model with --model or WHEELING_MODEL (for example the name your "
+                                  "server lists under /models).")
+        if not self.api_key and self.base_url == OPENAI_URL:
+            raise DecomposerError("Set OPENAI_API_KEY, or point OPENAI_BASE_URL (--base-url) at a local server "
+                                  "such as Ollama.")
+        self.client = client or httpx.Client(timeout=timeout)
+
+    def decompose(self, idea: str, stack: str) -> Decomposition:
+        body = {"model": self.model, "temperature": 0.2,
+                "messages": [{"role": "user", "content": PROMPT.format(idea=idea, stack=stack)}],
+                "response_format": {"type": "json_object"}}
+        r = self._post(body)
+        if r.status_code == 400 and "response_format" in r.text:
+            body.pop("response_format")      # some servers don't support JSON mode; the prompt asks for JSON anyway
+            r = self._post(body)
+        if r.status_code in (401, 403):
+            raise DecomposerError(f"{self.base_url} rejected the API key (HTTP {r.status_code}).")
+        if r.status_code != 200:
+            raise DecomposerError(f"{self.base_url} answered HTTP {r.status_code}: {_message(r)}")
+        try:
+            text = r.json()["choices"][0]["message"]["content"] or ""
+        except (ValueError, KeyError, IndexError, TypeError):
+            raise DecomposerError(f"{self.base_url} didn't return a chat completion.") from None
+        try:
+            return parse_llm_json(text, idea, stack)
+        except (ValueError, KeyError, TypeError) as e:
+            raise DecomposerError(f"The model's answer wasn't the component list wheeling asked for ({e}).") from None
+
+    def _post(self, body: dict) -> httpx.Response:
+        headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
+        try:
+            return self.client.post(f"{self.base_url}/chat/completions", json=body, headers=headers)
+        except httpx.TimeoutException:
+            raise DecomposerError(f"{self.base_url} took too long to answer; local models can be slow, "
+                                  "try a smaller one.") from None
+        except httpx.HTTPError as e:
+            raise DecomposerError(f"Couldn't reach {self.base_url} ({type(e).__name__}); is the server "
+                                  "running?") from None
+
+
+def _message(r: httpx.Response) -> str:
+    try:
+        err = r.json().get("error")
+        return str(err.get("message") if isinstance(err, dict) else err or r.text[:200])
+    except (ValueError, AttributeError):
+        return r.text[:200]
+
+
+def make_decomposer(provider: str | None = None, model: str | None = None,
+                    base_url: str | None = None) -> Decomposer:
+    """The decomposer for ``provider`` (default: WHEELING_PROVIDER, then anthropic)."""
+    provider = (provider or os.getenv("WHEELING_PROVIDER") or "anthropic").lower()
+    if provider == "anthropic":
+        return AnthropicDecomposer(model)
+    if provider == "openai":
+        return OpenAIDecomposer(model, base_url)
+    raise DecomposerError(f"Unknown provider '{provider}': use one of {', '.join(PROVIDERS)}.")
+
+
 def parse_llm_json(text: str, idea: str, stack: str) -> Decomposition:
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)   # reasoning models (e.g. via Ollama)
     match = re.search(r"\{.*\}", text, re.S)
     if not match:
         raise ValueError("Decomposer returned no JSON object")
