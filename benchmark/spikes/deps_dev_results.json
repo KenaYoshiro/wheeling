@@ -1,0 +1,2819 @@
+[
+  {
+    "system": "pypi",
+    "name": "fastapi",
+    "registry": {
+      "found": true,
+      "version": "0.165.2",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "0.165.2",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/fastapi/fastapi",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "pyjwt",
+    "registry": {
+      "found": true,
+      "version": "2.15.1",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "2.15.1",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/jpadilla/pyjwt",
+      "deps_status": 200,
+      "deps_direct": 0,
+      "deps_total": 0,
+      "deps_errors": []
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "weasyprint",
+    "registry": {
+      "found": true,
+      "version": "70.0",
+      "license": "License :: OSI Approved :: BSD License"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "70.0.0",
+      "licenses": [
+        "non-standard"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/kozea/weasyprint",
+      "deps_status": 200,
+      "deps_direct": 8,
+      "deps_total": 12,
+      "deps_errors": [],
+      "dep_license_lookups_needed": 12
+    },
+    "ours": {
+      "expression": "BSD-3-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "LicenseRef-non-standard",
+      "category": "unknown",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": true
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "rq",
+    "registry": {
+      "found": true,
+      "version": "3.0.1",
+      "license": "BSD-2-Clause"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "3.0.1",
+      "licenses": [
+        "BSD-2-Clause"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/rq/rq",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "BSD-2-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "BSD-2-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "stripe",
+    "registry": {
+      "found": true,
+      "version": "17.1.0",
+      "license": "License :: OSI Approved :: MIT License"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "17.1.0",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/stripe/stripe-python",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "fastapi-mail",
+    "registry": {
+      "found": true,
+      "version": "1.6.8",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "1.6.8",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": null,
+      "deps_status": 200,
+      "deps_direct": 11,
+      "deps_total": 24,
+      "deps_errors": [],
+      "dep_license_lookups_needed": 24
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "celery",
+    "registry": {
+      "found": true,
+      "version": "5.7.0",
+      "license": "BSD-3-Clause"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "5.7.0",
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/celery/celery",
+      "deps_status": 200,
+      "deps_direct": 9,
+      "deps_total": 14,
+      "deps_errors": [],
+      "dep_license_lookups_needed": 14
+    },
+    "ours": {
+      "expression": "BSD-3-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "BSD-3-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "dramatiq",
+    "registry": {
+      "found": true,
+      "version": "2.2.1",
+      "license": "License :: OSI Approved :: GNU Lesser General Public License v3 or later (LGPLv3+)"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "2.2.1",
+      "licenses": [
+        "LGPL-3.0-or-later"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/bogdanp/dramatiq",
+      "deps_status": 200,
+      "deps_direct": 0,
+      "deps_total": 0,
+      "deps_errors": []
+    },
+    "ours": {
+      "expression": "LGPL-3.0-only",
+      "category": "weak-copyleft",
+      "modes": [
+        "depend",
+        "reference"
+      ],
+      "unrecognised": true
+    },
+    "theirs": {
+      "expression": "LGPL-3.0-or-later",
+      "category": "weak-copyleft",
+      "modes": [
+        "depend",
+        "reference"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "apscheduler",
+    "registry": {
+      "found": true,
+      "version": "3.11.3",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "3.11.3",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/agronholm/apscheduler",
+      "deps_status": 200,
+      "deps_direct": 1,
+      "deps_total": 1,
+      "deps_errors": [],
+      "dep_license_lookups_needed": 1
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "reportlab",
+    "registry": {
+      "found": true,
+      "version": "5.1.3",
+      "license": "BSD license (see license.txt for details), Copyright (c) 2000-2025, ReportLab Inc."
+    },
+    "depsdev": {
+      "found": true,
+      "version": "5.1.3",
+      "licenses": [
+        "non-standard"
+      ],
+      "advisories": [],
+      "source_repo": null,
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "BSD-3-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": true
+    },
+    "theirs": {
+      "expression": "LicenseRef-non-standard",
+      "category": "unknown",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": true
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "xhtml2pdf",
+    "registry": {
+      "found": true,
+      "version": "0.2.29",
+      "license": "Apache-2.0"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "0.2.29",
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/xhtml2pdf/xhtml2pdf",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "Apache-2.0",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "Apache-2.0",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "requests",
+    "registry": {
+      "found": true,
+      "version": "2.34.2",
+      "license": "Apache-2.0"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "2.34.2",
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/psf/requests",
+      "deps_status": 200,
+      "deps_direct": 4,
+      "deps_total": 4,
+      "deps_errors": [],
+      "dep_license_lookups_needed": 4
+    },
+    "ours": {
+      "expression": "Apache-2.0",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "Apache-2.0",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "numpy",
+    "registry": {
+      "found": true,
+      "version": "2.5.5",
+      "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "2.5.5",
+      "licenses": [
+        "0BSD AND BSD-3-Clause AND CC0-1.0 AND MIT AND Zlib"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/numpy/numpy",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "0BSD AND BSD-3-Clause AND CC0-1.0 AND MIT AND Zlib",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "pillow",
+    "registry": {
+      "found": true,
+      "version": "13.0.0",
+      "license": "MIT-CMU"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "13.0.0",
+      "licenses": [
+        "MIT-CMU"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/python-pillow/pillow",
+      "deps_status": 200,
+      "deps_direct": 0,
+      "deps_total": 0,
+      "deps_errors": []
+    },
+    "ours": {
+      "expression": "MIT-CMU",
+      "category": "unknown",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": true
+    },
+    "theirs": {
+      "expression": "MIT-CMU",
+      "category": "unknown",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": true
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "psycopg2",
+    "registry": {
+      "found": true,
+      "version": "2.9.13",
+      "license": "LGPL with exceptions"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "2.9.13",
+      "licenses": [
+        "non-standard"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/psycopg/psycopg2",
+      "deps_status": 200,
+      "deps_direct": 0,
+      "deps_total": 0,
+      "deps_errors": []
+    },
+    "ours": {
+      "expression": "LGPL-3.0-only",
+      "category": "weak-copyleft",
+      "modes": [
+        "depend",
+        "reference"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "LicenseRef-non-standard",
+      "category": "unknown",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": true
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "pyqt5",
+    "registry": {
+      "found": true,
+      "version": "5.15.11",
+      "license": "GPL v3"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "5.15.11",
+      "licenses": [
+        "GPL-3.0"
+      ],
+      "advisories": [],
+      "source_repo": null,
+      "deps_status": 200,
+      "deps_direct": 2,
+      "deps_total": 2,
+      "deps_errors": [],
+      "dep_license_lookups_needed": 2
+    },
+    "ours": {
+      "expression": "GPL v3",
+      "category": "unknown",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": true
+    },
+    "theirs": {
+      "expression": "GPL-3.0-only",
+      "category": "strong-copyleft",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "mysql-connector-python",
+    "registry": {
+      "found": true,
+      "version": "26.10.0",
+      "license": "GNU GPLv2 (with FOSS License Exception)"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "26.10.0",
+      "licenses": [
+        "non-standard"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/mysql/mysql-connector-python",
+      "deps_status": 200,
+      "deps_direct": 0,
+      "deps_total": 0,
+      "deps_errors": []
+    },
+    "ours": {
+      "expression": "GNU GPLv2 (with FOSS License Exception",
+      "category": "unknown",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": true
+    },
+    "theirs": {
+      "expression": "LicenseRef-non-standard",
+      "category": "unknown",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": true
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "paramiko",
+    "registry": {
+      "found": true,
+      "version": "5.1.0",
+      "license": "LGPL-2.1"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "5.1.0",
+      "licenses": [
+        "LGPL-2.1"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/paramiko/paramiko",
+      "deps_status": 200,
+      "deps_direct": 4,
+      "deps_total": 6,
+      "deps_errors": [],
+      "dep_license_lookups_needed": 6
+    },
+    "ours": {
+      "expression": "LGPL-2.1-only",
+      "category": "weak-copyleft",
+      "modes": [
+        "depend",
+        "reference"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "LGPL-2.1-only",
+      "category": "weak-copyleft",
+      "modes": [
+        "depend",
+        "reference"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "chardet",
+    "registry": {
+      "found": true,
+      "version": "7.7.0",
+      "license": "0BSD"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "7.7.0",
+      "licenses": [
+        "0BSD"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/chardet/chardet",
+      "deps_status": 200,
+      "deps_direct": 0,
+      "deps_total": 0,
+      "deps_errors": []
+    },
+    "ours": {
+      "expression": "0BSD",
+      "category": "public-domain",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "0BSD",
+      "category": "public-domain",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "pygments",
+    "registry": {
+      "found": true,
+      "version": "2.21.0",
+      "license": "BSD-2-Clause"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "2.21.0",
+      "licenses": [
+        "BSD-2-Clause"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/pygments/pygments",
+      "deps_status": 200,
+      "deps_direct": 0,
+      "deps_total": 0,
+      "deps_errors": []
+    },
+    "ours": {
+      "expression": "BSD-2-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "BSD-2-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "certifi",
+    "registry": {
+      "found": true,
+      "version": "2026.11.20",
+      "license": "MPL-2.0"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "2026.11.20",
+      "licenses": [
+        "MPL-2.0"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/certifi/python-certifi",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "MPL-2.0",
+      "category": "weak-copyleft",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MPL-2.0",
+      "category": "weak-copyleft",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "cryptography",
+    "registry": {
+      "found": true,
+      "version": "51.0.1",
+      "license": "Apache-2.0 OR BSD-3-Clause"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "51.0.1",
+      "licenses": [
+        "Apache-2.0 OR BSD-3-Clause"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/pyca/cryptography",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "Apache-2.0 OR BSD-3-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "Apache-2.0 OR BSD-3-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "typing-extensions",
+    "registry": {
+      "found": true,
+      "version": "4.16.0",
+      "license": "PSF-2.0"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "4.16.0",
+      "licenses": [
+        "PSF-2.0"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/python/typing_extensions",
+      "deps_status": 200,
+      "deps_direct": 0,
+      "deps_total": 0,
+      "deps_errors": []
+    },
+    "ours": {
+      "expression": "PSF-2.0",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "PSF-2.0",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "ansible",
+    "registry": {
+      "found": true,
+      "version": "15.1.0",
+      "license": "GPL-3.0-or-later"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "15.1.0",
+      "licenses": [
+        "GPL-3.0-or-later"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/ansible-community/ansible-build-data",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "GPL-3.0-or-later",
+      "category": "strong-copyleft",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "GPL-3.0-or-later",
+      "category": "strong-copyleft",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "black",
+    "registry": {
+      "found": true,
+      "version": "26.12.0",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "26.12.0",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/psf/black",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "pyyaml",
+    "registry": {
+      "found": true,
+      "version": "6.0.4",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "6.0.4",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/yaml/pyyaml",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "jinja2",
+    "registry": {
+      "found": true,
+      "version": "3.1.6",
+      "license": "License :: OSI Approved :: BSD License"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "3.1.6",
+      "licenses": [
+        "non-standard"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/pallets/jinja",
+      "deps_status": 200,
+      "deps_direct": 1,
+      "deps_total": 1,
+      "deps_errors": [],
+      "dep_license_lookups_needed": 1
+    },
+    "ours": {
+      "expression": "BSD-3-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "LicenseRef-non-standard",
+      "category": "unknown",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": true
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "uvicorn",
+    "registry": {
+      "found": true,
+      "version": "0.55.0",
+      "license": "BSD-3-Clause"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "0.55.0",
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/kludex/uvicorn",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "BSD-3-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "BSD-3-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "httpx",
+    "registry": {
+      "found": true,
+      "version": "0.29.0",
+      "license": "BSD-3-Clause"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "1.0.0.dev6",
+      "licenses": [],
+      "advisories": [],
+      "source_repo": null,
+      "deps_status": 200,
+      "deps_direct": 2,
+      "deps_total": 2,
+      "deps_errors": [],
+      "dep_license_lookups_needed": 2
+    },
+    "ours": {
+      "expression": "BSD-3-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": null,
+      "category": "none",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "sqlalchemy",
+    "registry": {
+      "found": true,
+      "version": "2.1.10",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "2.1.10",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/sqlalchemy/sqlalchemy",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "gunicorn",
+    "registry": {
+      "found": true,
+      "version": "27.0.1",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "27.0.1",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/benoitc/gunicorn",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "django",
+    "registry": {
+      "found": true,
+      "version": "6.1.4",
+      "license": "BSD-3-Clause"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "6.1.4",
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/django/django",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "BSD-3-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "BSD-3-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "flask",
+    "registry": {
+      "found": true,
+      "version": "3.1.3",
+      "license": "BSD-3-Clause"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "3.1.3",
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/pallets/flask",
+      "deps_status": 200,
+      "deps_direct": 6,
+      "deps_total": 6,
+      "deps_errors": [],
+      "dep_license_lookups_needed": 6
+    },
+    "ours": {
+      "expression": "BSD-3-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "BSD-3-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "matplotlib",
+    "registry": {
+      "found": true,
+      "version": "3.11.2",
+      "license": "License :: OSI Approved :: Python Software Foundation License"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "3.11.2",
+      "licenses": [
+        "non-standard"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/matplotlib/matplotlib",
+      "deps_status": 200,
+      "deps_direct": 9,
+      "deps_total": 10,
+      "deps_errors": [],
+      "dep_license_lookups_needed": 10
+    },
+    "ours": {
+      "expression": "PSF-2.0",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "LicenseRef-non-standard",
+      "category": "unknown",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": true
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "pymupdf",
+    "registry": {
+      "found": true,
+      "version": "2.2",
+      "license": "Dual Licensed - GNU AFFERO GPL 3.0 or Artifex Commercial License"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "2.2.0",
+      "licenses": [
+        "non-standard"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/pymupdf/pymupdf",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "AGPL-3.0-only",
+      "category": "network-copyleft",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": true
+    },
+    "theirs": {
+      "expression": "LicenseRef-non-standard",
+      "category": "unknown",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": true
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "qrcode",
+    "registry": {
+      "found": true,
+      "version": "8.2",
+      "license": "BSD"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "8.2.0",
+      "licenses": [
+        "non-standard"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/lincolnloop/python-qrcode",
+      "deps_status": 200,
+      "deps_direct": 0,
+      "deps_total": 0,
+      "deps_errors": []
+    },
+    "ours": {
+      "expression": "BSD-3-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "LicenseRef-non-standard",
+      "category": "unknown",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": true
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "scrapy",
+    "registry": {
+      "found": true,
+      "version": "2.20.0",
+      "license": "BSD-3-Clause"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "2.20.0",
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "advisories": [
+        "PYSEC-2017-83"
+      ],
+      "source_repo": "github.com/scrapy/scrapy",
+      "deps_status": 200,
+      "deps_direct": 24,
+      "deps_total": 47,
+      "deps_errors": [],
+      "dep_license_lookups_needed": 47
+    },
+    "ours": {
+      "expression": "BSD-3-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "BSD-3-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "pandas",
+    "registry": {
+      "found": true,
+      "version": "3.1.2",
+      "license": "BSD-3-Clause"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "3.1.2",
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/pandas-dev/pandas",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "BSD-3-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "BSD-3-Clause",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "torch",
+    "registry": {
+      "found": true,
+      "version": "2.15.0",
+      "license": "Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "2.15.0",
+      "licenses": [
+        "Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib AND Apache-2.0 WITH LLVM-exception"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/pytorch/pytorch",
+      "deps_status": 200,
+      "deps_direct": 14,
+      "deps_total": 28,
+      "deps_errors": [],
+      "dep_license_lookups_needed": 28
+    },
+    "ours": {
+      "expression": "Apache-2.0 AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib AND Apache-2.0",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "pypi",
+    "name": "langchain",
+    "registry": {
+      "found": true,
+      "version": "1.5.2",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "1.5.3.dev1",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/langchain-ai/langchain",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "express",
+    "registry": {
+      "found": true,
+      "version": "5.3.0",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "5.3.0",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/expressjs/express",
+      "deps_status": 200,
+      "deps_direct": 28,
+      "deps_total": 67,
+      "deps_errors": [],
+      "dep_license_lookups_needed": 67
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "react",
+    "registry": {
+      "found": true,
+      "version": "19.3.1",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "19.3.1",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/react/react",
+      "deps_status": 200,
+      "deps_direct": 0,
+      "deps_total": 0,
+      "deps_errors": []
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "lodash",
+    "registry": {
+      "found": true,
+      "version": "4.18.1",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "4.18.1",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/lodash/lodash",
+      "deps_status": 200,
+      "deps_direct": 0,
+      "deps_total": 0,
+      "deps_errors": []
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "pdfkit",
+    "registry": {
+      "found": true,
+      "version": "0.21.0",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "0.21.0",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/foliojs/pdfkit",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "jspdf",
+    "registry": {
+      "found": true,
+      "version": "4.2.1",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "4.2.1",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/parallax/jspdf",
+      "deps_status": 200,
+      "deps_direct": 7,
+      "deps_total": 22,
+      "deps_errors": [],
+      "dep_license_lookups_needed": 22
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "pdf-lib",
+    "registry": {
+      "found": true,
+      "version": "1.17.1",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "1.17.1",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/hopding/pdf-lib",
+      "deps_status": 200,
+      "deps_direct": 4,
+      "deps_total": 4,
+      "deps_errors": [],
+      "dep_license_lookups_needed": 4
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "axios",
+    "registry": {
+      "found": true,
+      "version": "1.22.0",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "1.22.0",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/axios/axios",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "next",
+    "registry": {
+      "found": true,
+      "version": "16.5.0",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "16.5.0",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/vercel/next.js",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "typescript",
+    "registry": {
+      "found": true,
+      "version": "7.0.2",
+      "license": "Apache-2.0"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "7.0.2",
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/microsoft/typescript",
+      "deps_status": 200,
+      "deps_direct": 20,
+      "deps_total": 20,
+      "deps_errors": [],
+      "dep_license_lookups_needed": 20
+    },
+    "ours": {
+      "expression": "Apache-2.0",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "Apache-2.0",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "@types/node",
+    "registry": {
+      "found": true,
+      "version": "26.6.11",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "26.6.11",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/definitelytyped/definitelytyped",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "moment",
+    "registry": {
+      "found": true,
+      "version": "2.31.0",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "2.31.0",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/moment/moment",
+      "deps_status": 200,
+      "deps_direct": 0,
+      "deps_total": 0,
+      "deps_errors": []
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "chalk",
+    "registry": {
+      "found": true,
+      "version": "6.0.1",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "6.0.1",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/chalk/chalk",
+      "deps_status": 200,
+      "deps_direct": 0,
+      "deps_total": 0,
+      "deps_errors": []
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "ws",
+    "registry": {
+      "found": true,
+      "version": "8.23.1",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "8.23.1",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/websockets/ws",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "sharp",
+    "registry": {
+      "found": true,
+      "version": "0.35.6",
+      "license": "Apache-2.0"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "0.35.6",
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/lovell/sharp",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "Apache-2.0",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "Apache-2.0",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "node-forge",
+    "registry": {
+      "found": true,
+      "version": "1.4.4",
+      "license": "(BSD-3-Clause OR GPL-2.0)"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "1.4.4",
+      "licenses": [
+        "BSD-3-Clause OR GPL-2.0"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/digitalbazaar/forge",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "BSD-3-Clause OR GPL-2.0-only",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "BSD-3-Clause OR GPL-2.0-only",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "caniuse-lite",
+    "registry": {
+      "found": true,
+      "version": "1.0.30001830",
+      "license": "CC-BY-4.0"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "1.0.30001830",
+      "licenses": [
+        "CC-BY-4.0"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/browserslist/caniuse-lite",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "CC-BY-4.0",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "CC-BY-4.0",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "mongodb",
+    "registry": {
+      "found": true,
+      "version": "7.10.0",
+      "license": "Apache-2.0"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "7.10.0",
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/mongodb/node-mongodb-native",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "Apache-2.0",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "Apache-2.0",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "mysql2",
+    "registry": {
+      "found": true,
+      "version": "3.26.1",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "3.26.1",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/sidorares/node-mysql2",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "highcharts",
+    "registry": {
+      "found": true,
+      "version": "13.1.1",
+      "license": "https://www.highcharts.com/license"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "13.1.1",
+      "licenses": [
+        "non-standard"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/highcharts/highcharts-dist",
+      "deps_status": 200,
+      "deps_direct": 0,
+      "deps_total": 0,
+      "deps_errors": []
+    },
+    "ours": {
+      "expression": "https://www.highcharts.com/license",
+      "category": "unknown",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": true
+    },
+    "theirs": {
+      "expression": "LicenseRef-non-standard",
+      "category": "unknown",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": true
+    }
+  },
+  {
+    "system": "npm",
+    "name": "ag-grid-community",
+    "registry": {
+      "found": true,
+      "version": "36.3.0",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "36.3.0",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/ag-grid/ag-grid",
+      "deps_status": 200,
+      "deps_direct": 2,
+      "deps_total": 2,
+      "deps_errors": [],
+      "dep_license_lookups_needed": 2
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "mapbox-gl",
+    "registry": {
+      "found": true,
+      "version": "3.36.1",
+      "license": "SEE LICENSE IN LICENSE.txt"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "3.36.1",
+      "licenses": [
+        "non-standard"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/mapbox/mapbox-gl-js",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "SEE LICENSE IN LICENSE.txt",
+      "category": "unknown",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": true
+    },
+    "theirs": {
+      "expression": "LicenseRef-non-standard",
+      "category": "unknown",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": true
+    }
+  },
+  {
+    "system": "npm",
+    "name": "@mui/material",
+    "registry": {
+      "found": true,
+      "version": "9.6.0",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "9.6.0",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/mui/material-ui",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "left-pad",
+    "registry": {
+      "found": true,
+      "version": "1.3.0",
+      "license": "WTFPL"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "1.3.0",
+      "licenses": [
+        "WTFPL"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/stevemao/left-pad",
+      "deps_status": 200,
+      "deps_direct": 0,
+      "deps_total": 0,
+      "deps_errors": []
+    },
+    "ours": {
+      "expression": "WTFPL",
+      "category": "public-domain",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "WTFPL",
+      "category": "public-domain",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "jszip",
+    "registry": {
+      "found": true,
+      "version": "3.10.2",
+      "license": "(MIT OR GPL-3.0-or-later)"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "3.10.2",
+      "licenses": [
+        "GPL-3.0-or-later OR MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/stuk/jszip",
+      "deps_status": 200,
+      "deps_direct": 4,
+      "deps_total": 12,
+      "deps_errors": [],
+      "dep_license_lookups_needed": 12
+    },
+    "ours": {
+      "expression": "MIT OR GPL-3.0-or-later",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "GPL-3.0-or-later OR MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "dompurify",
+    "registry": {
+      "found": true,
+      "version": "3.5.1",
+      "license": "(MPL-2.0 OR Apache-2.0)"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "3.5.1",
+      "licenses": [
+        "Apache-2.0 OR MPL-2.0"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/cure53/dompurify",
+      "deps_status": 404
+    },
+    "ours": {
+      "expression": "MPL-2.0 OR Apache-2.0",
+      "category": "weak-copyleft",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "Apache-2.0 OR MPL-2.0",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "@elastic/elasticsearch",
+    "registry": {
+      "found": true,
+      "version": "9.5.1",
+      "license": "Apache-2.0"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "9.5.1",
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/elastic/elasticsearch-js",
+      "deps_status": 200,
+      "deps_direct": 2,
+      "deps_total": 10,
+      "deps_errors": [],
+      "dep_license_lookups_needed": 10
+    },
+    "ours": {
+      "expression": "Apache-2.0",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "Apache-2.0",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "sequelize",
+    "registry": {
+      "found": true,
+      "version": "6.37.8",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "6.37.8",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/sequelize/sequelize",
+      "deps_status": 200,
+      "deps_direct": 16,
+      "deps_total": 20,
+      "deps_errors": [],
+      "dep_license_lookups_needed": 20
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "graphql",
+    "registry": {
+      "found": true,
+      "version": "17.1.0",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "17.1.0",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/graphql/graphql-js",
+      "deps_status": 200,
+      "deps_direct": 0,
+      "deps_total": 0,
+      "deps_errors": []
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "three",
+    "registry": {
+      "found": true,
+      "version": "0.187.0",
+      "license": "MIT"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "0.187.0",
+      "licenses": [
+        "MIT"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/mrdoob/three.js",
+      "deps_status": 200,
+      "deps_direct": 0,
+      "deps_total": 0,
+      "deps_errors": []
+    },
+    "ours": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    },
+    "theirs": {
+      "expression": "MIT",
+      "category": "permissive",
+      "modes": [
+        "depend",
+        "reference",
+        "vendor"
+      ],
+      "unrecognised": false
+    }
+  },
+  {
+    "system": "npm",
+    "name": "font-awesome",
+    "registry": {
+      "found": true,
+      "version": "4.7.0",
+      "license": "(OFL-1.1 AND MIT)"
+    },
+    "depsdev": {
+      "found": true,
+      "version": "4.7.0",
+      "licenses": [
+        "MIT AND OFL-1.1"
+      ],
+      "advisories": [],
+      "source_repo": "github.com/fortawesome/font-awesome",
+      "deps_status": 200,
+      "deps_direct": 0,
+      "deps_total": 0,
+      "deps_errors": []
+    },
+    "ours": {
+      "expression": "OFL-1.1 AND MIT",
+      "category": "unknown",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": true
+    },
+    "theirs": {
+      "expression": "MIT AND OFL-1.1",
+      "category": "unknown",
+      "modes": [
+        "reference"
+      ],
+      "unrecognised": true
+    }
+  }
+]
