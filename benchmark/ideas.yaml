@@ -60,3 +60,16 @@ ideas:
       - {id: config, name: Configuration, description: Read YAML or env config, keywords: [configuration], suggested_packages: [github.com/spf13/viper]}
       - {id: cli, name: CLI framework, description: Admin subcommands, keywords: [cli framework], suggested_packages: [github.com/spf13/cobra]}
     expect: {min_reused: 5}
+
+  - id: java-reports
+    idea: "Java service that pulls orders from a REST API, stores them in Postgres and emails PDF reports"
+    stack: java
+    license: MIT
+    components:
+      - {id: http, name: HTTP client, description: Call the orders API, keywords: [http client], suggested_packages: ["com.squareup.okhttp3:okhttp"]}
+      - {id: json, name: JSON mapping, description: JSON to Java objects, keywords: [json], suggested_packages: ["com.fasterxml.jackson.core:jackson-databind", "com.google.code.gson:gson"]}
+      - {id: pool, name: Database connection pool, description: Pool Postgres connections, keywords: [jdbc connection pool], suggested_packages: ["com.zaxxer:HikariCP"]}
+      - {id: pdf, name: PDF generation, description: Render the reports, keywords: [pdf], suggested_packages: ["com.itextpdf:itext-core", "com.github.librepdf:openpdf"]}
+      - {id: mail, name: Email, description: Send the reports, keywords: [email], suggested_packages: ["org.eclipse.angus:angus-mail"]}
+    # iText is AGPL: an MIT project mustn't pick it; OpenPDF (LGPL/MPL) is fine to depend on.
+    expect: {min_reused: 5, must_not_pick: ["com.itextpdf:itext-core"]}

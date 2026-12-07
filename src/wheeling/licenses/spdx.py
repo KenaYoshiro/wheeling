@@ -94,6 +94,7 @@ _DEPRECATED_FIX = {
 # Common names that are neither SPDX ids nor SPDX licence names. Keys are matched after _key().
 _ALIASES: dict[str, tuple[str, str | None]] = {
     "expat": ("MIT", None), "mit x11": ("MIT", None),
+    "bouncy castle licence": ("MIT", None), "bouncy castle license": ("MIT", None),   # the MIT text verbatim
     "zlib libpng": ("Zlib", None),
     "psf": ("PSF-2.0", None), "psfl": ("PSF-2.0", None), "python": ("Python-2.0", None),
     "iscl": ("ISC", None),
@@ -618,7 +619,7 @@ def _clean(s: str) -> str:
     s = re.sub(r",\s*(?=(?:version|ver\.?|v\.?)\s*\d|\d|with\b)", " ", s, flags=re.I)
     s = re.sub(r"\(\s*\)", " ", s)
     # "General Public License (GPL), Version 2": an abbreviation restating the name, not a sub-expression
-    s = re.sub(r"(\w+)\s*\(([A-Za-z]+)\)", lambda m: m.group(0) if m.group(1) in ("AND", "OR", "WITH")
+    s = re.sub(r"(\w+)\s*\(([A-Za-z]+\d*(?:\.\d+)?)\)", lambda m: m.group(0) if m.group(1) in ("AND", "OR", "WITH")
                else m.group(1), s)
     return re.sub(r"\s+", " ", s).strip(" ,;:-")
 

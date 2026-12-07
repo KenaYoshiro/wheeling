@@ -1,0 +1,39 @@
+{
+ "response": {
+  "numFound": 224,
+  "docs": [
+   {
+    "id": "io.github.qsy7.java.modules.email.modules.organization:api",
+    "g": "io.github.qsy7.java.modules.email.modules.organization",
+    "a": "api",
+    "latestVersion": "0.3.3",
+    "timestamp": 1705184703338,
+    "versionCount": 0
+   },
+   {
+    "id": "io.github.qsy7.java.modules.email:api",
+    "g": "io.github.qsy7.java.modules.email",
+    "a": "api",
+    "latestVersion": "0.3.3",
+    "timestamp": 1705184529243,
+    "versionCount": 0
+   },
+   {
+    "id": "com.walterjwhite.java.modules.email:api",
+    "g": "com.walterjwhite.java.modules.email",
+    "a": "api",
+    "latestVersion": "0.0.17",
+    "timestamp": 1567442535000,
+    "versionCount": 0
+   },
+   {
+    "id": "com.walterjwhite.java.modules.email.modules.organization:api",
+    "g": "com.walterjwhite.java.modules.email.modules.organization",
+    "a": "api",
+    "latestVersion": "0.0.17",
+    "timestamp": 1567442208000,
+    "versionCount": 0
+   }
+  ]
+ }
+}

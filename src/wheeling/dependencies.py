@@ -18,9 +18,9 @@ since Go 1.17 it lists every module the build needs, indirect ones included. Lic
 from the same deps.dev batch request.
 
 GitHub repositories picked to vendor (``check_repo``) are read from their manifest
-(pyproject.toml or requirements.txt; package.json; Cargo.toml; go.mod). If the manifest names a published package
-that links back to the same repository, that package's tree is checked as above; otherwise the
-manifest's direct dependencies are.
+(pyproject.toml or requirements.txt; package.json; Cargo.toml; go.mod; pom.xml). If the manifest
+names a published package that links back to the same repository, that package's tree is
+checked as above; otherwise the manifest's direct dependencies are.
 
 v3alpha may change without notice; this module is the only place that uses it, and recorded
 responses in the tests catch a change. Failures become plan warnings, never crashes.
@@ -33,6 +33,7 @@ import json
 import logging
 import re
 import tomllib
+import xml.etree.ElementTree as ET
 from urllib.parse import quote
 
 import httpx
@@ -40,15 +41,19 @@ import httpx
 from wheeling.licenses import parse
 from wheeling.licenses.repo import github_repo
 from wheeling.models import Dependency, DependencyCheck, Source
+from wheeling.search import depsdev
 from wheeling.search.crates import crate_license, crate_url, crate_version
 from wheeling.search.golang import GoProxy, module_of, repo_url, requirements
+from wheeling.search.maven import MavenCentral, join_licences, read_pom
+from wheeling.search.maven import is_prerelease as maven_prerelease
 from wheeling.search.registries import npm_license, npm_repository, pypi_license, pypi_repository
 
 log = logging.getLogger(__name__)
 API = "https://api.deps.dev"
-SYSTEM = {Source.PYPI: "pypi", Source.NPM: "npm", Source.CRATES: "cargo", Source.GO: "go"}
+SYSTEM = {Source.PYPI: "pypi", Source.NPM: "npm", Source.CRATES: "cargo", Source.GO: "go", Source.MAVEN: "maven"}
 SOURCE = {v: k for k, v in SYSTEM.items()}
-REGISTRY_SYSTEM = {"pypi": "pypi", "npm": "npm", "crates": "cargo", "go": "go"}   # STACK_REGISTRY value -> system
+# STACK_REGISTRY value -> deps.dev system
+REGISTRY_SYSTEM = {"pypi": "pypi", "npm": "npm", "crates": "cargo", "go": "go", "maven": "maven"}
 MAX_PROBES = 7             # galloping probes back through earlier releases (up to ~64 releases)
 BATCH = 5000               # versionbatch limit
 REGISTRY_CONCURRENCY = 8
@@ -57,7 +62,7 @@ _GO_DIRECTIVE = re.compile(r"^go\s+(\d+)\.(\d+)", re.M)
 _REQ_NAME = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
 RAW = "https://raw.githubusercontent.com"
 MANIFESTS = {"pypi": ["pyproject.toml", "requirements.txt"], "npm": ["package.json"], "cargo": ["Cargo.toml"],
-             "go": ["go.mod"]}
+             "go": ["go.mod"], "maven": ["pom.xml"]}
 
 
 def _q(s: str) -> str:
@@ -124,12 +129,7 @@ def _cargo_names(data: dict) -> list[str]:
     return out
 
 
-def _source_repo(version: dict) -> str | None:
-    """The source repository deps.dev links a version to."""
-    for p in version.get("relatedProjects") or []:
-        if p.get("relationType") == "SOURCE_REPO" and (pid := (p.get("projectKey") or {}).get("id")):
-            return f"https://{pid}"
-    return None
+_source_repo = depsdev.source_repo
 
 
 class DependencyLookup:
@@ -140,6 +140,7 @@ class DependencyLookup:
         self.issues: list[str] = []
         self._sem = asyncio.Semaphore(REGISTRY_CONCURRENCY)
         self._go = GoProxy(client)
+        self._maven = MavenCentral(client)
 
     async def check(self, source: Source, name: str, version: str | None) -> DependencyCheck | None:
         """The dependencies of ``name`` at ``version`` with their licences. None if not checked."""
@@ -186,13 +187,16 @@ class DependencyLookup:
                     continue
                 if system == "go":
                     return await self._go_repo(owner, name, text)
+                if system == "maven":
+                    return await self._maven_repo(owner, name, text)
                 package, names = _read_manifest(manifest, text)
                 if package and (published := await self._published(system, package, owner, name)):
                     return await self.check(SOURCE[system], package, published)
                 deps = [Dependency(name=n, direct=True) for n in dict.fromkeys(names)]
                 await asyncio.gather(*(self._from_registry(system, d, latest=True) for d in deps))
                 return DependencyCheck(version="HEAD", source="repository", manifest=manifest, dependencies=deps)
-        except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError, tomllib.TOMLDecodeError) as e:
+        except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError, tomllib.TOMLDecodeError,
+                ET.ParseError) as e:
             log.warning("Couldn't read the manifest of %s/%s: %s", owner, name, e)
             self.issues.append(f"Couldn't read the dependencies of {owner}/{name} from its manifest "
                                f"({type(e).__name__}), so their licences are unknown.")
@@ -211,6 +215,19 @@ class DependencyLookup:
         await self._licences("go", deps)
         return DependencyCheck(version="HEAD", source="repository", manifest="go.mod",
                                approximate=not _complete_go_mod(go_mod), dependencies=deps)
+
+    async def _maven_repo(self, owner: str, name: str, text: str) -> DependencyCheck | None:
+        """A Maven project: its published artifact's release if it links back here, else pom.xml's
+        direct dependencies. (Gradle builds aren't read.)"""
+        pom = read_pom(text)
+        if pom.group and pom.artifact and (latest := await self._maven.latest(f"{pom.group}:{pom.artifact}")):
+            _, repo = await self._maven.version(f"{pom.group}:{pom.artifact}", latest[0])
+            gh = github_repo(repo)
+            if gh and (gh[0].lower(), gh[1].lower()) == (owner.lower(), name.lower()):
+                return await self.check(Source.MAVEN, f"{pom.group}:{pom.artifact}", latest[0])
+        deps = [Dependency(name=n, version=v, direct=True) for n, v in dict(pom.dependencies).items()]
+        await asyncio.gather(*(self._from_registry("maven", d, latest=d.version is None) for d in deps))
+        return DependencyCheck(version="HEAD", source="repository", manifest="pom.xml", dependencies=deps)
 
     async def _raw(self, url: str) -> str | None:
         async with self._sem:
@@ -249,7 +266,8 @@ class DependencyLookup:
         published = {v["versionKey"]["version"]: v.get("publishedAt") or "" for v in r.json().get("versions", [])}
         mine = published.get(version) or "9999"
         earlier = sorted((v for v, t in published.items()
-                          if t and t < mine and v != version and not is_prerelease(v)),
+                          if t and t < mine and v != version
+                          and not (maven_prerelease(v) if system == "maven" else is_prerelease(v))),
                          key=published.__getitem__, reverse=True)
         return await self._newest_resolved(base, earlier)
 
@@ -324,7 +342,9 @@ class DependencyLookup:
             d.repository = repos.get((d.name, d.version or ""))
             lics = found.get((d.name, d.version or ""), [])
             if lics and "non-standard" not in lics:
-                d.license = _expression(" AND ".join(f"({x})" if " " in x else x for x in lics))
+                joined = (join_licences(lics) if system == "maven"      # POM licences are a choice
+                          else " AND ".join(f"({x})" if " " in x else x for x in lics))
+                d.license = _expression(joined)
                 d.license_source = "deps.dev"
             else:
                 fallback.append(d)
@@ -348,6 +368,20 @@ class DependencyLookup:
         """Fill in a dependency's licence (and, with ``latest``, its version) from its registry."""
         if system == "go":
             return   # Go modules always come with a version, and their licences only from deps.dev
+        if system == "maven":
+            async with self._sem:
+                try:
+                    if latest:
+                        found = await self._maven.latest(d.name)
+                        if found is None:
+                            return
+                        d.version = found[0]
+                    raw, repo = await self._maven.version(d.name, d.version or "")
+                except (httpx.HTTPError, ValueError, KeyError, TypeError, ET.ParseError):
+                    return
+            d.license, d.license_source = _expression(raw), "registry"
+            d.repository = d.repository or repo
+            return
         if system == "pypi":
             ver = "" if latest else f"/{_q(d.version or '')}"
             data = await self._registry_json(f"https://pypi.org/pypi/{_q(d.name)}{ver}/json")
@@ -381,6 +415,13 @@ class DependencyLookup:
                 raise ValueError(f"PyPI has no metadata for {name} {version}")
             names = [m.group(1) for req in (data.get("info") or {}).get("requires_dist") or []
                      if "extra" not in req.partition(";")[2] and (m := _REQ_NAME.match(req))]
+        elif source == Source.MAVEN:
+            pom = await self._maven.pom(name, version)
+            if pom is None:
+                raise ValueError(f"Maven Central has no POM for {name} {version}")
+            deps = [Dependency(name=n, version=v, direct=True) for n, v in dict(pom.dependencies).items()]
+            await asyncio.gather(*(self._from_registry("maven", d, latest=d.version is None) for d in deps))
+            return deps
         elif source == Source.CRATES:
             data = await self._registry_json(f"{crate_url(name)}/{_q(version)}/dependencies")
             if data is None:

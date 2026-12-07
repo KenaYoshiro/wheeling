@@ -49,6 +49,7 @@ class Source(StrEnum):
     NPM = "npm"
     CRATES = "crates"
     GO = "go"
+    MAVEN = "maven"
 
 
 class Candidate(BaseModel):

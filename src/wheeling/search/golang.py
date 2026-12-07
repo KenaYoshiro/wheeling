@@ -23,6 +23,7 @@ import httpx
 
 from wheeling.licenses.repo import github_repo
 from wheeling.models import Candidate, Component, Source
+from wheeling.search import depsdev
 from wheeling.search.github import GitHubSearch
 
 log = logging.getLogger(__name__)
@@ -114,21 +115,7 @@ class GoProxy:
             lics = (r.json().get("licenses") or []) if r.status_code == 200 else []
         except (httpx.HTTPError, ValueError, AttributeError):
             return None
-        lics = [x for x in lics if x != "non-standard"]
-        return " AND ".join(f"({x})" if " " in x else x for x in lics) or None
-
-
-    async def project(self, repository: str | None) -> dict:
-        """deps.dev's copy of a GitHub project's facts (stars, open issues, licence, description)."""
-        gh = github_repo(repository)
-        if gh is None:
-            return {}
-        try:
-            r = await self.client.get(f"{DEPS_DEV}/v3/projects/{quote(f'github.com/{gh[0]}/{gh[1]}', safe='')}")
-            data = r.json() if r.status_code == 200 else {}
-        except (httpx.HTTPError, ValueError):
-            return {}
-        return data if isinstance(data, dict) else {}
+        return depsdev.licence_expression(lics)
 
 
 class GoSearch:
@@ -191,7 +178,7 @@ class GoSearch:
         version, released, origin = latest
         repository = repo.url if repo else origin or repo_url(module)
         licence, project = await asyncio.gather(self.proxy.licence(module, version),
-                                                self.proxy.project(None if repo else repository))
+                                                depsdev.project(self.client, None if repo else repository))
         if repo:
             facts = {"license": repo.license_raw, "description": repo.description, "stars": repo.stars,
                      "open_issues": repo.open_issues}

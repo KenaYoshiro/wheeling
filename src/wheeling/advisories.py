@@ -20,7 +20,7 @@ from wheeling.models import Advisory, Source
 
 log = logging.getLogger(__name__)
 API = "https://api.osv.dev/v1/query"
-ECOSYSTEM = {Source.PYPI: "PyPI", Source.NPM: "npm", Source.CRATES: "crates.io", Source.GO: "Go"}
+ECOSYSTEM = {Source.PYPI: "PyPI", Source.NPM: "npm", Source.CRATES: "crates.io", Source.GO: "Go", Source.MAVEN: "Maven"}
 SEVERITY_ORDER = ["unknown", "low", "medium", "high", "critical"]
 _GHSA_SEVERITY = {"LOW": "low", "MODERATE": "medium", "MEDIUM": "medium", "HIGH": "high", "CRITICAL": "critical"}
 MAX_PAGES = 5
