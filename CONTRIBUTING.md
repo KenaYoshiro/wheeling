@@ -32,6 +32,7 @@ Licence rules affect real decisions, so PRs that change `licenses/compatibility.
 ## Conventions
 
 - Python 3.11+, type hints everywhere, `ruff` for lint and imports.
+- Add user-visible changes to `CHANGELOG.md` under *Unreleased*.
 - Stages communicate only through the models in `models.py`.
 - Providers must not raise on network errors (log and return `[]`).
 - By contributing you agree your work is licensed under Apache-2.0.
