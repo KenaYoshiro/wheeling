@@ -35,8 +35,8 @@ dev = ["wheeling[all]", "pytest>=8", "pytest-asyncio>=0.23", "respx>=0.21", "ruf
 wheeling = "wheeling.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/YOUR_USER/wheeling"
-Issues = "https://github.com/YOUR_USER/wheeling/issues"
+Homepage = "https://github.com/QuirinZU/wheeling"
+Issues = "https://github.com/QuirinZU/wheeling/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/wheeling"]

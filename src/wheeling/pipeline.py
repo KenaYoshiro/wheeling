@@ -14,7 +14,7 @@ from wheeling.search import SearchProvider, default_providers
 from wheeling.trust import TrustPolicy
 
 USABLE = (ReuseMode.DEPEND, ReuseMode.VENDOR)
-USER_AGENT = "wheeling/0.1 (+https://github.com/YOUR_USER/wheeling)"
+USER_AGENT = "wheeling/0.1 (+https://github.com/QuirinZU/wheeling)"
 
 
 def _dedupe(cands: list[Candidate]) -> list[Candidate]:
