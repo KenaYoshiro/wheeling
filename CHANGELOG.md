@@ -42,6 +42,14 @@ changes; each one is called out below.
   - Dependency licences join the combination check.
   - `--no-dependency-check` turns the check off. Plans record `dependencies` for each checked pick.
 - `CNRI-Python` is classified as permissive.
+- Third-party notices (task 2.7). `wheeling notices wheeling-plan.json` writes
+  `THIRD_PARTY_NOTICES.md`, and the MCP server has a `third_party_notices` tool:
+  - Includes the licence files, copyright lines and NOTICE files of every pick and dependency,
+    read from each GitHub repository (one API request per repository).
+  - If no licence file is found, the standard SPDX text is used and the package is listed under
+    "Needs attention".
+  - When GitHub's API limit is reached, common file names are tried directly.
+  - Dependencies now record their source repository.
 - Candidates have a `repository` field. PyPI repository links are found under any label (`Code`,
   `repository`, `Source`…) or taken from an issues/changelog link.
 

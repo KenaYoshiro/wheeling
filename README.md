@@ -59,6 +59,18 @@ API responses are cached on disk for 24 hours, so a second run of the same plan 
 doesn't eat into GitHub's rate limit. Use `--no-cache` (or `WHEELING_NO_CACHE=1`) to skip it,
 `wheeling cache clear` to empty it, and `WHEELING_CACHE_DIR` to move it.
 
+### Third-party notices
+
+```bash
+wheeling notices wheeling-plan.json   # -> THIRD_PARTY_NOTICES.md
+```
+
+Most open-source licences ask you to ship their licence text and copyright notice, and
+Apache-2.0 also asks for the project's NOTICE file. `wheeling notices` collects these for every
+pick and every dependency in a plan, from the files in each repository. Where no licence file
+is found it uses the standard SPDX text and lists the package under *Needs attention*, so you
+know whose copyright line to add. `--no-dependencies` lists the picks only.
+
 ### Licence checks on their own
 
 ```bash
@@ -93,7 +105,7 @@ Or in any MCP client config (Cursor, Windsurf, Claude Desktop…):
 
 Already installed with pip? Use `"command": "wheeling", "args": ["mcp"]` instead.
 
-Tools: `build_reuse_plan`, `check_license`, `check_license_compatibility`. The agent handles the
+Tools: `build_reuse_plan`, `third_party_notices`, `check_license`, `check_license_compatibility`. The agent handles the
 decomposition itself, so the MCP server needs no API key.
 
 ## Example output

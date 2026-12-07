@@ -6,6 +6,7 @@ needs no API key. Typical agent flow:
 1. Agent breaks the user's idea into components.
 2. Agent calls ``build_reuse_plan`` with them.
 3. Agent integrates the picks and writes only what's left.
+4. Before shipping, agent calls ``third_party_notices`` with the plan JSON.
 """
 
 from __future__ import annotations
@@ -14,8 +15,10 @@ from mcp.server.mcpserver import MCPServer
 
 from wheeling import __version__
 from wheeling.licenses import check_combination, evaluate
-from wheeling.models import Component, Decomposition
-from wheeling.pipeline import build_plan
+from wheeling.models import BuildPlan, Component, Decomposition
+from wheeling.notices import NoticeCollector
+from wheeling.notices import to_markdown as notices_markdown
+from wheeling.pipeline import build_plan, make_client
 from wheeling.report import to_markdown
 
 server = MCPServer(
@@ -56,6 +59,20 @@ def check_license(license_expression: str, target_license: str = "MIT") -> dict:
 def check_license_compatibility(licenses: list[str], target_license: str = "MIT") -> list[dict]:
     """Check whether several licences can be combined in one project. Empty list = no conflicts."""
     return [i.model_dump() for i in check_combination([(lic, lic) for lic in licenses], target_license)]
+
+
+@server.tool()
+async def third_party_notices(plan_json: str, include_dependencies: bool = True) -> str:
+    """Write a THIRD_PARTY_NOTICES.md file for a plan: the licence text, copyright lines and NOTICE file
+    of each pick and of each dependency, as most open-source licences require when you ship them.
+
+    plan_json: the plan returned by build_reuse_plan with as_markdown=false.
+    Save the result as THIRD_PARTY_NOTICES.md in the project and resolve its "Needs attention" items.
+    """
+    plan = BuildPlan.model_validate_json(plan_json)
+    async with make_client() as client:
+        notices = await NoticeCollector(client).collect(plan, include_dependencies)
+    return notices_markdown(notices)
 
 
 def main() -> None:

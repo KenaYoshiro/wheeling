@@ -22,6 +22,22 @@
       "license": "MIT",
       "spdx": "MIT"
      }
+    ],
+    "relatedProjects": [
+     {
+      "projectKey": {
+       "id": "github.com/fastapi/annotated-doc"
+      },
+      "relationProvenance": "UNVERIFIED_METADATA",
+      "relationType": "ISSUE_TRACKER"
+     },
+     {
+      "projectKey": {
+       "id": "github.com/fastapi/annotated-doc"
+      },
+      "relationProvenance": "UNVERIFIED_METADATA",
+      "relationType": "SOURCE_REPO"
+     }
     ]
    }
   },
@@ -47,6 +63,15 @@
       "license": "MIT",
       "spdx": "MIT"
      }
+    ],
+    "relatedProjects": [
+     {
+      "projectKey": {
+       "id": "github.com/annotated-types/annotated-types"
+      },
+      "relationProvenance": "UNVERIFIED_METADATA",
+      "relationType": "SOURCE_REPO"
+     }
     ]
    }
   },
@@ -71,6 +96,29 @@
      {
       "license": "MIT",
       "spdx": "MIT"
+     }
+    ],
+    "relatedProjects": [
+     {
+      "projectKey": {
+       "id": "github.com/agronholm/anyio"
+      },
+      "relationProvenance": "UNVERIFIED_METADATA",
+      "relationType": "SOURCE_REPO"
+     },
+     {
+      "projectKey": {
+       "id": "github.com/agronholm/anyio"
+      },
+      "relationProvenance": "UNVERIFIED_METADATA",
+      "relationType": "ISSUE_TRACKER"
+     },
+     {
+      "projectKey": {
+       "id": "github.com/agronholm/anyio"
+      },
+      "relationProvenance": "PYPI_PUBLISH_ATTESTATION",
+      "relationType": "SOURCE_REPO"
      }
     ]
    }
@@ -96,6 +144,29 @@
      {
       "license": "BSD-3-Clause",
       "spdx": "BSD-3-Clause"
+     }
+    ],
+    "relatedProjects": [
+     {
+      "projectKey": {
+       "id": "github.com/kjd/idna"
+      },
+      "relationProvenance": "UNVERIFIED_METADATA",
+      "relationType": "ISSUE_TRACKER"
+     },
+     {
+      "projectKey": {
+       "id": "github.com/kjd/idna"
+      },
+      "relationProvenance": "UNVERIFIED_METADATA",
+      "relationType": "SOURCE_REPO"
+     },
+     {
+      "projectKey": {
+       "id": "github.com/kjd/idna"
+      },
+      "relationProvenance": "PYPI_PUBLISH_ATTESTATION",
+      "relationType": "SOURCE_REPO"
      }
     ]
    }
@@ -122,6 +193,15 @@
       "license": "Apache-2.0",
       "spdx": "Apache-2.0"
      }
+    ],
+    "relatedProjects": [
+     {
+      "projectKey": {
+       "id": "github.com/open-telemetry/opentelemetry-python"
+      },
+      "relationProvenance": "UNVERIFIED_METADATA",
+      "relationType": "SOURCE_REPO"
+     }
     ]
    }
   },
@@ -147,6 +227,22 @@
       "license": "MIT",
       "spdx": "MIT"
      }
+    ],
+    "relatedProjects": [
+     {
+      "projectKey": {
+       "id": "github.com/pydantic/pydantic"
+      },
+      "relationProvenance": "UNVERIFIED_METADATA",
+      "relationType": "SOURCE_REPO"
+     },
+     {
+      "projectKey": {
+       "id": "github.com/pydantic/pydantic"
+      },
+      "relationProvenance": "PYPI_PUBLISH_ATTESTATION",
+      "relationType": "SOURCE_REPO"
+     }
     ]
    }
   },
@@ -171,6 +267,15 @@
      {
       "license": "MIT",
       "spdx": "MIT"
+     }
+    ],
+    "relatedProjects": [
+     {
+      "projectKey": {
+       "id": "github.com/pydantic/pydantic"
+      },
+      "relationProvenance": "UNVERIFIED_METADATA",
+      "relationType": "SOURCE_REPO"
      }
     ]
    }
@@ -197,6 +302,22 @@
       "license": "BSD-3-Clause",
       "spdx": "BSD-3-Clause"
      }
+    ],
+    "relatedProjects": [
+     {
+      "projectKey": {
+       "id": "github.com/kludex/starlette"
+      },
+      "relationProvenance": "UNVERIFIED_METADATA",
+      "relationType": "SOURCE_REPO"
+     },
+     {
+      "projectKey": {
+       "id": "github.com/kludex/starlette"
+      },
+      "relationProvenance": "PYPI_PUBLISH_ATTESTATION",
+      "relationType": "SOURCE_REPO"
+     }
     ]
    }
   },
@@ -222,6 +343,29 @@
       "license": "PSF-2.0",
       "spdx": "PSF-2.0"
      }
+    ],
+    "relatedProjects": [
+     {
+      "projectKey": {
+       "id": "github.com/python/typing_extensions"
+      },
+      "relationProvenance": "UNVERIFIED_METADATA",
+      "relationType": "ISSUE_TRACKER"
+     },
+     {
+      "projectKey": {
+       "id": "github.com/python/typing_extensions"
+      },
+      "relationProvenance": "UNVERIFIED_METADATA",
+      "relationType": "SOURCE_REPO"
+     },
+     {
+      "projectKey": {
+       "id": "github.com/python/typing_extensions"
+      },
+      "relationProvenance": "PYPI_PUBLISH_ATTESTATION",
+      "relationType": "SOURCE_REPO"
+     }
     ]
    }
   },
@@ -246,6 +390,22 @@
      {
       "license": "MIT",
       "spdx": "MIT"
+     }
+    ],
+    "relatedProjects": [
+     {
+      "projectKey": {
+       "id": "github.com/pydantic/typing-inspection"
+      },
+      "relationProvenance": "UNVERIFIED_METADATA",
+      "relationType": "SOURCE_REPO"
+     },
+     {
+      "projectKey": {
+       "id": "github.com/pydantic/typing-inspection"
+      },
+      "relationProvenance": "PYPI_PUBLISH_ATTESTATION",
+      "relationType": "SOURCE_REPO"
      }
     ]
    }

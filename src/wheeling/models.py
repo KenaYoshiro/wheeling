@@ -122,6 +122,7 @@ class Dependency(BaseModel):
     direct: bool = Field(description="Declared by the pick itself, rather than by one of its dependencies")
     license: str | None = Field(None, description="Normalised SPDX expression; None if none was found")
     license_source: str | None = Field(None, description="'deps.dev' or 'registry'")
+    repository: str | None = Field(None, description="Source repository URL, when known")
 
 
 class DependencyCheck(BaseModel):

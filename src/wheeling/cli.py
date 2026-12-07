@@ -11,7 +11,9 @@ from wheeling import __version__
 from wheeling.decompose import AnthropicDecomposer, load_components
 from wheeling.licenses import check_combination, evaluate
 from wheeling.models import BuildPlan
-from wheeling.pipeline import build_plan
+from wheeling.notices import NoticeCollector, Notices
+from wheeling.notices import to_markdown as notices_markdown
+from wheeling.pipeline import build_plan, make_client
 from wheeling.report import to_markdown
 
 app = typer.Typer(help="Find open source to reuse before your AI agent writes it from scratch.",
@@ -88,6 +90,33 @@ def plan(
     typer.echo(f"{len(result.reused)}/{len(result.components)} components reusable · "
                f"{errors} licence conflict(s){incomplete} · wrote {out}.md and {out}.json")
     raise typer.Exit(code=2 if errors else 0)
+
+
+@app.command()
+def notices(
+    plan_file: Path = typer.Argument(Path("wheeling-plan.json"), help="Plan JSON written by `wheeling plan`"),
+    out: Path = typer.Option(Path("THIRD_PARTY_NOTICES.md"), "--out", "-o"),
+    no_dependencies: bool = typer.Option(False, "--no-dependencies", help="List the picks only"),
+    no_cache: bool = typer.Option(False, "--no-cache", help="Skip the on-disk HTTP cache for this run"),
+) -> None:
+    """Write THIRD_PARTY_NOTICES.md: the licence text, copyright and NOTICE file of each pick and dependency."""
+    if not plan_file.exists():
+        raise typer.BadParameter(f"{plan_file} not found; run `wheeling plan` first", param_hint="PLAN_FILE")
+    result = collect_notices(BuildPlan.model_validate_json(plan_file.read_text()), not no_dependencies,
+                             use_cache=not no_cache)
+    out.write_text(notices_markdown(result))
+    for issue in result.issues:
+        typer.echo(f"⚠️  {issue}", err=True)
+    attention = sum(1 for p in result.packages if not p.licence_files)
+    note = f" · ⚠️ {attention} need attention" if attention else ""
+    typer.echo(f"{len(result.packages)} package(s){note} · wrote {out}")
+
+
+def collect_notices(plan: BuildPlan, include_dependencies: bool = True, use_cache: bool = True) -> Notices:
+    async def run() -> Notices:
+        async with make_client(use_cache) as client:
+            return await NoticeCollector(client).collect(plan, include_dependencies)
+    return asyncio.run(run())
 
 
 def picks_table(result: BuildPlan) -> str:

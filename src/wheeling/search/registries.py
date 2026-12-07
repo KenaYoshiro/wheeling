@@ -108,6 +108,20 @@ def pypi_license(info: dict) -> str | None:
     return info.get("license_expression") or _license_from_info(info)
 
 
+def pypi_repository(info: dict) -> str | None:
+    """The GitHub repository a PyPI release links to, under any label."""
+    return _repository(_project_urls(info))
+
+
+def npm_repository(meta: dict) -> str | None:
+    """The repository URL in an npm manifest, as a browsable https URL."""
+    repo = meta.get("repository")
+    url = repo.get("url") if isinstance(repo, dict) else repo
+    if not isinstance(url, str) or not url:
+        return None
+    return url.removeprefix("git+").removesuffix(".git").replace("git://", "https://")
+
+
 def npm_license(meta: dict) -> str | None:
     """The licence an npm manifest declares (also the legacy {"type": "MIT"} form)."""
     lic = meta.get("license")
@@ -183,10 +197,7 @@ class NpmSearch:
             log.warning("npm lookup failed for %s: %s", name, e)
             self.issues.append(f"npm lookup failed for '{name}' ({type(e).__name__}), so it couldn't be checked.")
             return None
-        repo = meta.get("repository")
-        repo_url = repo.get("url") if isinstance(repo, dict) else repo
-        if repo_url:
-            repo_url = repo_url.removeprefix("git+").removesuffix(".git").replace("git://", "https://")
+        repo_url = npm_repository(meta)
         return {"name": name, "description": meta.get("description"), "license": npm_license(meta),
                 "version": meta.get("version"), "date": modified,
                 "links": {"repository": repo_url, "npm": f"https://www.npmjs.com/package/{name}"}}
