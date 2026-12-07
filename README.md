@@ -1,5 +1,7 @@
 # wheeling
 
+<!-- mcp-name: io.github.KenaYoshiro/wheeling -->
+
 > **Stop reinventing the wheel. Start wheeling.**
 
 **Find maintained, licence-compatible open source to reuse before your AI agent writes it from scratch.**
@@ -37,7 +39,7 @@ wheel: reusing existing open source instead of generating it again.
 ## Quick start
 
 ```bash
-pip install "wheeling[all]"       # or just `wheeling` for the CLI without LLM/MCP extras
+pip install "wheeling[all]"       # or just `wheeling` without the Claude decomposer
 export GITHUB_TOKEN=github_pat_...  # optional: raises GitHub search limits (no permissions needed)
 
 # No LLM needed: use a hand-written component list
@@ -67,15 +69,29 @@ wheeling license compat Apache-2.0 GPL-2.0-only --target GPL-2.0-only
 
 ### Use from a coding agent (MCP)
 
+wheeling is listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.KenaYoshiro/wheeling)
+as `io.github.KenaYoshiro/wheeling`. With [uv](https://docs.astral.sh/uv/) installed, no separate
+install step is needed:
+
 ```bash
-claude mcp add wheeling -- wheeling mcp
+claude mcp add wheeling -e GITHUB_TOKEN=$GITHUB_TOKEN -- uvx wheeling mcp
 ```
 
-Or in any MCP client config:
+Or in any MCP client config (Cursor, Windsurf, Claude Desktop…):
 
 ```json
-{ "mcpServers": { "wheeling": { "command": "wheeling", "args": ["mcp"] } } }
+{
+  "mcpServers": {
+    "wheeling": {
+      "command": "uvx",
+      "args": ["wheeling", "mcp"],
+      "env": { "GITHUB_TOKEN": "optional, raises GitHub search limits" }
+    }
+  }
+}
 ```
+
+Already installed with pip? Use `"command": "wheeling", "args": ["mcp"]` instead.
 
 Tools: `build_reuse_plan`, `check_license`, `check_license_compatibility`. The agent handles the
 decomposition itself, so the MCP server needs no API key.
