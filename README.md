@@ -12,6 +12,7 @@ Your idea ─► Decompose ─► Search ─► Licence + health check ─► Re
 ```
 
 > Status: **pre-alpha (v0.1)**. The plan stage works; automatic integration is on the [roadmap](ROADMAP.md).
+> The full path to 1.0 is in the [release plan](docs/RELEASE_PLAN.md).
 
 ## Why it's different
 

@@ -1,5 +1,8 @@
 # Roadmap
 
+Short checklist. For the detailed plan to 1.0 (tasks, acceptance criteria, effort, risks), see
+[docs/RELEASE_PLAN.md](docs/RELEASE_PLAN.md).
+
 ## v0.1: Plan ✅ (this release)
 - [x] Decompose an idea (Claude, or a hand-written YAML file)
 - [x] Search GitHub, npm; verify PyPI suggestions against the registry
