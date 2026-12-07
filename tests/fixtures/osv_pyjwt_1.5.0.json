@@ -1,0 +1,836 @@
+{
+ "vulns": [
+  {
+   "id": "GHSA-2gx3-rcp4-g85q",
+   "aliases": [
+    "CVE-2026-101917",
+    "PYSEC-2026-4140"
+   ],
+   "summary": "PyJWT: PyJWKClient still amplifies unauthenticated JWKS fetches on unknown kid values (incomplete fix of CVE-2026-48524)",
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+    }
+   ],
+   "database_specific": {
+    "severity": "MODERATE"
+   },
+   "affected": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pyjwt"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.14.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modified": "2026-10-01T17:56:20.150726241Z"
+  },
+  {
+   "id": "GHSA-752w-5fwx-jx9f",
+   "aliases": [
+    "CVE-2026-32597",
+    "PYSEC-2026-120"
+   ],
+   "summary": "PyJWT accepts unknown `crit` header extensions",
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N"
+    }
+   ],
+   "database_specific": {
+    "severity": "HIGH"
+   },
+   "affected": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pyjwt"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.12.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modified": "2026-09-10T03:50:59.993704484Z"
+  },
+  {
+   "id": "GHSA-9v7f-9g4p-ffgj",
+   "aliases": [
+    "CVE-2026-102267",
+    "PYSEC-2026-4144"
+   ],
+   "summary": "PyJWT: PyJWKClient follows redirects when fetching JWKS",
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N"
+    }
+   ],
+   "database_specific": {
+    "severity": "HIGH"
+   },
+   "affected": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pyjwt"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.14.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modified": "2026-10-01T17:56:19.395032954Z"
+  },
+  {
+   "id": "GHSA-ffc3-869f-jxw9",
+   "aliases": [
+    "CVE-2026-102268",
+    "PYSEC-2026-4145"
+   ],
+   "summary": "PyJWT: Asymmetric-PEM detection bypass: whitespace/line-ending-mutated public keys skip the HS/asymmetric confusion guard",
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+    }
+   ],
+   "database_specific": {
+    "severity": "CRITICAL"
+   },
+   "affected": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pyjwt"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.14.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modified": "2026-10-01T17:55:42.096970476Z"
+  },
+  {
+   "id": "GHSA-ffqj-6fqr-9h24",
+   "aliases": [
+    "CVE-2022-29217",
+    "PYSEC-2022-202"
+   ],
+   "summary": "Key confusion through non-blocklisted public key formats",
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N"
+    }
+   ],
+   "database_specific": {
+    "severity": "HIGH"
+   },
+   "affected": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pyjwt"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.5.0"
+        },
+        {
+         "fixed": "2.4.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modified": "2024-10-15T16:27:42.751871Z"
+  },
+  {
+   "id": "GHSA-hxm8-2xgr-2p9m",
+   "aliases": [
+    "CVE-2026-102269",
+    "PYSEC-2026-4147"
+   ],
+   "summary": "PyJWT: Non-canonical signature segments enable raw-token revocation bypass",
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N"
+    }
+   ],
+   "database_specific": {
+    "severity": "MODERATE"
+   },
+   "affected": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pyjwt"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.14.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modified": "2026-10-01T17:55:59.204638768Z"
+  },
+  {
+   "id": "GHSA-jwrc-g2q2-pq5p",
+   "aliases": [
+    "CVE-2026-102270",
+    "PYSEC-2026-4148"
+   ],
+   "summary": "PyJWT: ReDoS vulnerability when calling the `is_pem_format` function.",
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:N/I:N/A:H"
+    }
+   ],
+   "database_specific": {
+    "severity": "MODERATE"
+   },
+   "affected": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pyjwt"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.14.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modified": "2026-10-01T17:55:44.209063147Z"
+  },
+  {
+   "id": "GHSA-pxh4-856f-4h89",
+   "summary": "PyJWT: HS256/384/512 verify accepts empty HMAC key via oct JWK (PyJWK/PyJWKClient) enabling token forgery",
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N"
+    }
+   ],
+   "database_specific": {
+    "severity": "HIGH"
+   },
+   "affected": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pyjwt"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.14.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modified": "2026-10-22T16:00:09.127222029Z"
+  },
+  {
+   "id": "GHSA-r9jw-mwhq-wp62",
+   "aliases": [
+    "CVE-2017-11424",
+    "PYSEC-2017-24"
+   ],
+   "summary": "PyJWT vulnerable to key confusion attacks",
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N"
+    }
+   ],
+   "database_specific": {
+    "severity": "HIGH"
+   },
+   "affected": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pyjwt"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.5.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modified": "2024-12-05T05:30:36.784778Z"
+  },
+  {
+   "id": "GHSA-xgmm-8j9v-c9wx",
+   "aliases": [
+    "CVE-2026-48526",
+    "PYSEC-2026-179"
+   ],
+   "summary": "PyJWT: Public-key JWK accepted as HMAC secret enables forged HS256 tokens when mixed families are allowed",
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N"
+    }
+   ],
+   "database_specific": {
+    "severity": "HIGH"
+   },
+   "affected": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pyjwt"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.13.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modified": "2026-09-10T03:51:09.678127621Z"
+  },
+  {
+   "id": "PYSEC-2017-24",
+   "aliases": [
+    "CVE-2017-11424",
+    "GHSA-r9jw-mwhq-wp62"
+   ],
+   "affected": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pyjwt"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "1.5.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modified": "2023-11-08T03:58:49.234860Z"
+  },
+  {
+   "id": "PYSEC-2022-202",
+   "aliases": [
+    "CVE-2022-29217",
+    "GHSA-ffqj-6fqr-9h24"
+   ],
+   "affected": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pyjwt"
+     },
+     "ranges": [
+      {
+       "type": "GIT",
+       "repo": "https://github.com/jpadilla/pyjwt",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "9c528670c455b8d948aff95ed50e22940d1ad3fc"
+        }
+       ]
+      },
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "1.5.0"
+        },
+        {
+         "fixed": "2.4.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modified": "2023-11-08T04:09:10.999573Z"
+  },
+  {
+   "id": "PYSEC-2025-183",
+   "aliases": [
+    "CVE-2025-45768"
+   ],
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:H"
+    }
+   ],
+   "affected": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pyjwt"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "last_affected": "2.10.1"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modified": "2026-05-21T15:00:28.178881228Z"
+  },
+  {
+   "id": "PYSEC-2026-120",
+   "aliases": [
+    "CVE-2026-32597",
+    "GHSA-752w-5fwx-jx9f"
+   ],
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N"
+    }
+   ],
+   "affected": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pyjwt"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.12.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modified": "2026-05-20T09:19:15.426301Z"
+  },
+  {
+   "id": "PYSEC-2026-175",
+   "aliases": [
+    "CVE-2026-48522",
+    "GHSA-993g-76c3-p5m4"
+   ],
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N"
+    }
+   ],
+   "affected": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pyjwt"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.13.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modified": "2026-06-02T12:15:09.282275410Z"
+  },
+  {
+   "id": "PYSEC-2026-177",
+   "aliases": [
+    "CVE-2026-48524",
+    "GHSA-fhv5-28vv-h8m8"
+   ],
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L"
+    }
+   ],
+   "affected": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pyjwt"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.13.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modified": "2026-06-02T12:15:10.363704191Z"
+  },
+  {
+   "id": "PYSEC-2026-179",
+   "aliases": [
+    "CVE-2026-48526",
+    "GHSA-xgmm-8j9v-c9wx"
+   ],
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N"
+    }
+   ],
+   "affected": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pyjwt"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.13.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modified": "2026-06-02T12:15:10.840770477Z"
+  },
+  {
+   "id": "PYSEC-2026-4140",
+   "aliases": [
+    "CVE-2026-101917",
+    "GHSA-2gx3-rcp4-g85q"
+   ],
+   "summary": "PyJWT: PyJWKClient still amplifies unauthenticated JWKS fetches on unknown kid values (incomplete fix of CVE-2026-48524)",
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+    }
+   ],
+   "affected": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pyjwt"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.14.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modified": "2026-10-01T17:45:16.627687100Z"
+  },
+  {
+   "id": "PYSEC-2026-4144",
+   "aliases": [
+    "CVE-2026-102267",
+    "GHSA-9v7f-9g4p-ffgj"
+   ],
+   "summary": "PyJWT: PyJWKClient follows redirects when fetching JWKS",
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N"
+    }
+   ],
+   "affected": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pyjwt"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.14.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modified": "2026-10-01T17:45:15.993924492Z"
+  },
+  {
+   "id": "PYSEC-2026-4145",
+   "aliases": [
+    "CVE-2026-102268",
+    "GHSA-ffc3-869f-jxw9"
+   ],
+   "summary": "PyJWT: Asymmetric-PEM detection bypass: whitespace/line-ending-mutated public keys skip the HS/asymmetric confusion guard",
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+    }
+   ],
+   "affected": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pyjwt"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.14.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modified": "2026-10-01T17:45:17.856341315Z"
+  },
+  {
+   "id": "PYSEC-2026-4147",
+   "aliases": [
+    "CVE-2026-102269",
+    "GHSA-hxm8-2xgr-2p9m"
+   ],
+   "summary": "PyJWT: Non-canonical signature segments enable raw-token revocation bypass",
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N"
+    }
+   ],
+   "affected": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pyjwt"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.14.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modified": "2026-10-01T17:45:17.859342382Z"
+  },
+  {
+   "id": "PYSEC-2026-4148",
+   "aliases": [
+    "CVE-2026-102270",
+    "GHSA-jwrc-g2q2-pq5p"
+   ],
+   "summary": "PyJWT: ReDoS vulnerability when calling the `is_pem_format` function.",
+   "severity": [
+    {
+     "type": "CVSS_V3",
+     "score": "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:N/I:N/A:H"
+    }
+   ],
+   "affected": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "ecosystem": "PyPI",
+      "purl": "pkg:pypi/pyjwt"
+     },
+     "ranges": [
+      {
+       "type": "ECOSYSTEM",
+       "events": [
+        {
+         "introduced": "0"
+        },
+        {
+         "fixed": "2.14.0"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "modified": "2026-10-01T17:45:15.991735466Z"
+  }
+ ]
+}

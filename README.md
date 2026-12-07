@@ -30,8 +30,8 @@ wheel: reusing existing open source instead of generating it again.
 | | |
 |---|---|
 | 🧩 **Whole-idea decomposition** | Give it a full idea, not one feature at a time. You get a list of components and what's left to write. |
-| ⚖️ **Licence checks built in** | Every candidate is checked against *your* project's licence, and every pick is checked against the others (e.g. Apache-2.0 + GPL-2.0-only conflict). See [licence policy](docs/license-policy.md). |
-| 🩺 **Health signals** | Archived, stale and low-adoption projects are flagged and downgraded. |
+| ⚖️ **Licence checks built in** | Every candidate is checked against *your* project's licence, and every pick is checked against the others (e.g. Apache-2.0 + GPL-2.0-only conflict). Each pick's registry licence is compared with the LICENSE file in its repository. See [licence policy](docs/license-policy.md). |
+| 🩺 **Health and security** | Archived, stale and low-adoption projects are flagged and downgraded. Each pick's latest version is checked for known vulnerabilities (OSV.dev); a critical one with no fix rules it out. |
 | 📦 **Reuse mode** | Each pick is labelled **depend** (add as a package), **vendor** (copy, keeping notices) or **reference** (read only, don't copy). |
 | 🛡️ **No invented packages** | Package names suggested by an LLM are checked against the registry; names that don't exist are dropped. |
 | 🔌 **MCP + CLI** | Use it inside Claude Code, Cursor, Codex, etc., or from the terminal and CI. |
@@ -111,8 +111,8 @@ Payment links          stripe        depend  MIT
 6/6 components reusable · 0 licence conflict(s) · wrote wheeling-plan.md and wheeling-plan.json
 ```
 
-The Markdown report adds health signals (downloads, stars, last activity), alternatives,
-projects to read but not copy, and the licence obligations you take on.
+The Markdown report adds health signals (downloads, stars, last activity), security advisories,
+alternatives, projects to read but not copy, and the licence obligations you take on.
 
 ## How it works
 

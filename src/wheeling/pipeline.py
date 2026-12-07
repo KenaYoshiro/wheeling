@@ -8,17 +8,18 @@ from collections.abc import Sequence
 import httpx
 
 from wheeling import __version__
+from wheeling.advisories import OSVClient
 from wheeling.cache import CachingTransport, HttpCache, cache_disabled
 from wheeling.licenses import check_combination
 from wheeling.licenses.repo import RepoLicense, cross_check, github_repo
 from wheeling.models import BuildPlan, Candidate, Component, ComponentPlan, Decomposition, Evaluation, ReuseMode, Source
-from wheeling.reuse import evaluate_candidate
+from wheeling.reuse import AS_REPORTED, evaluate_candidate
 from wheeling.search import SearchProvider, default_providers
 from wheeling.search.github import RepoLicenseLookup
 from wheeling.trust import TrustPolicy
 
 USABLE = (ReuseMode.DEPEND, ReuseMode.VENDOR)
-MAX_REPO_CHECKS = 3  # per component: enough to settle a pick, gentle on GitHub's API limit
+MAX_CHECKS = 3  # would-be picks verified per component: enough to settle a pick, gentle on GitHub's API limit
 USER_AGENT = f"wheeling/{__version__} (+https://github.com/KenaYoshiro/wheeling)"
 
 
@@ -43,28 +44,33 @@ def _by_score(evals: list[Evaluation]) -> list[Evaluation]:
     return sorted(evals, key=lambda e: e.score, reverse=True)
 
 
-async def _check_repo(e: Evaluation, stack: str, target_license: str, policy: TrustPolicy | None,
-                      lookup: RepoLicenseLookup) -> Evaluation:
-    """Re-evaluate a package after comparing its registry licence with its repository's LICENSE file."""
+async def _verify(e: Evaluation, stack: str, target_license: str, policy: TrustPolicy | None,
+                  repo_lookup: RepoLicenseLookup | None, osv: OSVClient | None) -> Evaluation:
+    """Re-evaluate a would-be pick with what its listing alone doesn't tell: the LICENSE file in its
+    repository, and known vulnerabilities in its latest version."""
     c = e.candidate
+    license_raw: object = AS_REPORTED
+    repo_license, note = None, None
     repo = github_repo(c.repository or c.url) if c.source != Source.GITHUB else None
-    if repo is None:
+    if repo_lookup is not None and repo is not None:
+        owner, name, subfolder = repo
+        checked, spdx_id = await repo_lookup.license(owner, name)
+        if checked:
+            check = cross_check(c.license_raw, RepoLicense(f"{owner}/{name}", spdx_id, subfolder))
+            license_raw, repo_license, note = check.effective, spdx_id or "none", check.message
+    advisories = await osv.advisories(c.source, c.name, c.latest_version) if osv is not None else None
+    if license_raw is AS_REPORTED and repo_license is None and advisories is None:
         return e
-    owner, name, subfolder = repo
-    checked, spdx_id = await lookup.license(owner, name)
-    if not checked:
-        return e
-    check = cross_check(c.license_raw, RepoLicense(f"{owner}/{name}", spdx_id, subfolder))
-    new = evaluate_candidate(c, stack, target_license, policy, license_raw=check.effective)
-    new.repo_license = spdx_id or "none"
-    if check.message:
-        new.license.warnings.insert(0, check.message)
+    new = evaluate_candidate(c, stack, target_license, policy, license_raw=license_raw, advisories=advisories)
+    new.repo_license = repo_license
+    if note:
+        new.license.warnings.insert(0, note)
     return new
 
 
 async def _verify_picks(evals: list[Evaluation], stack: str, target_license: str, policy: TrustPolicy | None,
-                        lookup: RepoLicenseLookup) -> list[Evaluation]:
-    """Check the repository licence of the would-be pick; if that changes the ranking, check the next."""
+                        repo_lookup: RepoLicenseLookup | None, osv: OSVClient | None) -> list[Evaluation]:
+    """Verify the would-be pick; if that changes the ranking, verify the next one."""
     checked: set[tuple[str, str]] = set()
 
     def key(e: Evaluation) -> tuple[str, str]:
@@ -78,12 +84,12 @@ async def _verify_picks(evals: list[Evaluation], stack: str, target_license: str
                 and key(e) not in checked and e.candidate.source != Source.GITHUB
                 and github_repo(e.candidate.repository or e.candidate.url) is not None)
 
-    for _ in range(MAX_REPO_CHECKS):
+    for _ in range(MAX_CHECKS):
         top = next((e for e in evals if e.reuse_mode in USABLE or rescuable(e)), None)
         if top is None or key(top) in checked:
             break
         checked.add(key(top))
-        new = await _check_repo(top, stack, target_license, policy, lookup)
+        new = await _verify(top, stack, target_license, policy, repo_lookup, osv)
         evals = _by_score([new if e is top else e for e in evals])
     return evals
 
@@ -91,12 +97,13 @@ async def _verify_picks(evals: list[Evaluation], stack: str, target_license: str
 async def plan_component(component: Component, stack: str, target_license: str,
                          providers: Sequence[SearchProvider], limit: int = 5,
                          policy: TrustPolicy | None = None,
-                         repo_lookup: RepoLicenseLookup | None = None) -> ComponentPlan:
+                         repo_lookup: RepoLicenseLookup | None = None,
+                         osv: OSVClient | None = None) -> ComponentPlan:
     batches = await asyncio.gather(*(p.search(component, stack, limit) for p in providers))
     candidates = _dedupe([c for batch in batches for c in batch])
     evals = _by_score([evaluate_candidate(c, stack, target_license, policy) for c in candidates])
-    if repo_lookup is not None:
-        evals = await _verify_picks(evals, stack, target_license, policy, repo_lookup)
+    if repo_lookup is not None or osv is not None:
+        evals = await _verify_picks(evals, stack, target_license, policy, repo_lookup, osv)
     pick = next((e for e in evals if e.reuse_mode in USABLE), None)
     alternatives = [e for e in evals if e is not pick][:limit]
     return ComponentPlan(component=component, pick=pick, alternatives=alternatives,
@@ -106,26 +113,30 @@ async def plan_component(component: Component, stack: str, target_license: str,
 async def build_plan(decomposition: Decomposition, target_license: str = "MIT",
                      providers: Sequence[SearchProvider] | None = None, limit: int = 5,
                      policy: TrustPolicy | None = None, use_cache: bool = True,
-                     check_repo_licences: bool = True) -> BuildPlan:
+                     check_repo_licences: bool = True, check_advisories: bool = True) -> BuildPlan:
     """Run the full pipeline for an already-decomposed idea.
 
     With ``check_repo_licences`` each package pick's registry licence is compared with the LICENSE
-    file GitHub detects in its repository (one GitHub API request per checked package).
+    file GitHub detects in its repository (one GitHub API request per checked package). With
+    ``check_advisories`` each package pick's latest version is checked on OSV.dev for known
+    vulnerabilities.
     """
     async with make_client(use_cache) as client:
         provs = list(providers) if providers is not None else default_providers(client)
         lookup = RepoLicenseLookup(client) if check_repo_licences else None
+        osv = OSVClient(client) if check_advisories else None
         issues_before = [len(getattr(p, "issues", [])) for p in provs]
         # Run components concurrently but gently (GitHub search rate limits are tight).
         sem = asyncio.Semaphore(3)
 
         async def run(c: Component) -> ComponentPlan:
             async with sem:
-                return await plan_component(c, decomposition.stack, target_license, provs, limit, policy, lookup)
+                return await plan_component(c, decomposition.stack, target_license, provs, limit, policy, lookup,
+                                            osv)
 
         plans = await asyncio.gather(*(run(c) for c in decomposition.components))
         warnings = [w for p, n in zip(provs, issues_before, strict=True) for w in getattr(p, "issues", [])[n:]]
-        warnings += lookup.issues if lookup else []
+        warnings += (lookup.issues if lookup else []) + (osv.issues if osv else [])
 
     picks = [(p.component.name, p.pick.license.expression) for p in plans if p.pick]
     obligations = []
