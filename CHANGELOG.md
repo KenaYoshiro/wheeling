@@ -13,6 +13,26 @@ changes; each one is called out below.
   the normaliser's accuracy and fails on regressions. Baseline: 48.3% acceptable, 1 dangerous
   error (`Apache-2.0 WITH Commons-Clause` read as plain Apache-2.0).
 - ADR 001: deps.dev for dependency graphs, OSV.dev for advisories (`docs/adr/001-deps-dev.md`).
+- `WITH` exceptions now count. Classpath and GCC Runtime exceptions allow depending on a GPL
+  library; the Universal FOSS exception allows it for open-source projects; the LLVM exception
+  removes the Apache-2.0 / GPL-2.0-only conflict.
+- Holdout reviews of 533 more licence strings (`benchmark/licenses/holdout_*.csv`).
+
+### Changed
+- Licence normaliser rewritten (task 2.3). It now:
+  - reads full SPDX expressions with nesting
+  - reads Cargo's `MIT/Apache-2.0` and similar separators
+  - recognises every SPDX id and licence name (bundled list, v3.29.0)
+  - reads versions however they're spelled (`GPLv3+`, `Apache2`, `MPLv2.0`)
+  - reads `SEE LICENSE IN …`, URLs and pasted licence texts
+
+  Results:
+  - Dataset accuracy: 48.3% → 100% acceptable. Dangerous errors: 1 → 0.
+  - On strings it had never seen: about 94% acceptable, 0 dangerous.
+- Unrecognised licences are reported as `LicenseRef-…` custom licences (still reference only)
+  instead of the raw string.
+- Licence exceptions are kept in the output (`GPL-2.0-only WITH Classpath-exception-2.0`) instead
+  of being dropped. `WITH Commons-Clause` is read as `AND Commons-Clause`.
 
 ## [0.1.2] - 2026-12-07
 

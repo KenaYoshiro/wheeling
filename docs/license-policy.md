@@ -26,14 +26,29 @@ projects.
 
 ## Normalisation
 
-- GitHub reports ambiguous ids (`GPL-3.0`); wheeling reads them as `-only`.
-- `BSD` / `BSD License` → `BSD-3-Clause` (with a warning).
-- PyPI trove classifiers and PEP 639 `License-Expression` are supported.
+Licence strings come in many shapes: SPDX expressions, PyPI classifiers, free text, Cargo's
+`MIT/Apache-2.0`, npm's `SEE LICENSE IN …`, URLs, whole pasted licences. wheeling turns them into
+SPDX expressions. The method and its measured accuracy are in
+[benchmark/licenses/README.md](../benchmark/licenses/README.md). The normalisation rules:
+
+- Ambiguous ids get the stricter reading, with a warning: `GPL-3.0` and `GPL` → `GPL-3.0-only`,
+  `BSD` → `BSD-3-Clause`.
 - `A OR B`: the licensee may choose, so wheeling evaluates each option and keeps the one that
-  allows the most.
-- `A AND B`: every licence must allow the mode.
-- `WITH` exceptions (e.g. Classpath) are stripped. That is stricter than the real terms; it is
-  on the roadmap.
+  allows the most. `/`, `|` and `-or-` are read as OR.
+- `A AND B`: every licence must allow the mode. A comma-separated list is read as AND.
+- Anything unrecognised becomes a `LicenseRef-…` custom licence: reference only, review it manually.
+
+### `WITH` exceptions
+
+| Exception | Effect |
+|---|---|
+| Classpath, GCC Runtime Library (3.1), GCC linking (2.0) | You may **depend** on the library unchanged from a project under any licence. Copying (vendoring) it is still only for compatible licences. |
+| Universal FOSS 1.0 | The same, but only for open-source projects. |
+| LLVM (on Apache-2.0) | Removes the Apache-2.0 / GPL-2.0-only conflict. |
+| Any other (Autoconf, Bison, font…) | Noted, not credited: the rules for the base licence apply. That is stricter than the real terms. |
+
+`WITH Commons-Clause` isn't an exception but an extra restriction, so it's read as
+`AND Commons-Clause` (source-available: reference only).
 
 ## Combination check
 

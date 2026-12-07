@@ -70,6 +70,22 @@ INCOMPATIBLE_PAIRS: dict[frozenset[str], str] = {
 _ADVISORY = {frozenset({"GPL-2.0-only", "MPL-2.0"}), frozenset({"EPL-2.0", "GPL-3.0-only"}),
              frozenset({"EPL-2.0", "GPL-2.0-only"})}
 
+# Exceptions that let you link a copyleft library into a differently licensed program, as long as
+# the library itself stays under its licence. Value: (short name, open-source targets only?).
+LINKING_EXCEPTIONS: dict[str, tuple[str, bool]] = {
+    "Classpath-exception-2.0": ("Classpath exception", False),
+    "GCC-exception-3.1": ("GCC Runtime Library exception", False),
+    "GCC-exception-2.0": ("GCC linking exception", False),
+    "Universal-FOSS-exception-1.0": ("Universal FOSS exception", True),
+}
+# Apache-2.0 WITH LLVM-exception waives the terms that clash with GPL-2.0-only.
+_LLVM = "LLVM-exception"
+
+
+def _exception(lic: str) -> str | None:
+    return lic.split(" WITH ", 1)[1] if " WITH " in lic else None
+
+
 OBLIGATIONS: dict[str, list[str]] = {
     "MIT": ["Keep the copyright notice and licence text."],
     "MIT-0": [],
@@ -104,7 +120,7 @@ def _target(target: str) -> tuple[str, C]:
     parsed = spdx.parse(target)
     if not parsed.alternatives:
         return "Proprietary", C.PROPRIETARY
-    tid = parsed.alternatives[0][0]
+    tid = spdx.base(parsed.alternatives[0][0])
     return tid, spdx.category(tid)
 
 
@@ -112,6 +128,18 @@ def _evaluate_single(lic: str, target_id: str, target_cat: C) -> tuple[list[M], 
     """Allowed modes for one SPDX id. Returns (modes, warnings)."""
     cat = spdx.category(lic)
     warnings: list[str] = []
+    exc, lic = _exception(lic), spdx.base(lic)
+    if exc == _LLVM and lic == "Apache-2.0":
+        return ALL_MODES, warnings  # the LLVM exception removes the GPL-2.0-only conflict
+    if exc in LINKING_EXCEPTIONS and cat in (C.STRONG_COPYLEFT, C.WEAK_COPYLEFT) \
+            and target_id not in COPYLEFT_TARGETS.get(lic, set()):
+        name, foss_only = LINKING_EXCEPTIONS[exc]
+        if not (foss_only and target_cat == C.PROPRIETARY):
+            return [M.DEPEND, M.REFERENCE], [
+                f"{lic} with the {name}: you may link to it unchanged from a {target_id} project, "
+                f"but copying its code into yours, or changing it, keeps those parts under {lic}."]
+    if exc and exc not in LINKING_EXCEPTIONS:  # exceptions only grant more: the base licence is stricter
+        warnings.append(f"The {exc} on {lic} isn't taken into account; it may allow more.")
 
     if cat in (C.PUBLIC_DOMAIN, C.PERMISSIVE):
         pair = frozenset({lic, target_id})
@@ -186,7 +214,7 @@ def evaluate(raw_license: str | None, target: str = "MIT") -> LicenseVerdict:
     # The strictest category among the required licences describes the alternative.
     order = list(C)
     cat = max((spdx.category(lic) for lic in alt), key=order.index)
-    obligations = [o for lic in alt for o in OBLIGATIONS.get(lic, [])]
+    obligations = [o for lic in alt for o in OBLIGATIONS.get(spdx.base(lic), [])]
     return LicenseVerdict(
         expression=parsed.expression,
         chosen=" AND ".join(alt) if len(parsed.alternatives) > 1 else None,
@@ -214,8 +242,11 @@ def check_combination(picks: list[tuple[str, str | None]], target: str = "MIT") 
 
     issues: list[CompatibilityIssue] = []
     seen: set[frozenset[str]] = set()
-    for (c1, l1), (c2, l2) in combinations(flat + [("your project", target_id)], 2):
+    for (c1, x1), (c2, x2) in combinations(flat + [("your project", target_id)], 2):
+        l1, l2 = spdx.base(x1), spdx.base(x2)
         pair = frozenset({l1, l2})
+        if _LLVM in (_exception(x1), _exception(x2)) and pair == frozenset({"Apache-2.0", "GPL-2.0-only"}):
+            continue
         if l1 == l2 or pair in seen or pair not in INCOMPATIBLE_PAIRS:
             continue
         seen.add(pair)
@@ -226,9 +257,16 @@ def check_combination(picks: list[tuple[str, str | None]], target: str = "MIT") 
         ))
 
     # Any copyleft component dictates the licence of the whole distributed work.
-    for comp, lic in flat:
+    for comp, full in flat:
+        lic, exc = spdx.base(full), _exception(full)
         cat = spdx.category(lic)
         if cat in (C.STRONG_COPYLEFT, C.NETWORK_COPYLEFT) and target_id not in COPYLEFT_TARGETS.get(lic, set()):
+            if exc in LINKING_EXCEPTIONS:
+                issues.append(CompatibilityIssue(
+                    severity="warning", licenses=[lic, target_id], components=[comp, "your project"],
+                    message=f"{comp} is {full}: depend on it unchanged; don't copy its code into your project.",
+                ))
+                continue
             issues.append(CompatibilityIssue(
                 severity="error", licenses=[lic, target_id], components=[comp, "your project"],
                 message=f"{comp} is {lic}; your project would need a compatible licence instead of {target_id}.",

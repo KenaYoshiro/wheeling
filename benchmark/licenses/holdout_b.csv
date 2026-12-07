@@ -1,0 +1,681 @@
+raw,sources,example,reading_before,verdict,note,reading_after
+(OSL-3.0 OR AFL-3.0),npm,@magento/pwa-buildpack,OSL-3.0 OR AFL-3.0,ok,,OSL-3.0 OR AFL-3.0
+https://pqina.nl/pintura/license/,npm,@pqina/react-pintura,LicenseRef-https-pqina.nl-pintura-license,ok,,LicenseRef-https-pqina.nl-pintura-license
+https://www.fusioncharts.com/buy/,npm,@fusioncharts/accessibility,LicenseRef-https-www.fusioncharts.com-buy,ok,,LicenseRef-https-www.fusioncharts.com-buy
+MIT AND Apache-2.0 AND OFL-1.1 AND CC0-1.0,npm,typopro-web,MIT AND Apache-2.0 AND OFL-1.1 AND CC0-1.0,ok,,MIT AND Apache-2.0 AND OFL-1.1 AND CC0-1.0
+SEE LICENSE AT https://www.theoplayer.com/terms,npm,theoplayer,LicenseRef-see-license,ok,,LicenseRef-see-license
+EUPL-1.1,npm,@ecl/generic-style-typography,EUPL-1.1,ok,,EUPL-1.1
+SEE LICENSE AT https://optiview.dolby.com/policies/terms-of-service/,npm,@dolby-optiview/ads-sdk-adapter-hlsjs,LicenseRef-see-license,ok,,LicenseRef-see-license
+"Copyright 2023 by Richard Kiss  Licensed under the Apache License, Version 2.0 (the ""License""); you may not use this file except in compliance with the License. You may obtain a copy of the License at  http://www.apache.org/licenses/LICENSE-2.0  Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an ""AS IS"" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.",pypi,chialisp-puzzles,Apache-2.0,ok,,Apache-2.0
+MIT OR Apache-2.0 OR GPL-2.0-only OR GPL-3.0-only OR BSD-3-Clause OR OGL-UK-3.0 OR CC-BY-NC-SA-4.0,npm,@lilydesignsystem/svelte-headless,MIT OR Apache-2.0 OR GPL-2.0-only OR GPL-3.0-only OR BSD-3-Clause OR OGL-UK-3.0 OR CC-BY-NC-SA-4.0,ok,,MIT OR Apache-2.0 OR GPL-2.0-only OR GPL-3.0-only OR BSD-3-Clause OR OGL-UK-3.0 OR CC-BY-NC-SA-4.0
+http://www.fusioncharts.com/buy/,npm,fusionmaps,LicenseRef-http-www.fusioncharts.com-buy,ok,,LicenseRef-http-www.fusioncharts.com-buy
+AGPL,npm|pypi,sslyze,AGPL-3.0-only,ok,,AGPL-3.0-only
+CC,npm,canvasjs,LicenseRef-CC,ok,,LicenseRef-CC
+ECL-2.0,npm,paella-core,ECL-2.0,ok,,ECL-2.0
+MIT AND CC-BY-4.0,npm,@misskey-dev/emoji-assets,MIT AND CC-BY-4.0,ok,,MIT AND CC-BY-4.0
+SEE LICENSE IN <license.txt>,npm,highcharts-release,LicenseRef-see-license,ok,,LicenseRef-see-license
+The Prosperity Public License 3.0.0,npm,@webdoc/template-library,LicenseRef-The-Prosperity-Public-License-3.0.0,ok,,LicenseRef-The-Prosperity-Public-License-3.0.0
+https://www.apache.org/licenses/LICENSE-2.0,pypi,pemja,Apache-2.0,ok,,Apache-2.0
+(Zlib OR MIT OR Apache-2.0),npm,gun,Zlib OR MIT OR Apache-2.0,ok,,Zlib OR MIT OR Apache-2.0
+All rights reserved,npm,@commercengine/seo,Proprietary,ok,,Proprietary
+Apache Licence 2.0,pypi,certbot-dns-cpanel,Apache-2.0,ok,,Apache-2.0
+Apache-2.0/MIT,crates.io,cexpr,Apache-2.0 OR MIT,ok,,Apache-2.0 OR MIT
+BSD 3 clause,pypi,feature-engine,BSD-3-Clause,ok,,BSD-3-Clause
+BSD-3-Clause OR MIT OR Apache-2.0,crates.io,num_enum,BSD-3-Clause OR MIT OR Apache-2.0,ok,,BSD-3-Clause OR MIT OR Apache-2.0
+BSD-3-Clause-Attribution,npm,libcip54,BSD-3-Clause-Attribution,ok,,BSD-3-Clause-Attribution
+GNU Lesser General Public License v3,pypi,flake8-noqa,LGPL-3.0-only,ok,,LGPL-3.0-only
+GPL-3.0-or-later OR MIT,npm|pypi,gemfileparser2,GPL-3.0-or-later OR MIT,ok,,GPL-3.0-or-later OR MIT
+LicenseRef-All-Rights-Reserved,pypi,localstack-ext,LicenseRef-All-Rights-Reserved,ok,,LicenseRef-All-Rights-Reserved
+LicenseRef-FICO-Shrinkwrap-License,pypi,xpress,LicenseRef-FICO-Shrinkwrap-License,ok,,LicenseRef-FICO-Shrinkwrap-License
+LicenseRef-NvidiaProprietary,pypi,ovstage,LicenseRef-NvidiaProprietary,ok,,LicenseRef-NvidiaProprietary
+Proprietary License,npm,ys-webrtc-sdk-core,Proprietary,ok,,Proprietary
+SEE LICENSE IN EULA.md,npm,cloudux-starter-kit,LicenseRef-see-license,ok,,LicenseRef-see-license
+SEE LICENSE IN LICENSE from the 'equal-access' repository,npm,cypress-accessibility-checker,LicenseRef-see-license,ok,,LicenseRef-see-license
+SEE LICENSE IN https://github.com/braze-inc/braze-web-sdk/blob/master/LICENSE,npm,@braze/web-sdk,LicenseRef-see-license,ok,,LicenseRef-see-license
+SEE LICENSE IN licenseFilename,npm,@wscsports/blaze-rtn-gam-ads,LicenseRef-see-license,ok,,LicenseRef-see-license
+https://roci.dev/terms.html,npm,replicache,LicenseRef-https-roci.dev-terms.html,ok,,LicenseRef-https-roci.dev-terms.html
+lgplv3+,pypi,baron,LGPL-3.0-or-later,ok,,LGPL-3.0-or-later
+private,npm,@avernikoz/nft-sdk,LicenseRef-private,ok,,LicenseRef-private
+see license,npm,midi-file-parser,NONE,miss,custom: a licence exists but isn't named,LicenseRef-see-license
+ Apache-2.0,npm,@imkey/web3-provider,Apache-2.0,ok,,Apache-2.0
+"# dltHub Software EULA License Notice – External License Reference  This software package (the “Software”) is licensed solely under the dltHub Software End User License Agreement (the “License”). The complete and current text of the License is maintained at the following canonical location:  https://dlthub.com/docs/plus/EULA  By downloading, installing, accessing, or using the Software, you acknowledge that you have read, understood, and agree to be bound by the License. If you do not agree to the License, do not download, install, access, or use the Software.  Copyright 2025 Scalevector",pypi,dlthub,LicenseRef-text,ok,,LicenseRef-text
+(BSD-3-Clause OR GPL-2.0),npm,node-forge,BSD-3-Clause OR GPL-2.0-only,ok,,BSD-3-Clause OR GPL-2.0-only
+(GPL-2.0-or-later),npm,@wwalc/ckeditor5-emoji,GPL-2.0-or-later,ok,,GPL-2.0-or-later
+(GPL-3.0-only OR LicenseRef-Commercial),npm,@lightgallery/headless,GPL-3.0-only OR LicenseRef-Commercial,ok,,GPL-3.0-only OR LicenseRef-Commercial
+(ISC OR GPL-3.0),npm,reactjs-video-player,ISC OR GPL-3.0-only,ok,,ISC OR GPL-3.0-only
+(MIT AND CC-BY-4.0),npm,@rpgengine/weather,MIT AND CC-BY-4.0,ok,,MIT AND CC-BY-4.0
+(MIT AND CC0-1.0),npm,plinkfx,MIT AND CC0-1.0,ok,,MIT AND CC0-1.0
+(MIT AND GPL-2.0),npm,updated-jqplot,MIT AND GPL-2.0-only,ok,,MIT AND GPL-2.0-only
+(MIT OR WTFPL),npm,expand-template,MIT OR WTFPL,ok,,MIT OR WTFPL
+(MIT or Apache-2.0),npm,dom-storage,MIT OR Apache-2.0,ok,,MIT OR Apache-2.0
+(MIT-0 OR Apache-2.0),npm,@metamask-previews/solana-wallet-snap,MIT-0 OR Apache-2.0,ok,,MIT-0 OR Apache-2.0
+(MPL-2.0 AND PolyForm-Noncommercial-1.0.0),npm,@lalternative/editor,MPL-2.0 AND PolyForm-Noncommercial-1.0.0,ok,,MPL-2.0 AND PolyForm-Noncommercial-1.0.0
+(MPL-2.0 OR LicenseRef-LICENSE_TERMS_OF_USE.md),npm,weatherlayers-gl,MPL-2.0 OR LicenseRef-LICENSE_TERMS_OF_USE.md,ok,,MPL-2.0 OR LicenseRef-LICENSE_TERMS_OF_USE.md
+AAL,npm,@mailbiz/onsite-shopify-vendor,AAL,ok,,AAL
+ADI BSD,pypi,pyadi-iio,LicenseRef-ADI-BSD,ok,,LicenseRef-ADI-BSD
+AGPL-3.0-only AND LicenseRef-SuperDoc-Document-Engine,pypi,superdoc-sdk-cli-linux-x64,AGPL-3.0-only AND LicenseRef-SuperDoc-Document-Engine,ok,,AGPL-3.0-only AND LicenseRef-SuperDoc-Document-Engine
+AGPL-3.0-only OR LicenseRef-Wualabs-Commercial,npm,@qtsurfer/strategy,AGPL-3.0-only OR LicenseRef-Wualabs-Commercial,ok,,AGPL-3.0-only OR LicenseRef-Wualabs-Commercial
+AGPL-3.0-or-later OR LicenseRef-Element-Commercial,pypi,matrix-synapse,AGPL-3.0-or-later OR LicenseRef-Element-Commercial,ok,,AGPL-3.0-or-later OR LicenseRef-Element-Commercial
+APACHE-2.0,npm,@cocalc/local-storage-lru,Apache-2.0,ok,,Apache-2.0
+APACHE20,pypi,pystaticconfiguration,LicenseRef-APACHE20,miss,Apache-2.0 ('20' = 2.0),LicenseRef-APACHE20
+APGL3,pypi,pylint-odoo,LicenseRef-APGL3,miss,typo of AGPL-3,LicenseRef-APGL3
+APL 2.0,pypi,doppler-env,LicenseRef-APL-2.0,miss,Apache-2.0: SPDX's APL (Adaptive Public License) has no 2.0,Apache-2.0
+"All rights reserved by Rose Rocket, Inc.",npm,@roserocket-sdk/zinnia-particles,Proprietary AND LicenseRef-Inc,miss,Proprietary; the comma before 'Inc.' split it,Proprietary
+Anti-996,npm,boilerplate-creator,LicenseRef-Anti-996,ok,,LicenseRef-Anti-996
+Apache 2.0 Licence,pypi,tk,Apache-2.0,ok,,Apache-2.0
+Apache 2.0 license. See LICENSE.md for details.,pypi,learnosity-sdk,Apache-2.0,ok,,Apache-2.0
+Apache 2.0 with Scapy having GPLv2. Inherited from TRex. See https://github.com/cisco-system-traffic-generator/trex-core/blob/master/LICENSE and https://github.com/cisco-system-traffic-generator/trex-core/blob/master/LICENSE_Python_Client,pypi,lbr-trex-client,LicenseRef-text,ok,,LicenseRef-text
+Apache License - Version 2.0,pypi,ecpy,Apache-2.0,ok,,Apache-2.0
+Apache License 2.0.,pypi,pdbeccdutils,Apache-2.0,ok,,Apache-2.0
+Apache Software License (Apache Software License 2.0),pypi,tb-mqtt-client,Apache-2.0,ok,,Apache-2.0
+Apache Software License (http://www.apache.org/licenses/LICENSE-2.0),pypi,taichi,Apache-2.0,ok,,Apache-2.0
+Apache Software License 2.0 (http://www.apache.org/licenses/LICENSE-2.0),pypi,dbt-dremio,Apache-2.0,ok,,Apache-2.0
+Apache Software License v2,pypi,launchable,Apache-2.0,ok,,Apache-2.0
+"Apache Software License, version 2",pypi,pdb-tools,Apache-2.0,ok,,Apache-2.0
+Apache V2.0,pypi,kaldi-python-io,Apache-2.0,ok,,Apache-2.0
+Apache license,pypi,cppclean,Apache-2.0,ok,,Apache-2.0
+Apache or BSD,pypi,py-tlsh,Apache-2.0 OR BSD-3-Clause,ok,,Apache-2.0 OR BSD-3-Clause
+Apache-2.0 AND (Apache-2.0 OR MIT) AND MPL-2.0 AND W3C-20150513 AND Zlib AND LicenseRef-LZMA-SDK-Public-Domain AND CC0-1.0 AND SGI-B-2.0 AND BSD-2-Clause AND MIT,npm,@swf2es/player-hosts,LicenseRef-text,miss,a long SPDX expression read as licence text,Apache-2.0 AND MPL-2.0 AND W3C-20150513 AND Zlib AND LicenseRef-LZMA-SDK-Public-Domain AND CC0-1.0 AND SGI-B-2.0 AND BSD-2-Clause AND MIT
+Apache-2.0 AND GPL-3.0-only,pypi,nvitop,Apache-2.0 AND GPL-3.0-only,ok,,Apache-2.0 AND GPL-3.0-only
+Apache-2.0 License,pypi,texterrors,Apache-2.0,ok,,Apache-2.0
+Apache-2.0 OR BSL-1.0 OR MIT,crates.io,whoami,Apache-2.0 OR BSL-1.0 OR MIT,ok,,Apache-2.0 OR BSL-1.0 OR MIT
+Applitools SDK License,pypi,core-universal,LicenseRef-Applitools-SDK-License,ok,,LicenseRef-Applitools-SDK-License
+BSD Licence,pypi,multiprocessing,BSD-3-Clause,ok,,BSD-3-Clause
+"BSD license (see LICENSE.txt for details), Copyright (c) 2000-2022, ReportLab Inc.",pypi,rl-accel,BSD-3-Clause,ok,,BSD-3-Clause
+"BSD or Apache License, Version 2.0",pypi,pipfile,BSD-3-Clause OR Apache-2.0,ok,,BSD-3-Clause OR Apache-2.0
+BSD-1-Clause,pypi,django-auth-adfs,BSD-1-Clause,ok,,BSD-1-Clause
+BSD-2-Clause or Apache-2.0,pypi,packvers,BSD-2-Clause OR Apache-2.0,ok,,BSD-2-Clause OR Apache-2.0
+BSD-2-Clause-Views,pypi,citeproc-py,BSD-2-Clause-Views,ok,,BSD-2-Clause-Views
+BSD-2-clause,pypi,logging-formatter-anticrlf,BSD-2-Clause,ok,,BSD-2-Clause
+BSD-2-clause OR GPL-2.0-or-later,pypi,fastcluster,BSD-2-Clause OR GPL-2.0-or-later,ok,,BSD-2-Clause OR GPL-2.0-or-later
+BSD-3-Clause AND (SSPL-1.0 OR AGPL-3.0-only) AND (LicenseRef-RSALv2 OR SSPL-1.0 OR AGPL-3.0-only) AND Apache-2.0 AND GPL-3.0-or-later WITH GCC-exception-3.1 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND (BSD-2-Clause OR CC0-1.0) AND MIT AND BSL-1.0,pypi,falkordblite,LicenseRef-text,miss,a long SPDX expression read as licence text,(BSD-3-Clause AND SSPL-1.0 AND LicenseRef-RSALv2 AND Apache-2.0 AND GPL-3.0-or-later WITH GCC-exception-3.1 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND MIT AND BSL-1.0) OR (BSD-3-Clause AND SSPL-1.0 AND LicenseRef-RSALv2 AND Apache-2.0 AND GPL-3.0-or-later WITH GCC-exception-3.1 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND CC0-1.0 AND MIT AND BSL-1.0) OR (BSD-3-Clause AND SSPL-1.0 AND Apache-2.0 AND GPL-3.0-or-later WITH GCC-exception-3.1 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND MIT AND BSL-1.0) OR (BSD-3-Clause AND SSPL-1.0 AND Apache-2.0 AND GPL-3.0-or-later WITH GCC-exception-3.1 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND CC0-1.0 AND MIT AND BSL-1.0) OR (BSD-3-Clause AND SSPL-1.0 AND AGPL-3.0-only AND Apache-2.0 AND GPL-3.0-or-later WITH GCC-exception-3.1 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND MIT AND BSL-1.0) OR (BSD-3-Clause AND SSPL-1.0 AND AGPL-3.0-only AND Apache-2.0 AND GPL-3.0-or-later WITH GCC-exception-3.1 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND CC0-1.0 AND MIT AND BSL-1.0) OR (BSD-3-Clause AND AGPL-3.0-only AND LicenseRef-RSALv2 AND Apache-2.0 AND GPL-3.0-or-later WITH GCC-exception-3.1 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND MIT AND BSL-1.0) OR (BSD-3-Clause AND AGPL-3.0-only AND LicenseRef-RSALv2 AND Apache-2.0 AND GPL-3.0-or-later WITH GCC-exception-3.1 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND CC0-1.0 AND MIT AND BSL-1.0) OR (BSD-3-Clause AND AGPL-3.0-only AND Apache-2.0 AND GPL-3.0-or-later WITH GCC-exception-3.1 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND MIT AND BSL-1.0) OR (BSD-3-Clause AND AGPL-3.0-only AND Apache-2.0 AND GPL-3.0-or-later WITH GCC-exception-3.1 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND CC0-1.0 AND MIT AND BSL-1.0)
+BSD-3-Clause AND Apache-2.0,npm,@ai-ecoverse/wasm-webrtc-audio-processing,BSD-3-Clause AND Apache-2.0,ok,,BSD-3-Clause AND Apache-2.0
+BSD-3-Clause/MIT,crates.io,brotli-decompressor,BSD-3-Clause OR MIT,ok,,BSD-3-Clause OR MIT
+BitTorrent Open Source License,pypi,bencode-py,LicenseRef-BitTorrent-Open-Source-License,ok,,LicenseRef-BitTorrent-Open-Source-License
+Boost Software License,pypi,dlib,BSL-1.0,ok,,BSL-1.0
+BrowserStack Software License Agreement,pypi,browserstack-sdk,Proprietary,ok,,Proprietary
+Business Source License 1.1 (See LICENSE.txt),pypi,arcticdb,BUSL-1.1,ok,,BUSL-1.1
+CC BY-NC-ND,npm,zz-shopify-components,LicenseRef-CC-BY-NC-ND,ok,,LicenseRef-CC-BY-NC-ND
+CC-BY-4.0 OR GPL-3.0-or-later,npm,@networkpro/blog,CC-BY-4.0 OR GPL-3.0-or-later,ok,,CC-BY-4.0 OR GPL-3.0-or-later
+CC0 1.0 Universal (CC0 1.0) Public Domain Dedication,pypi,taxcalc,CC0-1.0,ok,,CC0-1.0
+CC0-1.0 AND (MIT OR Apache-2.0),pypi,swmm-toolkit,(CC0-1.0 AND MIT) OR (CC0-1.0 AND Apache-2.0),ok,,(CC0-1.0 AND MIT) OR (CC0-1.0 AND Apache-2.0)
+CC0-1.0 OR MIT OR Apache-2.0,pypi,covalence,CC0-1.0 OR MIT OR Apache-2.0,ok,,CC0-1.0 OR MIT OR Apache-2.0
+CUSTOM,npm,@transistorsoft/capacitor-background-geolocation,LicenseRef-CUSTOM,ok,,LicenseRef-CUSTOM
+Commercial EdSDK license,npm,@edsdk/file-uploader-server,Proprietary,ok,,Proprietary
+Commercial license. See artifex.com for details.,pypi,pymupdfpro,Proprietary,ok,,Proprietary
+Copyright (c) 2012 (see LICENSE),npm,lockable-storage,LicenseRef-Copyright-2012,ok,,LicenseRef-Copyright-2012
+"Copyright (c) 2014-2017 EPFL-LCAV
+        
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the ""Software""), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+        
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+        
+        THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.",pypi,pyroomacoustics,MIT,ok,,MIT
+"Copyright (c) 2017-2020 Stuart Mumford
+        
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the ""Software""), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+        
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+        
+        THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.",pypi,parfive,MIT,ok,,MIT
+Copyright Contributors to the OpenColorIO Project.,pypi,opencolorio,LicenseRef-Copyright-Contributors-to-the-OpenColorIO-Project,ok,,LicenseRef-Copyright-Contributors-to-the-OpenColorIO-Project
+Copyright Yantra Works 2023,npm,@yantra-core/yantra,LicenseRef-Copyright-Yantra-Works-2023,ok,,LicenseRef-Copyright-Yantra-Works-2023
+"Copyright © 2025 NPC Labs, Inc. All rights reserved.",npm,@b3dotfun/basemint,Proprietary,ok,,Proprietary
+Custom,npm,ammap3,LicenseRef-Custom,ok,,LicenseRef-Custom
+Databricks License,pypi,dbldatagen,LicenseRef-Databricks-License,ok,,LicenseRef-Databricks-License
+EPICS,pypi,epicscorelibs,EPICS,ok,,EPICS
+EULA,npm,@opengis/cms,Proprietary,ok,,Proprietary
+FSL-1.1-ALv2 AND Apache-2.0,pypi,exomem,FSL-1.1-ALv2 AND Apache-2.0,ok,,FSL-1.1-ALv2 AND Apache-2.0
+Free To Use,pypi,pytorch-wavelets,LicenseRef-Free-To-Use,ok,,LicenseRef-Free-To-Use
+FreeBSD License,pypi,django-rest-swagger,BSD-2-Clause,ok,,BSD-2-Clause
+GLP,npm,wordpress-hash-node,LicenseRef-GLP,miss,typo of GPL,LicenseRef-GLP
+GNU,npm,custom-pixi-particles,LicenseRef-GNU,ok,,LicenseRef-GNU
+GNU Affero General Public License,npm,underscore-template-additions,AGPL-3.0-only,ok,,AGPL-3.0-only
+GNU GENERAL PUBLIC LICENSE 3.0,npm,@evershop/evershop,GPL-3.0-only,ok,,GPL-3.0-only
+GNU GPL v2,pypi,hachoir,GPL-2.0-only,ok,,GPL-2.0-only
+GNU GPL v3,pypi,radicale,GPL-3.0-only,ok,,GPL-3.0-only
+"GNU General Public License, version 2 or later",pypi,fpylll,GPL-2.0-or-later,ok,,GPL-2.0-or-later
+GNU LGPL 2.1,pypi,zabbix-api,LGPL-2.1-only,ok,,LGPL-2.1-only
+GNU LGPL v3.0,npm,ya-music,LGPL-3.0-only,ok,,LGPL-3.0-only
+GPL-3 LGPL-3 MIT,pypi,css-html-js-minify,LicenseRef-GPL-3-LGPL-3-MIT,miss,space-separated list GPL-3 LGPL-3 MIT,LicenseRef-GPL-3-LGPL-3-MIT
+GPLv3 License,pypi,pymorphy3-dicts-uk,GPL-3.0-only,ok,,GPL-3.0-only
+ISC AND (Apache-2.0 OR ISC),crates.io,aws-lc-rs,(ISC AND Apache-2.0) OR ISC,ok,,(ISC AND Apache-2.0) OR ISC
+ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0),crates.io,aws-lc-sys,(ISC AND Apache-2.0 AND MIT AND BSD-3-Clause) OR (ISC AND Apache-2.0 AND MIT AND BSD-3-Clause) OR (ISC AND Apache-2.0 AND MIT AND BSD-3-Clause AND MIT-0) OR (ISC AND Apache-2.0 AND MIT AND BSD-3-Clause) OR (ISC AND Apache-2.0 AND MIT AND BSD-3-Clause) OR (ISC AND Apache-2.0 AND MIT AND BSD-3-Clause AND MIT-0) OR (ISC AND Apache-2.0 AND MIT AND BSD-3-Clause) OR (ISC AND Apache-2.0 AND MIT AND BSD-3-Clause) OR (ISC AND Apache-2.0 AND MIT AND BSD-3-Clause AND MIT-0) OR (ISC AND Apache-2.0 AND MIT AND BSD-3-Clause) OR (ISC AND Apache-2.0 AND MIT AND BSD-3-Clause) OR (ISC AND Apache-2.0 AND MIT AND BSD-3-Clause AND MIT-0) OR (ISC AND Apache-2.0 AND MIT AND BSD-3-Clause) OR (ISC AND Apache-2.0 AND MIT AND BSD-3-Clause) OR (ISC AND Apache-2.0 AND MIT AND BSD-3-Clause AND MIT-0) OR (ISC AND Apache-2.0 AND MIT AND BSD-3-Clause) OR (ISC AND Apache-2.0 AND MIT AND BSD-3-Clause) OR (ISC AND Apache-2.0 AND MIT AND BSD-3-Clause AND MIT-0),ok,,(ISC AND Apache-2.0 AND MIT AND BSD-3-Clause) OR (ISC AND Apache-2.0 AND MIT AND BSD-3-Clause AND MIT-0)
+LAGPL,npm,@derhuerst/round-robin-scheduler,LicenseRef-LAGPL,ok,,LicenseRef-LAGPL
+LGPL-2.0-only,pypi,klujax,LGPL-2.0-only,ok,,LGPL-2.0-only
+LGPL-2.0-or-later OR GPL-2.0-or-later,pypi,cobra,LGPL-2.0-or-later,miss,lost the GPL-2.0-or-later option (read as one GNU name),LGPL-2.0-or-later OR GPL-2.0-or-later
+LGPL-2.1-only AND BSD-1-Clause AND BSD-2-Clause AND BSD-3-Clause AND (BSD-3-Clause OR GPL-2.0-only) AND BSD-4.3TAHOE AND IJG AND LGPL-2.0-or-later AND (LGPL-2.1-only OR MPL-1.1) AND LGPL-2.1-or-later AND libpng-2.0 AND libtiff AND MIT AND Zlib,pypi,openslide-bin,LicenseRef-text,miss,a long SPDX expression read as licence text,(LGPL-2.1-only AND BSD-1-Clause AND BSD-2-Clause AND BSD-3-Clause AND BSD-4.3TAHOE AND IJG AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND libpng-2.0 AND libtiff AND MIT AND Zlib) OR (LGPL-2.1-only AND BSD-1-Clause AND BSD-2-Clause AND BSD-3-Clause AND BSD-4.3TAHOE AND IJG AND LGPL-2.0-or-later AND MPL-1.1 AND LGPL-2.1-or-later AND libpng-2.0 AND libtiff AND MIT AND Zlib) OR (LGPL-2.1-only AND BSD-1-Clause AND BSD-2-Clause AND BSD-3-Clause AND GPL-2.0-only AND BSD-4.3TAHOE AND IJG AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND libpng-2.0 AND libtiff AND MIT AND Zlib) OR (LGPL-2.1-only AND BSD-1-Clause AND BSD-2-Clause AND BSD-3-Clause AND GPL-2.0-only AND BSD-4.3TAHOE AND IJG AND LGPL-2.0-or-later AND MPL-1.1 AND LGPL-2.1-or-later AND libpng-2.0 AND libtiff AND MIT AND Zlib)
+LGPL-3.0-or-later OR GPL-2.0-or-later,pypi,pydivert,LGPL-3.0-or-later OR GPL-2.0-or-later,ok,,LGPL-3.0-or-later OR GPL-2.0-or-later
+LICENSE AGREEMENT FOR NVIDIA SOFTWARE DEVELOPMENT KITS,pypi,nvidia-libnvcomp-cu12,Proprietary,ok,,Proprietary
+License :: OSI Approved :: Eclipse Public License 2.0 (EPL-2.0),pypi,mip,EPL-2.0,ok,,EPL-2.0
+License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+),pypi,dbnomics,AGPL-3.0-or-later,ok,,AGPL-3.0-or-later
+License :: OSI Approved :: Python License (CNRI Python License),pypi,py3dns,CNRI-Python,ok,,CNRI-Python
+License :: OSI Approved :: Universal Permissive License (UPL),pypi,ocifs,UPL-1.0,ok,,UPL-1.0
+LicenseRef-BUSL-1.1-HyperI,pypi,hyperi-ci,LicenseRef-BUSL-1.1-HyperI,ok,,LicenseRef-BUSL-1.1-HyperI
+LicenseRef-Esri-MLA,pypi,arcgis,LicenseRef-Esri-MLA,ok,,LicenseRef-Esri-MLA
+LicenseRef-FIT-Protocol-License-Agreement,pypi,garmin-fit-sdk,LicenseRef-FIT-Protocol-License-Agreement,ok,,LicenseRef-FIT-Protocol-License-Agreement
+LicenseRef-FSL-1.1-MIT,pypi,code-coordinator,LicenseRef-FSL-1.1-MIT,ok,,LicenseRef-FSL-1.1-MIT
+LicenseRef-LGPLv3-arxiv,pypi,camb,LicenseRef-LGPLv3-arxiv,ok,,LicenseRef-LGPLv3-arxiv
+LicenseRef-Mailoo-NoModification,npm,@mailoo/blog,LicenseRef-Mailoo-NoModification,ok,,LicenseRef-Mailoo-NoModification
+LicenseRef-Matrice-Proprietary,pypi,matrice-analytics,LicenseRef-Matrice-Proprietary,ok,,LicenseRef-Matrice-Proprietary
+LicenseRef-MinerU-Open-Source-License,pypi,mineru,LicenseRef-MinerU-Open-Source-License,ok,,LicenseRef-MinerU-Open-Source-License
+LicenseRef-Moderne-Source-Available,pypi,openrewrite,LicenseRef-Moderne-Source-Available,ok,,LicenseRef-Moderne-Source-Available
+LicenseRef-Papit-1.0,npm,@papit/confetti,LicenseRef-Papit-1.0,ok,,LicenseRef-Papit-1.0
+LicenseRef-Sf2MidiEnsemble-NonCommercial-1.0,npm,sf2-midi-ensemble,LicenseRef-Sf2MidiEnsemble-NonCommercial-1.0,ok,,LicenseRef-Sf2MidiEnsemble-NonCommercial-1.0
+LicenseRef-jCodeMunch-Dual-Use-1,pypi,jcodemunch-mcp,LicenseRef-jCodeMunch-Dual-Use-1,ok,,LicenseRef-jCodeMunch-Dual-Use-1
+LicenseRef-n8n-enterprise,npm,@n8n_io/license-sdk,LicenseRef-n8n-enterprise,ok,,LicenseRef-n8n-enterprise
+Limited Ecosystem License,npm,@avalabs/svm-module,LicenseRef-Limited-Ecosystem-License,ok,,LicenseRef-Limited-Ecosystem-License
+MINT,npm,d3-force-container,LicenseRef-MINT,ok,,LicenseRef-MINT
+MIT AND Apache-2.0 AND BSD-3-Clause,pypi,docvortex,MIT AND Apache-2.0 AND BSD-3-Clause,ok,,MIT AND Apache-2.0 AND BSD-3-Clause
+MIT AND BSD-2-Clause AND BSD-3-Clause,npm,isf-transitions,MIT AND BSD-2-Clause AND BSD-3-Clause,ok,,MIT AND BSD-2-Clause AND BSD-3-Clause
+MIT AND BSD-3-Clause AND Artistic-1.0-Perl,npm,unidecode-plus,MIT AND BSD-3-Clause AND Artistic-1.0-Perl,ok,,MIT AND BSD-3-Clause AND Artistic-1.0-Perl
+MIT AND BSD-3-Clause AND BSD-2-Clause,pypi,pyhmmer,MIT AND BSD-3-Clause AND BSD-2-Clause,ok,,MIT AND BSD-3-Clause AND BSD-2-Clause
+MIT AND IPA,pypi,matplotlib-fontja,MIT AND IPA,ok,,MIT AND IPA
+MIT AND ISC,pypi,tinyobjloader,MIT AND ISC,ok,,MIT AND ISC
+MIT AND NCSA,pypi,scan-build,MIT AND NCSA,ok,,MIT AND NCSA
+MIT AND ODbL-1.0,npm,geodata-kit-tz,MIT AND ODbL-1.0,ok,,MIT AND ODbL-1.0
+MIT AND Unicode-3.0,npm,@misskey-dev/emoji-data,MIT AND Unicode-3.0,ok,,MIT AND Unicode-3.0
+"MIT License
+
+Copyright (c) 2011-2020, David Cooper <david@dtcooper.com>
+Copyright (c) 2017-2020, Carey Metcalfe <carey@cmetcalfe.ca>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the ""Software""), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.",pypi,fitparse,MIT,ok,,MIT
+"MIT License
+
+Copyright (c) Tweag I/O Limited.
+Some parts are:
+Copyright (c) 2018 Michael Herrmann
+Copyright (c) 2015 Steve Cook
+
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the ""Software""), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.",pypi,fawltydeps,MIT,ok,,MIT
+"MIT License
+        
+        Colormaps in cmcrameri/cm/cmaps:
+        Copyright (c) 2020 Fabio Crameri
+        
+        Python scripts and packaging:
+        Copyright (c) 2020 Callum Rollo
+        
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the ""Software""), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+        
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+        
+        THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.",pypi,cmcrameri,MIT,ok,,MIT
+"MIT License
+        
+        Copyright (c) 2020 Facebook
+        
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the ""Software""), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+        
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+        
+        THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.",pypi,clusterscope,MIT,ok,,MIT
+"MIT License
+        
+        Copyright (c) 2021 European Synchrotron Radiation Facility (ESRF)
+        
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the ""Software""), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+        
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+        
+        THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.",pypi,h5grove,MIT,ok,,MIT
+"MIT License
+        
+        Copyright (c) 2023, Robert Hafner
+        
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the ""Software""), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+        
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+        
+        THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.",pypi,paracelsus,MIT,ok,,MIT
+"MIT License
+        
+        Copyright (c) 2025 the developers of Bambi
+        
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the ""Software""), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+        
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+        
+        THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.",pypi,formulae,MIT,ok,,MIT
+"MIT License
+        
+        Copyright (c) 2025-2025 K0lb3
+        
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the ""Software""), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+        
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+        
+        THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.",pypi,typetreegeneratorapi,MIT,ok,,MIT
+"MIT License
+        
+        Copyright (c) 2026 antfullstack
+        
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the ""Software""), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+        
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+        
+        THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.",pypi,simple-equ,MIT,ok,,MIT
+"MIT License
+         
+         Copyright (c) 2023 Thomas Montaigu
+         
+         Permission is hereby granted, free of charge, to any person obtaining a copy
+         of this software and associated documentation files (the ""Software""), to deal
+         in the Software without restriction, including without limitation the rights
+         to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+         copies of the Software, and to permit persons to whom the Software is
+         furnished to do so, subject to the following conditions:
+         
+         The above copyright notice and this permission notice shall be included in all
+         copies or substantial portions of the Software.
+         
+         THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+         IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+         FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+         AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+         LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+         OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+         SOFTWARE.",pypi,laszip,MIT,ok,,MIT
+"MIT License
+         
+         Copyright (c) 2026 ARC Prize 2026 ARC Prize Foundation
+         
+         Permission is hereby granted, free of charge, to any person obtaining a copy
+         of this software and associated documentation files (the ""Software""), to deal
+         in the Software without restriction, including without limitation the rights
+         to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+         copies of the Software, and to permit persons to whom the Software is
+         furnished to do so, subject to the following conditions:
+         
+         The above copyright notice and this permission notice shall be included in all
+         copies or substantial portions of the Software.
+         
+         THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+         IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+         FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+         AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+         LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+         OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+         SOFTWARE.",pypi,arc-agi,MIT,ok,,MIT
+"MIT License
+         
+         Copyright (c) 2026 ARC Prize Foundation
+         
+         Permission is hereby granted, free of charge, to any person obtaining a copy
+         of this software and associated documentation files (the ""Software""), to deal
+         in the Software without restriction, including without limitation the rights
+         to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+         copies of the Software, and to permit persons to whom the Software is
+         furnished to do so, subject to the following conditions:
+         
+         The above copyright notice and this permission notice shall be included in all
+         copies or substantial portions of the Software.
+         
+         THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+         IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+         FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+         AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+         LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+         OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+         SOFTWARE.",pypi,arcengine,MIT,ok,,MIT
+"MIT License
+         
+         Copyright (c) 2026 Filip Strand
+         
+         Permission is hereby granted, free of charge, to any person obtaining a copy
+         of this software and associated documentation files (the ""Software""), to deal
+         in the Software without restriction, including without limitation the rights
+         to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+         copies of the Software, and to permit persons to whom the Software is
+         furnished to do so, subject to the following conditions:
+         
+         The above copyright notice and this permission notice shall be included in all
+         copies or substantial portions of the Software.
+         
+         THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+         IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+         FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+         AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+         LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+         OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+         SOFTWARE.",pypi,mflux,MIT,ok,,MIT
+"MIT License
+	
+	Copyright (c) 2022 Kevin Heavey
+	
+	Permission is hereby granted, free of charge, to any person obtaining a copy
+	of this software and associated documentation files (the ""Software""), to deal
+	in the Software without restriction, including without limitation the rights
+	to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+	copies of the Software, and to permit persons to whom the Software is
+	furnished to do so, subject to the following conditions:
+	
+	The above copyright notice and this permission notice shall be included in all
+	copies or substantial portions of the Software.
+	
+	THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+	IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+	FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+	AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+	LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+	OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+	SOFTWARE.",pypi,pyheck,MIT,ok,,MIT
+"MIT License  Copyright (c) 2025 Lumina AI INC  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the ""Software""), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:  The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.  THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",pypi,chunkr-ai,MIT,ok,,MIT
+"MIT License  Copyright (c) 2025 Ryan Morshead <ryan.morshead@gmail.com>  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the ""Software""), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:  The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.  THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",pypi,hatch-build-scripts,MIT,ok,,MIT
+MIT X11,pypi,labjack-ljm,MIT,ok,,MIT
+MIT and LGPL,npm,osm-pbf-parser,MIT AND LGPL-3.0-only,ok,,MIT AND LGPL-3.0-only
+MIT or Apache-2.0,pypi,snowpipe-streaming,MIT OR Apache-2.0,ok,,MIT OR Apache-2.0
+MIT-LICENSE,pypi,mdxpy,MIT,ok,,MIT
+Modified BSD License,pypi,panda3d,BSD-3-Clause,ok,,BSD-3-Clause
+NONE,npm,@vizzly/api-client,NONE,ok,,NONE
+New Relic proprietary,npm,@newrelic/publish-sourcemap,Proprietary,ok,,Proprietary
+Not yet,npm,imageeditorsdk,LicenseRef-Not-yet,miss,NONE ('Not yet'),LicenseRef-Not-yet
+OFL-1.1 AND MIT,npm,weather-icons-lite,OFL-1.1 AND MIT,ok,,OFL-1.1 AND MIT
+OSS,npm,generaluser,LicenseRef-OSS,ok,,LicenseRef-OSS
+"OpenSource, BSD-style",pypi,opentype-sanitizer,LicenseRef-OpenSource-BSD-style,ok,,LicenseRef-OpenSource-BSD-style
+PROPRIETARY,npm,hedgequantx,Proprietary,ok,,Proprietary
+PSF2,pypi,windows-curses,PSF-2.0,ok,,PSF-2.0
+Platform License,npm,facebook-nodejs-business-sdk,LicenseRef-Platform-License,ok,,LicenseRef-Platform-License
+PolyForm-Shield-1.0.0,npm,@zaisma/physics,LicenseRef-PolyForm-Shield-1.0.0,ok,,LicenseRef-PolyForm-Shield-1.0.0
+Private,npm,@per_moeller/tcx-realtime-client,LicenseRef-Private,ok,,LicenseRef-Private
+Prosperity License & Patron License (https://lygia.xyz/license),npm,lygia,LicenseRef-Prosperity-License-Patron-License,ok,,LicenseRef-Prosperity-License-Patron-License
+PubNub Software Development Kit License,pypi,pubnub,LicenseRef-PubNub-Software-Development-Kit-License,ok,,LicenseRef-PubNub-Software-Development-Kit-License
+Python 2.0,pypi,pycifrw,Python-2.0,ok,,Python-2.0
+Python style,pypi,pyldap,LicenseRef-Python-style,ok,,LicenseRef-Python-style
+SAX-PD,npm,pg-template-tag,SAX-PD,ok,,SAX-PD
+SEE LICENSE FILE,pypi,hud-sdk,NONE,miss,"custom, not NONE",LicenseRef-see-license
+SEE LICENSE IN <http://www.anychart.com/buy>,npm,anychart,LicenseRef-see-license,ok,,LicenseRef-see-license
+SEE LICENSE IN BIDTRY_TEAM_SOURCE.txt,npm,bidtry-accessibility-improve,LicenseRef-see-license,ok,,LicenseRef-see-license
+SEE LICENSE IN CITRIX_READY_PARTNER_DEVELOPER_MATERIALS_REDISTRIBUTION_LICENSE_AGREEMENT.txt,npm,@citrix/ucsdk,LicenseRef-see-license,ok,,LicenseRef-see-license
+SEE LICENSE IN FILE,npm,2gis-maps,LicenseRef-see-license,ok,,LicenseRef-see-license
+SEE LICENSE IN LICENSE FILE,npm,rembg-webgpu,LicenseRef-see-license,ok,,LicenseRef-see-license
+SEE LICENSE IN THIRD_PARTY_NOTICES.txt,npm,@xochi/widget,LicenseRef-see-license,ok,,LicenseRef-see-license
+SEE LICENSE IN https://github.com/thegetty/quire/blob/main/LICENSE,npm,@thegetty/quire-11ty,LicenseRef-see-license,ok,,LicenseRef-see-license
+SEE LICENSE IN licenses/README.md,npm,envio,LicenseRef-see-license,ok,,LicenseRef-see-license
+SEE LICENSE IN proprietary,npm,@wyscout/video-player,LicenseRef-see-license,ok,,LicenseRef-see-license
+SEE LICENSE.md,npm,@esri/calcite-ui-icons,LicenseRef-see-license,ok,,LicenseRef-see-license
+"SPDX-License-Identifier: Apache-2.0
+        
+        See /LICENSE at repository root for full license text.",pypi,sigil-sdk,LicenseRef-text,miss,Apache-2.0 (SPDX-License-Identifier inside a notice),Apache-2.0
+See LICENSE.md file,npm,@appmetrica/react-native-analytics,LicenseRef-see-license,ok,,LicenseRef-see-license
+See in LICENSE file,npm,@millicast/sdk,LicenseRef-see-license,ok,,LicenseRef-see-license
+Simplified BSD license,pypi,gtsam,BSD-2-Clause,ok,,BSD-2-Clause
+Superblocks Community Software License,npm,@superblocksteam/workspace-sync,LicenseRef-Superblocks-Community-Software-License,ok,,LicenseRef-Superblocks-Community-Software-License
+Tencent,pypi,qq-botpy,LicenseRef-Tencent,ok,,LicenseRef-Tencent
+"The Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt)",npm,mailinator-client,Apache-2.0,ok,,Apache-2.0
+"The MIT License (MIT)
+        
+        Copyright (c) 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023 Tim Mahrt
+        
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the ""Software""), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+        
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+        
+        THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.",pypi,praatio,MIT,ok,,MIT
+"The MIT License (MIT)
+        
+        Copyright (c) 2016 Emil Stenström
+        
+        Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the ""Software""), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+        
+        The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+        
+        THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",pypi,conllu,MIT,ok,,MIT
+"The MIT License (MIT)
+        
+        Copyright (c) 2021 Hernan Rey
+        
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the ""Software""), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+        
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+        
+        THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.",pypi,behavex,MIT,ok,,MIT
+"The MIT License (MIT)
+        
+        Copyright (c) Protect AI. All rights reserved.
+        
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the ""Software""), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+        
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+        
+        THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.",pypi,llm-guard,MIT,ok,,MIT
+The MIT license,pypi,pymzml,MIT,ok,,MIT
+The Unlicense,pypi,pangres,Unlicense,ok,,Unlicense
+"This is free and unencumbered software released into the public domain.
+         
+         Anyone is free to copy, modify, publish, use, compile, sell, or
+         distribute this software, either in source code form or as a compiled
+         binary, for any purpose, commercial or non-commercial, and by any
+         means.
+         
+         In jurisdictions that recognize copyright laws, the author or authors
+         of this software dedicate any and all copyright interest in the
+         software to the public domain. We make this dedication for the benefit
+         of the public at large and to the detriment of our heirs and
+         successors. We intend this dedication to be an overt act of
+         relinquishment in perpetuity of all present and future rights to this
+         software under copyright law.
+         
+         THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND,
+         EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+         MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+         IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+         OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+         ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+         OTHER DEALINGS IN THE SOFTWARE.
+         
+         For more information, please refer to <http://unlicense.org/>",pypi,python-osc,Unlicense,ok,,Unlicense
+ThoughtSpot Development Tools End User License Agreement,npm,@thoughtspot/visual-embed-sdk,Proprietary,ok,,Proprietary
+UPL,npm,@oracle/oci-ai-speech-realtime-web,LicenseRef-UPL,miss,UPL-1.0 (only one version exists),UPL-1.0
+VSL,pypi,volatility3,LicenseRef-VSL,ok,,VSL-1.0
+VideoHub,npm,@tremorvideo/kitkat,LicenseRef-VideoHub,ok,,LicenseRef-VideoHub
+WOG,npm,react-native-native-video-player,LicenseRef-WOG,ok,,LicenseRef-WOG
+Zlib AND MIT AND BSD-2-Clause AND BSD-3-Clause AND PSF-2.0,pypi,arize-phoenix-sqlean,Zlib AND MIT AND BSD-2-Clause AND BSD-3-Clause AND PSF-2.0,ok,,Zlib AND MIT AND BSD-2-Clause AND BSD-3-Clause AND PSF-2.0
+apache,npm,localcookies,Apache-2.0,ok,,Apache-2.0
+apache-2.0 AND bsd-simplified,pypi,extractcode-libarchive,Apache-2.0 AND BSD-2-Clause,ok,,Apache-2.0 AND BSD-2-Clause
+apache-2.0 AND bsd-simplified-darwin AND (bsd-simplified AND public-domain AND bsd-new AND isc AND (bsd-new OR gpl-1.0-plus) AND bsd-original),pypi,typecode-libmagic,(Apache-2.0 AND LicenseRef-bsd-simplified-darwin AND BSD-2-Clause AND Unlicense AND BSD-3-Clause AND ISC AND BSD-4-Clause) OR (Apache-2.0 AND LicenseRef-bsd-simplified-darwin AND BSD-2-Clause AND Unlicense AND BSD-3-Clause AND ISC AND LicenseRef-gpl-1.0-plus AND BSD-4-Clause),miss,"ScanCode keys: gpl-1.0-plus = GPL-1.0-or-later, bsd-simplified-darwin",(Apache-2.0 AND LicenseRef-bsd-simplified-darwin AND BSD-2-Clause AND Unlicense AND BSD-3-Clause AND ISC AND BSD-4-Clause) OR (Apache-2.0 AND LicenseRef-bsd-simplified-darwin AND BSD-2-Clause AND Unlicense AND BSD-3-Clause AND ISC AND GPL-1.0-or-later AND BSD-4-Clause)
+apache-2.0 AND lgpl-2.1 and unrar and brian-gladman-3-clause,pypi,extractcode-7z,Apache-2.0 AND LGPL-2.1-only AND UnRAR AND Brian-Gladman-3-Clause,ok,,Apache-2.0 AND LGPL-2.1-only AND UnRAR AND Brian-Gladman-3-Clause
+bsd-3-clause,pypi,pygnmi,BSD-3-Clause,ok,,BSD-3-Clause
+cc-by-4.0,npm,@api-client/har,CC-BY-4.0,ok,,CC-BY-4.0
+http://www.gnu.org/licenses/gpl.html,pypi,pyrtf3,GPL-3.0-only,ok,,GPL-3.0-only
+http://www.venkatraman.co.in/buy/,npm,malphascharts,LicenseRef-http-www.venkatraman.co.in-buy,ok,,LicenseRef-http-www.venkatraman.co.in-buy
+https://about.aspose.com/legal/eula/,pypi,aspose-slides,Proprietary,ok,,Proprietary
+https://bot18.net/licensing,npm,bot18,LicenseRef-https-bot18.net-licensing,ok,,LicenseRef-https-bot18.net-licensing
+https://company.aspose.com/legal/eula,pypi,aspose-cad,Proprietary,ok,,Proprietary
+https://flowplayer.com/commercial-license,npm,@flowplayer/player,Proprietary,ok,,Proprietary
+https://fontawesome.com/license/free,pypi,fontawesomefree,LicenseRef-https-fontawesome.com-license-free,ok,,LicenseRef-https-fontawesome.com-license-free
+https://github.com/docknetwork/wallet-sdk/LICENSE,npm,@docknetwork/wallet-sdk-wasm,LicenseRef-https-github.com-docknetwork-wallet-sdk-LICENSE,ok,,LicenseRef-https-github.com-docknetwork-wallet-sdk-LICENSE
+https://github.com/themesberg/volt-bootstrap-5-dashboard/blob/master/LICENSE.md,npm,@themesberg/volt-bootstrap-5-dashboard,LicenseRef-https-github.com-themesberg-volt-bootstrap-5-dashboard-blob,ok,,LicenseRef-https-github.com-themesberg-volt-bootstrap-5-dashboard-blob
+https://opensource.org/license/mit/,pypi,gptcache,MIT,ok,,MIT
+https://opensource.org/licenses/Apache-2.0,pypi,clvm,Apache-2.0,ok,,Apache-2.0
+https://raw.githubusercontent.com/skhemata/skhemata-blog/master/LICENSE,npm,@skhemata/skhemata-blog,LicenseRef-https-raw.githubusercontent.com-skhemata-skhemata-blog-maste,ok,,LicenseRef-https-raw.githubusercontent.com-skhemata-skhemata-blog-maste
+https://use.partbot.ui/eula,npm,@cartbot/shipping-calculator,Proprietary,ok,,Proprietary
+jscharting.com/store/,npm,jscharting,LicenseRef-jscharting.com-store,ok,,LicenseRef-jscharting.com-store
+lGPLv3,pypi,spiffworkflow,LGPL-3.0-only,ok,,LGPL-3.0-only
+license.md,npm,magcore-app-weather,LicenseRef-file,ok,,LicenseRef-file
+license.txt,npm,realchart,LicenseRef-file,ok,,LicenseRef-file
+new BSD,pypi,scikit-learn-extra,BSD-3-Clause,ok,,BSD-3-Clause
+other,npm,box2dweb,NONE,ok,,NONE
+rights.institute/PROSPER,npm,qwksearch-api-client,LicenseRef-rights.institute-PROSPER,ok,,LicenseRef-rights.institute-PROSPER
+rights.institute/prosper,npm,investing,LicenseRef-rights.institute-prosper,ok,,LicenseRef-rights.institute-prosper
+zlib/php,pypi,timelib,LicenseRef-zlib-php,ok,,LicenseRef-zlib-php
+zonebond,npm,fast-service-worker,LicenseRef-zonebond,ok,,LicenseRef-zonebond
+© Kolo,pypi,kolo,LicenseRef-Kolo,ok,,LicenseRef-Kolo
