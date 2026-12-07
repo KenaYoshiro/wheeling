@@ -47,6 +47,7 @@ class Source(StrEnum):
     GITHUB = "github"
     PYPI = "pypi"
     NPM = "npm"
+    CRATES = "crates"
 
 
 class Candidate(BaseModel):

@@ -40,7 +40,7 @@ def _names(items: list[str]) -> str:
 
 
 def _dependency_reasons(deps: DependencyCheck, version: str | None, target_license: str,
-                        rules: LicenseRules = NO_RULES) -> tuple[bool, list[str]]:
+                        rules: LicenseRules = NO_RULES, source: Source | None = None) -> tuple[bool, list[str]]:
     """(blocked, reasons): blocked when a dependency's licence doesn't let your project depend on it,
     or your policy rules it out."""
     blocking, banned, unknown = [], [], []
@@ -62,7 +62,9 @@ def _dependency_reasons(deps: DependencyCheck, version: str | None, target_licen
         one = len(unknown) == 1
         reasons.append(f"No recognised licence for {len(unknown)} dependenc{'y' if one else 'ies'} "
                        f"({_names(unknown)}); check {'it' if one else 'them'} before you ship.")
-    if deps.source == "registry":
+    if deps.source == "registry" and source == Source.CRATES:
+        reasons.append("Only the direct dependencies crates.io lists were checked; their own dependencies weren't.")
+    elif deps.source == "registry":
         reasons.append("Only direct dependencies were checked: deps.dev has no dependency tree for this package.")
     elif deps.source == "repository":
         reasons.append(f"Only the direct dependencies in its {deps.manifest} were checked; their own "
@@ -113,7 +115,8 @@ def evaluate_candidate(c: Candidate, stack: str, target_license: str,
         mode = M.DO_NOT_USE if c.source != Source.GITHUB else M.REFERENCE
 
     if dependencies is not None:
-        blocked, notes = _dependency_reasons(dependencies, c.latest_version, target_license, policy.rules)
+        blocked, notes = _dependency_reasons(dependencies, c.latest_version, target_license, policy.rules,
+                                            c.source)
         reasons += notes
         if blocked and mode in (M.DEPEND, M.VENDOR):
             mode = M.REFERENCE

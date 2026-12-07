@@ -32,7 +32,8 @@ Short checklist. For the detailed plan to 1.0 (tasks, acceptance criteria, effor
 - [x] More decomposers (OpenAI-compatible, local models via Ollama)
 
 ## v0.3: More ecosystems
-- [ ] More sources: crates.io, Go modules, Maven Central, GitLab, Codeberg
+- [x] crates.io (Rust)
+- [ ] More sources: Go modules, Maven Central, GitLab, Codeberg
 
 ## v0.4: Integrate
 - [ ] Generate a project skeleton with chosen dependencies

@@ -3,8 +3,8 @@
 ```
 ┌────────────┐   Decomposition   ┌──────────┐  Candidate[]  ┌──────────────────────┐  Evaluation[]  ┌────────┐
 │ decompose  │ ────────────────► │  search  │ ────────────► │ licence + trust +    │ ─────────────► │ plan   │──► BuildPlan
-│ (LLM/file) │                   │ (GH/PyPI │               │ reuse-mode scoring   │                │ +cross │    (.json/.md)
-└────────────┘                   │  /npm)   │               └──────────────────────┘                │ licence│
+│ (LLM/file) │                   │ (GH/PyPI/│               │ reuse-mode scoring   │                │ +cross │    (.json/.md)
+└────────────┘                   │npm/crate)│               └──────────────────────┘                │ licence│
                                  └──────────┘                                                       └────────┘
 ```
 
@@ -12,11 +12,11 @@
 |---|---|---|
 | 0. Policy | `policy.py` | `wheeling.toml` → `Policy` (licence rules for stage 3a and 5, health minimums for 3b) |
 | 1. Decompose | `decompose.py` | idea + stack → `Decomposition` (list of `Component`), via Claude, an OpenAI-compatible API, or a YAML file |
-| 2. Search | `search/` | `Component` → `Candidate[]` (one provider per source) |
+| 2. Search | `search/` | `Component` → `Candidate[]` (one provider per source: GitHub, PyPI, npm, crates.io) |
 | 3a. Licence | `licenses/` | licence string + your licence → `LicenseVerdict` (allowed modes, obligations, warnings) |
 | 3b. Trust | `trust.py` | `Candidate` (+ its repository's data, when looked up) → `TrustReport` (score 0–1, status: active / slow / finished / stale / archived, flags) |
 | 4. Reuse mode | `reuse.py` | candidate + verdicts → `Evaluation` (mode + score) |
-| 4b. Verify | `licenses/repo.py`, `advisories.py`, `dependencies.py` | would-be pick → re-evaluated with its repository's LICENSE file (GitHub), known vulnerabilities in its latest version (OSV.dev) and the licences of its dependency tree (deps.dev) |
+| 4b. Verify | `licenses/repo.py`, `advisories.py`, `dependencies.py` | would-be pick → re-evaluated with its repository's LICENSE file (GitHub), known vulnerabilities in its latest version (OSV.dev) and the licences of its dependency tree (deps.dev; crates.io's dependency list for Rust) |
 | 5. Plan | `pipeline.py` | evaluations → `ComponentPlan` per component, cross-licence check → `BuildPlan` |
 | Output | `report.py`, `cli.py`, `mcp_server.py` | `BuildPlan` → Markdown / JSON / MCP |
 | Notices | `notices.py` | `BuildPlan` → THIRD_PARTY_NOTICES.md (licence, copyright and NOTICE files of picks and dependencies) |
