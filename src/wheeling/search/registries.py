@@ -23,7 +23,10 @@ log = logging.getLogger(__name__)
 def _dt(s: str | None) -> datetime | None:
     if not s:
         return None
-    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+    try:
+        return datetime.fromisoformat(s.replace("Z", "+00:00"))
+    except (ValueError, AttributeError):
+        return None
 
 
 class PyPISearch:
@@ -46,11 +49,12 @@ class PyPISearch:
                 log.info("Suggested PyPI package %r does not exist; dropped", name)
                 return None
             r.raise_for_status()
-        except httpx.HTTPError as e:
+            data = r.json()
+            info = data["info"]
+        except (httpx.HTTPError, ValueError, KeyError, TypeError) as e:
             log.warning("PyPI lookup failed for %s: %s", name, e)
             return None
-        info = r.json()["info"]
-        urls = r.json().get("urls") or []
+        urls = data.get("urls") or []
         released = _dt(urls[0]["upload_time_iso_8601"]) if urls else None
         lic = info.get("license_expression") or _license_from_info(info)
         project_urls = info.get("project_urls") or {}
@@ -93,11 +97,11 @@ class NpmSearch:
             r = await self.client.get("https://registry.npmjs.org/-/v1/search",
                                       params={"text": query_terms(component), "size": limit})
             r.raise_for_status()
-        except httpx.HTTPError as e:
+            pkgs = [o["package"] for o in r.json().get("objects", [])
+                    if isinstance(o.get("package"), dict) and o["package"].get("name")]
+        except (httpx.HTTPError, ValueError, KeyError, TypeError) as e:
             log.warning("npm search failed for %s: %s", component.id, e)
             return []
-        objs = r.json().get("objects", [])
-        pkgs = [o["package"] for o in objs]
         # Suggested names go first (verified against the registry), then search hits.
         found = {p["name"] for p in pkgs}
         suggested = await asyncio.gather(*(self._lookup(n) for n in component.suggested_packages[:limit]
@@ -128,7 +132,8 @@ class NpmSearch:
             t = await self.client.get(f"https://registry.npmjs.org/{name}",
                                       headers={"Accept": "application/vnd.npm.install-v1+json"})
             modified = t.json().get("modified") if t.status_code == 200 else None
-        except (httpx.HTTPError, ValueError) as e:
+            name = meta["name"]
+        except (httpx.HTTPError, ValueError, KeyError, TypeError) as e:
             log.warning("npm lookup failed for %s: %s", name, e)
             return None
         repo = meta.get("repository")
@@ -138,7 +143,7 @@ class NpmSearch:
         lic = meta.get("license")
         if isinstance(lic, dict):  # legacy {"type": "MIT"}
             lic = lic.get("type")
-        return {"name": meta["name"], "description": meta.get("description"), "license": lic,
+        return {"name": name, "description": meta.get("description"), "license": lic,
                 "version": meta.get("version"), "date": modified,
                 "links": {"repository": repo_url, "npm": f"https://www.npmjs.com/package/{name}"}}
 

@@ -1,0 +1,11 @@
+{
+  "info": {
+    "name": "PyJWT", "version": "2.10.1", "summary": "JSON Web Token implementation in Python",
+    "license": "MIT", "license_expression": null,
+    "classifiers": ["License :: OSI Approved :: MIT License", "Programming Language :: Python :: 3"],
+    "project_urls": {"Homepage": "https://github.com/jpadilla/pyjwt", "Source": "https://github.com/jpadilla/pyjwt"}
+  },
+  "urls": [
+    {"filename": "PyJWT-2.10.1-py3-none-any.whl", "upload_time_iso_8601": "2026-10-02T18:39:41.000000Z"}
+  ]
+}

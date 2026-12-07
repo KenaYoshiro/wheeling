@@ -1,0 +1,11 @@
+{
+  "objects": [
+    {"package": {"name": "pdfkit", "version": "0.17.2", "description": "A PDF generation library for Node.js",
+                 "license": "MIT", "date": "2026-08-14T12:00:00.000Z",
+                 "links": {"npm": "https://www.npmjs.com/package/pdfkit", "repository": "https://github.com/foliojs/pdfkit"}}},
+    {"package": {"name": "pdf-lib", "version": "1.17.1", "description": "Create and modify PDF files",
+                 "license": "MIT", "date": "2021-11-06T00:00:00.000Z",
+                 "links": {"npm": "https://www.npmjs.com/package/pdf-lib"}}}
+  ],
+  "total": 2
+}
