@@ -17,7 +17,10 @@ add tests that call real APIs.
 ## Good first contributions
 
 - **Licence aliases**: found a licence string wheeling gets wrong? Add it to `_ALIASES` in
-  `src/wheeling/licenses/spdx.py` with a test in `tests/test_licenses.py`.
+  `src/wheeling/licenses/spdx.py` with a test in `tests/test_licenses.py`. Run
+  `python tests/test_license_dataset.py` to see what the normaliser still gets wrong on real
+  strings, and raise the baseline in that test when you improve it. To add a string to the
+  dataset, see [benchmark/licenses/README.md](benchmark/licenses/README.md).
 - **Search providers**: crates.io, Go, Maven, GitLab, Codeberg (see `search/base.py`).
 - **Benchmark ideas**: add realistic project ideas to `benchmark/ideas.yaml`.
 

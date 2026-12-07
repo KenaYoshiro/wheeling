@@ -17,5 +17,5 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: pip install -e ".[dev]"
-      - run: ruff check src tests
+      - run: ruff check src tests benchmark
       - run: pytest -q --cov --cov-report=term --cov-fail-under=80

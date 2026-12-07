@@ -130,8 +130,8 @@ async def one(client, system, name, latencies, sem):
 async def main() -> None:
     latencies: list[float] = []
     sem = asyncio.Semaphore(8)
-    async with httpx.AsyncClient(timeout=30, follow_redirects=True,
-                                 headers={"User-Agent": "wheeling-spike (+https://github.com/KenaYoshiro/wheeling)"}) as c:
+    ua = {"User-Agent": "wheeling-spike (+https://github.com/KenaYoshiro/wheeling)"}
+    async with httpx.AsyncClient(timeout=30, follow_redirects=True, headers=ua) as c:
         rows = await asyncio.gather(*([one(c, "pypi", n, latencies, sem) for n in PYPI] +
                                       [one(c, "npm", n, latencies, sem) for n in NPM]))
     (HERE / "deps_dev_results.json").write_text(json.dumps(rows, indent=2))
