@@ -1,0 +1,23 @@
+{
+  "total_count": 3,
+  "incomplete_results": false,
+  "items": [
+    {
+      "id": 1, "full_name": "Kozea/WeasyPrint", "html_url": "https://github.com/Kozea/WeasyPrint",
+      "description": "The awesome document factory", "stargazers_count": 7900,
+      "pushed_at": "2026-11-28T09:12:44Z", "archived": false, "fork": false,
+      "license": {"key": "bsd-3-clause", "name": "BSD 3-Clause \"New\" or \"Revised\" License", "spdx_id": "BSD-3-Clause"}
+    },
+    {
+      "id": 2, "full_name": "someone/pdf-thing", "html_url": "https://github.com/someone/pdf-thing",
+      "description": null, "stargazers_count": 120,
+      "pushed_at": "2025-02-01T00:00:00Z", "archived": false, "fork": false,
+      "license": {"key": "other", "name": "Other", "spdx_id": "NOASSERTION"}
+    },
+    {
+      "id": 3, "full_name": "nolicense/pdfgen", "html_url": "https://github.com/nolicense/pdfgen",
+      "description": "PDF generator", "stargazers_count": 45,
+      "pushed_at": null, "archived": false, "fork": false, "license": null
+    }
+  ]
+}

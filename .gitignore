@@ -11,3 +11,5 @@ build/
 wheeling-plan.md
 wheeling-plan.json
 benchmark/results.json
+.coverage
+coverage.xml

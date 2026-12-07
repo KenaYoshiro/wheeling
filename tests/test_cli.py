@@ -1,0 +1,83 @@
+"""CLI commands, with the pipeline faked so nothing touches the network."""
+
+import json
+from pathlib import Path
+
+import pytest
+from typer.testing import CliRunner
+
+from wheeling import __version__, cli
+from wheeling.pipeline import build_plan
+
+runner = CliRunner()
+EXAMPLE = Path(__file__).parent.parent / "examples" / "invoicing-saas.yaml"
+
+
+class EmptyProvider:
+    name = "empty"
+
+    async def search(self, component, stack, limit=5):
+        return []
+
+
+@pytest.fixture
+def offline_plan(monkeypatch):
+    """Run the real pipeline with a provider that finds nothing."""
+    seen = {}
+
+    async def fake_build_plan(d, target_license="MIT", limit=5, use_cache=True, **kw):
+        seen.update(license=target_license, limit=limit, use_cache=use_cache, components=len(d.components))
+        return await build_plan(d, target_license, providers=[EmptyProvider()], limit=limit)
+
+    monkeypatch.setattr(cli, "build_plan", fake_build_plan)
+    return seen
+
+
+def test_version():
+    r = runner.invoke(cli.app, ["version"])
+    assert r.exit_code == 0 and r.stdout.strip() == __version__
+
+
+def test_plan_from_components_file(tmp_path, offline_plan):
+    out = tmp_path / "plan"
+    r = runner.invoke(cli.app, ["plan", "--components", str(EXAMPLE), "--license", "Apache-2.0",
+                                "--out", str(out), "--no-cache", "--limit", "2"])
+    assert r.exit_code == 0, r.output
+    assert offline_plan == {"license": "Apache-2.0", "limit": 2, "use_cache": False,
+                            "components": offline_plan["components"]}
+    assert offline_plan["components"] > 0
+    data = json.loads(out.with_suffix(".json").read_text())
+    assert data["target_license"] == "Apache-2.0"
+    assert out.with_suffix(".md").exists()
+    assert "0 licence conflict(s)" in r.output
+
+
+def test_plan_needs_idea_or_components():
+    r = runner.invoke(cli.app, ["plan"])
+    assert r.exit_code != 0
+
+
+def test_license_check():
+    r = runner.invoke(cli.app, ["license", "check", "GPL-3.0", "--target", "MIT"])
+    assert r.exit_code == 0
+    verdict = json.loads(r.stdout)
+    assert verdict["category"] == "strong-copyleft"
+    assert "depend" not in verdict["allowed_modes"]
+
+
+def test_license_compat_conflict_exits_2():
+    r = runner.invoke(cli.app, ["license", "compat", "Apache-2.0", "GPL-2.0-only", "--target", "GPL-2.0-only"])
+    assert r.exit_code == 2
+
+
+def test_license_compat_ok():
+    r = runner.invoke(cli.app, ["license", "compat", "MIT", "BSD-3-Clause", "--target", "MIT"])
+    assert r.exit_code == 0 and "No conflicts" in r.stdout
+
+
+def test_cache_path_and_clear(tmp_path, monkeypatch):
+    monkeypatch.setenv("WHEELING_CACHE_DIR", str(tmp_path / "c"))
+    r = runner.invoke(cli.app, ["cache", "path"])
+    assert r.stdout.strip() == str(tmp_path / "c" / "http.sqlite")
+    r = runner.invoke(cli.app, ["cache", "clear"])
+    assert r.exit_code == 0 and "Removed 0 cached response(s)" in r.stdout

@@ -17,6 +17,9 @@ app = typer.Typer(help="Find open source to reuse before your AI agent writes it
                   no_args_is_help=True)
 lic_app = typer.Typer(help="Licence checks.", no_args_is_help=True)
 app.add_typer(lic_app, name="license")
+cache_app = typer.Typer(help="HTTP cache (responses kept for 24 h; WHEELING_NO_CACHE=1 turns it off).",
+                        no_args_is_help=True)
+app.add_typer(cache_app, name="cache")
 
 
 @app.callback()
@@ -52,6 +55,7 @@ def plan(
                                               help="YAML/JSON component list; skips the LLM"),
     out: Path = typer.Option(Path("wheeling-plan"), "--out", "-o", help="Output path without extension"),
     limit: int = typer.Option(5, help="Candidates per provider per component"),
+    no_cache: bool = typer.Option(False, "--no-cache", help="Skip the on-disk HTTP cache for this run"),
 ) -> None:
     """Build a reuse plan: components, vetted picks, licence check, what's left to write."""
     if components:
@@ -63,7 +67,7 @@ def plan(
         raise typer.BadParameter("Give an idea or --components FILE")
 
     typer.echo(f"Searching for {len(d.components)} components…", err=True)
-    result = asyncio.run(build_plan(d, target_license=license, limit=limit))
+    result = asyncio.run(build_plan(d, target_license=license, limit=limit, use_cache=not no_cache))
     out.with_suffix(".json").write_text(result.model_dump_json(indent=2))
     out.with_suffix(".md").write_text(to_markdown(result))
     errors = sum(1 for i in result.compatibility if i.severity == "error")
@@ -86,6 +90,25 @@ def license_compat(licenses: list[str] = typer.Argument(..., help="Licences of t
     issues = check_combination([(lic, lic) for lic in licenses], target)
     typer.echo(json.dumps([i.model_dump() for i in issues], indent=2) if issues else "✅ No conflicts found.")
     raise typer.Exit(code=2 if any(i.severity == "error" for i in issues) else 0)
+
+
+@cache_app.command("clear")
+def cache_clear() -> None:
+    """Delete every cached HTTP response."""
+    from wheeling.cache import HttpCache
+
+    cache = HttpCache()
+    n = cache.clear()
+    cache.close()
+    typer.echo(f"Removed {n} cached response(s) from {cache.path}")
+
+
+@cache_app.command("path")
+def cache_path() -> None:
+    """Print where the HTTP cache is stored."""
+    from wheeling.cache import default_cache_path
+
+    typer.echo(default_cache_path())
 
 
 @app.command()

@@ -1,0 +1,173 @@
+"""PyPI and npm providers against recorded responses (respx; no network)."""
+
+import httpx
+import pytest
+
+from wheeling.models import Component, Source
+from wheeling.search.registries import NpmSearch, PyPISearch, _license_from_info
+
+
+def comp(suggested=(), keywords=("pdf",)):
+    return Component(id="c", name="Component", description="d", keywords=list(keywords),
+                     suggested_packages=list(suggested))
+
+
+async def run(provider_cls, component, stack, limit=5):
+    async with httpx.AsyncClient() as client:
+        return await provider_cls(client).search(component, stack, limit)
+
+
+# --------------------------------------------------------------------------- #
+# PyPI
+# --------------------------------------------------------------------------- #
+@pytest.fixture
+def pypistats(respx_mock):
+    return respx_mock.get(host="pypistats.org").respond(200, json={"data": {"last_month": 98_000_000}})
+
+
+async def test_pypi_verifies_suggested_package(respx_mock, recorded, pypistats):
+    respx_mock.get("https://pypi.org/pypi/pyjwt/json").respond(200, json=recorded("pypi_pyjwt.json"))
+    [c] = await run(PyPISearch, comp(["pyjwt"]), "python")
+
+    assert c.source == Source.PYPI and c.is_package
+    assert c.name == "PyJWT" and c.latest_version == "2.10.1"
+    assert c.license_raw == "MIT"
+    assert c.url == "https://github.com/jpadilla/pyjwt"
+    assert c.monthly_downloads == 98_000_000
+    assert c.last_activity.year == 2026
+
+
+async def test_pypi_drops_invented_names(respx_mock, recorded, pypistats):
+    respx_mock.get("https://pypi.org/pypi/pyjwt/json").respond(200, json=recorded("pypi_pyjwt.json"))
+    respx_mock.get("https://pypi.org/pypi/jwt-magic-helper/json").respond(404)
+    results = await run(PyPISearch, comp(["jwt-magic-helper", "pyjwt"]), "python")
+    assert [c.name for c in results] == ["PyJWT"]
+    assert results[0].search_rank == 1  # keeps the rank the decomposer gave it
+
+
+async def test_pypi_full_licence_text_falls_back_to_classifier(respx_mock, recorded, pypistats):
+    respx_mock.get("https://pypi.org/pypi/rq/json").respond(200, json=recorded("pypi_fulltext_license.json"))
+    [c] = await run(PyPISearch, comp(["rq"]), "python")
+    assert c.license_raw == "License :: OSI Approved :: BSD License"
+    assert c.url == "https://pypi.org/project/rq/"  # no project_urls
+    assert c.last_activity is None  # no files uploaded
+
+
+async def test_pypi_prefers_license_expression(respx_mock, recorded, pypistats):
+    data = recorded("pypi_pyjwt.json")
+    data["info"]["license_expression"] = "MIT OR Apache-2.0"
+    respx_mock.get("https://pypi.org/pypi/pyjwt/json").respond(200, json=data)
+    [c] = await run(PyPISearch, comp(["pyjwt"]), "python")
+    assert c.license_raw == "MIT OR Apache-2.0"
+
+
+async def test_pypi_skips_non_python_stacks_and_empty_suggestions(respx_mock):
+    assert await run(PyPISearch, comp(["pyjwt"]), "typescript") == []
+    assert await run(PyPISearch, comp([]), "python") == []
+    assert not respx_mock.calls
+
+
+@pytest.mark.parametrize("response", [
+    httpx.Response(500),
+    httpx.Response(200, text="<html>maintenance</html>"),
+    httpx.Response(200, json={"unexpected": True}),
+])
+async def test_pypi_bad_responses_are_dropped(respx_mock, response):
+    respx_mock.get("https://pypi.org/pypi/pyjwt/json").mock(return_value=response)
+    assert await run(PyPISearch, comp(["pyjwt"]), "python") == []
+
+
+async def test_pypi_timeout(respx_mock):
+    respx_mock.get("https://pypi.org/pypi/pyjwt/json").mock(side_effect=httpx.ReadTimeout("slow"))
+    assert await run(PyPISearch, comp(["pyjwt"]), "python") == []
+
+
+async def test_pypi_downloads_failure_is_not_fatal(respx_mock, recorded):
+    respx_mock.get("https://pypi.org/pypi/pyjwt/json").respond(200, json=recorded("pypi_pyjwt.json"))
+    respx_mock.get(host="pypistats.org").respond(429)
+    [c] = await run(PyPISearch, comp(["pyjwt"]), "python")
+    assert c.monthly_downloads is None
+
+
+@pytest.mark.parametrize("info, expected", [
+    ({"license": "Apache 2.0"}, "Apache 2.0"),
+    ({"license": "UNKNOWN", "classifiers": ["License :: OSI Approved :: MIT License"]},
+     "License :: OSI Approved :: MIT License"),
+    ({"license": "", "classifiers": []}, None),
+    ({"license": None}, None),
+])
+def test_license_from_info(info, expected):
+    assert _license_from_info(info) == expected
+
+
+# --------------------------------------------------------------------------- #
+# npm
+# --------------------------------------------------------------------------- #
+@pytest.fixture
+def npm_downloads(respx_mock):
+    return respx_mock.get(host="api.npmjs.org").respond(200, json={"downloads": 1_200_000})
+
+
+async def test_npm_search_results(respx_mock, recorded, npm_downloads):
+    route = respx_mock.get("https://registry.npmjs.org/-/v1/search").respond(
+        200, json=recorded("npm_search_pdf.json"))
+    results = await run(NpmSearch, comp(keywords=["pdf", "generate"]), "typescript", limit=4)
+
+    assert route.calls.last.request.url.params["text"] == "pdf generate"
+    assert route.calls.last.request.url.params["size"] == "4"
+    assert [c.name for c in results] == ["pdfkit", "pdf-lib"]
+    assert results[0].url == "https://github.com/foliojs/pdfkit"
+    assert results[1].url == "https://www.npmjs.com/package/pdf-lib"  # no repository link
+    assert all(c.source == Source.NPM and c.monthly_downloads == 1_200_000 for c in results)
+
+
+async def test_npm_suggested_packages_go_first(respx_mock, recorded, npm_downloads):
+    respx_mock.get("https://registry.npmjs.org/-/v1/search").respond(200, json=recorded("npm_search_pdf.json"))
+    respx_mock.get("https://registry.npmjs.org/jspdf/latest").respond(200, json=recorded("npm_latest_jspdf.json"))
+    respx_mock.get("https://registry.npmjs.org/jspdf").respond(200, json={"modified": "2026-09-30T10:00:00.000Z"})
+    respx_mock.get("https://registry.npmjs.org/not-a-real-pkg/latest").respond(404)
+
+    results = await run(NpmSearch, comp(["jspdf", "not-a-real-pkg", "pdfkit"]), "javascript")
+
+    assert [c.name for c in results] == ["jspdf", "pdfkit", "pdf-lib"]  # pdfkit not looked up twice
+    jspdf = results[0]
+    assert jspdf.license_raw == "MIT"  # legacy {"type": "MIT"} form
+    assert jspdf.url == "https://github.com/parallax/jsPDF"
+    assert jspdf.last_activity.month == 9
+
+
+async def test_npm_skips_other_stacks(respx_mock):
+    assert await run(NpmSearch, comp(), "python") == []
+    assert not respx_mock.calls
+
+
+@pytest.mark.parametrize("response", [
+    httpx.Response(503),
+    httpx.Response(200, text="oops"),
+    httpx.Response(200, json={"objects": [{"no_package": 1}]}),
+])
+async def test_npm_bad_search_responses(respx_mock, response, npm_downloads):
+    respx_mock.get("https://registry.npmjs.org/-/v1/search").mock(return_value=response)
+    assert await run(NpmSearch, comp(), "node") == []
+
+
+async def test_npm_timeout(respx_mock):
+    respx_mock.get("https://registry.npmjs.org/-/v1/search").mock(side_effect=httpx.ConnectTimeout("x"))
+    assert await run(NpmSearch, comp(), "node") == []
+
+
+async def test_npm_lookup_errors_drop_only_that_package(respx_mock, recorded, npm_downloads):
+    respx_mock.get("https://registry.npmjs.org/-/v1/search").respond(200, json={"objects": []})
+    respx_mock.get("https://registry.npmjs.org/broken/latest").respond(200, text="not json")
+    respx_mock.get("https://registry.npmjs.org/jspdf/latest").respond(200, json=recorded("npm_latest_jspdf.json"))
+    respx_mock.get("https://registry.npmjs.org/jspdf").respond(500)
+    results = await run(NpmSearch, comp(["broken", "jspdf"]), "node")
+    assert [c.name for c in results] == ["jspdf"]
+    assert results[0].last_activity is None
+
+
+async def test_npm_downloads_failure_is_not_fatal(respx_mock, recorded):
+    respx_mock.get("https://registry.npmjs.org/-/v1/search").respond(200, json=recorded("npm_search_pdf.json"))
+    respx_mock.get(host="api.npmjs.org").mock(side_effect=httpx.ReadTimeout("x"))
+    results = await run(NpmSearch, comp(), "node")
+    assert len(results) == 2 and all(c.monthly_downloads is None for c in results)

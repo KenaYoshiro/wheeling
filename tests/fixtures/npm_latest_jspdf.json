@@ -1,0 +1,5 @@
+{
+  "name": "jspdf", "version": "3.0.3", "description": "PDF Document creation from JavaScript",
+  "license": {"type": "MIT"},
+  "repository": {"type": "git", "url": "git+https://github.com/parallax/jsPDF.git"}
+}

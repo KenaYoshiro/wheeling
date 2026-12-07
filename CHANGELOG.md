@@ -1,0 +1,42 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[Semantic Versioning](https://semver.org/). Before 1.0, minor versions may contain breaking
+changes; each one is called out below.
+
+## [Unreleased]
+
+## [0.1.1] - 2026-12-07
+
+First public release on PyPI.
+
+### Added
+- On-disk HTTP cache (SQLite, 24 h). A second run of the same plan makes almost no network
+  calls. New `--no-cache` flag, `WHEELING_NO_CACHE` and `WHEELING_CACHE_DIR` variables, and
+  `wheeling cache clear` / `wheeling cache path` commands.
+- Release workflow: pushing a `v*` tag runs the tests and publishes to PyPI with Trusted
+  Publishing.
+- Tests for the GitHub, PyPI and npm providers using recorded responses, plus CLI tests.
+  CI now fails below 80% test coverage.
+- CHANGELOG, SECURITY policy, Code of Conduct, and issue and pull request templates.
+
+### Changed
+- GitHub rate limits (403 and 429) now give a clear message with the wait time from
+  `Retry-After` or `X-RateLimit-Reset`, and a hint to set `GITHUB_TOKEN`.
+- Providers no longer crash on invalid JSON or unexpected response shapes; they skip the bad
+  result and carry on.
+- The User-Agent now includes the real package version.
+
+## [0.1.0] - 2026-12-07
+
+### Added
+- Plan pipeline: decompose an idea (Claude, or a hand-written YAML file), search GitHub,
+  PyPI and npm, check licences and project health, choose a reuse mode, write a Markdown and
+  JSON plan.
+- Licence engine: SPDX normalisation, per-candidate verdicts, cross-pick compatibility.
+- `wheeling` CLI and MCP server.
+
+[Unreleased]: https://github.com/KenaYoshiro/wheeling/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/KenaYoshiro/wheeling/releases/tag/v0.1.1
+[0.1.0]: https://github.com/KenaYoshiro/wheeling/commit/6b827b4
