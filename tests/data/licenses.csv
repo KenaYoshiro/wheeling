@@ -1,0 +1,496 @@
+raw,expected,accept,note,sources,count,example
+MIT,MIT,,,crates.io|github|maven|npm|pypi,7497,urllib3
+Apache-2.0,Apache-2.0,,,crates.io|github|maven|npm|pypi,1933,boto3
+,NONE,,No licence information,github|maven|npm|pypi,745,azure-core
+ISC,ISC,,,crates.io|github|npm|pypi,365,dnspython
+BSD-3-Clause,BSD-3-Clause,,,crates.io|github|maven|npm|pypi,364,idna
+License :: OSI Approved :: MIT License,MIT,,,pypi,239,markdown-it-py
+MIT OR Apache-2.0,MIT OR Apache-2.0,,,crates.io|npm|pypi,144,sniffio
+MIT License,MIT,,,maven|npm|pypi,136,beautifulsoup4
+BSD,BSD-3-Clause,BSD-2-Clause,Unqualified BSD; 3-clause assumed (rule 4),npm|pypi,130,pyasn1-modules
+License :: OSI Approved :: Apache Software License,Apache-2.0,,Classifier has no version; 2.0 assumed,pypi,117,trove-classifiers
+License :: OSI Approved :: BSD License,BSD-3-Clause,BSD-2-Clause,Unqualified BSD; 3-clause assumed (rule 4),pypi,112,jinja2
+Apache 2.0,Apache-2.0,,,maven|npm|pypi,103,aiosignal
+BSD-2-Clause,BSD-2-Clause,,,github|maven|npm|pypi,93,pygments
+Apache License 2.0,Apache-2.0,,,maven|npm|pypi,80,s3transfer
+MPL-2.0,MPL-2.0,,,github|npm|pypi,74,certifi
+SEE LICENSE IN LICENSE.md,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,63,@progress/kendo-react-pdf
+SEE LICENSE IN LICENSE,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,49,survey-pdf
+GPL-3.0,GPL-3.0-only,,Deprecated SPDX id = GPL-3.0-only,github|npm|pypi,47,undetected-chromedriver
+https://formvalidation.io/license,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,36,@form-validation/core
+"Apache License, Version 2.0",Apache-2.0,,,maven|pypi,34,distro
+GPL-2.0-or-later,GPL-2.0-or-later,,,npm|pypi,34,pylint
+UNLICENSED,NONE,UNLICENSED;Proprietary,npm: explicitly not licensed for use (all rights reserved),npm,33,@elice/material-pdf
+Unlicense,Unlicense,,,github|npm|pypi,33,email-validator
+MIT-0,MIT-0,,,npm|pypi,32,cffi
+AGPL-3.0,AGPL-3.0-only,,Deprecated SPDX id = AGPL-3.0-only,github|npm|pypi,30,ultralytics
+GPL-3.0-or-later,GPL-3.0-or-later,,,maven|npm|pypi,29,yamllint
+LicenseRef-NVIDIA-Proprietary,LicenseRef-custom,Proprietary,,pypi,26,nvidia-cublas
+LGPL-3.0-or-later,LGPL-3.0-or-later,,,npm|pypi,24,jwcrypto
+"The Apache Software License, Version 2.0",Apache-2.0,,,maven,23,com.fasterxml.jackson.core:jackson-databind
+Apache-2.0 OR MIT,Apache-2.0 OR MIT,,,crates.io|npm|pypi,21,ormsgpack
+SEE LICENSE IN license,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,21,@syncfusion/ej2-pdf
+LGPL-2.1-or-later,LGPL-2.1-or-later,,,maven|npm|pypi,20,astroid
+https://react-pdf-viewer.dev/license,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,20,@react-pdf-viewer/get-file
+OFL-1.1,OFL-1.1,,,github|npm,19,@stacksjs/iconify-map
+LGPL-3.0,LGPL-3.0-only,,Deprecated SPDX id = LGPL-3.0-only,github|npm,18,web3-providers-http
+LGPL-3.0-only,LGPL-3.0-only,,,npm|pypi,16,psycopg
+PSF-2.0,PSF-2.0,,,npm|pypi,16,typing-extensions
+Unicode-3.0,Unicode-3.0,,,crates.io|maven,16,tinystr
+Univer Office SDK Licensing,Proprietary,LicenseRef-custom,Closed or commercial terms,npm,16,@univerjs-pro/bases
+Apache 2,Apache-2.0,,,maven|npm|pypi,14,async-timeout
+GPL-2.0,GPL-2.0-only,,Deprecated SPDX id = GPL-2.0-only,github|npm,14,@furystack/auth-jwt
+0BSD,0BSD,,,github|npm|pypi,13,chardet
+BSD License,BSD-3-Clause,BSD-2-Clause,Unqualified BSD; 3-clause assumed (rule 4),pypi,13,gitdb
+AGPL-3.0-only,AGPL-3.0-only,,,npm|pypi,12,ultralytics-platform
+Apache,Apache-2.0,,Unversioned; 2.0 assumed,npm|pypi,12,accelerate
+Apache-2.0 license,Apache-2.0,,,pypi,12,types-certifi
+CC0-1.0,CC0-1.0,,,github|npm|pypi,12,linkml-runtime
+FSL-1.1-MIT,FSL-1.1-MIT,,Functional Source License: source-available,npm,12,@sentry/cli-linux-x64
+MIT license,MIT,,,pypi,12,rfc3339-validator
+Apache Software License,Apache-2.0,,Unversioned; 2.0 assumed,pypi,11,bleach
+(UPL-1.0 OR Apache-2.0),UPL-1.0 OR Apache-2.0,,,npm,10,oci-database
+BSD 3-Clause License,BSD-3-Clause,,,pypi,10,pg8000
+Commercial,Proprietary,LicenseRef-custom,Closed or commercial terms,npm,9,@grapecity/spread-sheets-pdf
+LGPL-2.1,LGPL-2.1-only,,Deprecated SPDX id = LGPL-2.1-only,github|npm|pypi,9,paramiko
+Public Domain,LicenseRef-custom,Unlicense;CC0-1.0,Public domain isn't a licence; Unlicense accepted,maven|npm|pypi,9,protobuf3-to-dict
+SEE LICENSE IN LICENSE.txt,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,9,@uipath/cli
+AGPL-3.0-or-later,AGPL-3.0-or-later,,,npm,8,@risk-labs/logger
+BUSL-1.1,BUSL-1.1,,Source-available,npm,8,@expo/logger
+CC-BY-4.0,CC-BY-4.0,,,github|npm|pypi,8,colorcet
+License :: OSI Approved :: ISC License (ISCL),ISC,,,pypi,8,ptyprocess
+GPL,GPL-3.0-only,GPL-2.0-only;GPL-2.0-or-later;GPL-3.0-only;GPL-3.0-or-later,Unversioned (rule 3),npm|pypi,7,unidecode
+LGPL,LGPL-3.0-only,LGPL-2.0-only;LGPL-2.1-only;LGPL-2.1-or-later;LGPL-3.0-only;LGPL-3.0-or-later,Unversioned (rule 3),npm|pypi,7,num2words
+ZPL-2.1,ZPL-2.1,,,pypi,7,zope-interface
+Apache License Version 2.0,Apache-2.0,,,pypi,6,toposort
+EUPL-1.2,EUPL-1.2,,,npm,6,@ecl/date-block
+Elastic-2.0,Elastic-2.0,,Source-available,npm|pypi,6,langgraph-api
+GPL-3.0-only,GPL-3.0-only,,,npm|pypi,6,typedload
+LGPL-2.1-only,LGPL-2.1-only,,,maven|npm|pypi,6,pycountry
+LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only,LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only,,,pypi,6,pyside6-essentials
+LGPLv3,LGPL-3.0-only,LGPL-3.0-or-later,Rule 2,npm|pypi,6,python-crontab
+NVIDIA Proprietary Software,Proprietary,LicenseRef-custom,Closed or commercial terms,pypi,6,nvidia-cusparselt-cu13
+SEE LICENSE IN README.md,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,6,@liff/logger
+WTFPL,WTFPL,,,npm|pypi,6,pyaml
+(MIT OR GPL-3.0),MIT OR GPL-3.0-only,,,npm,5,jqvmap-novulnerability
+BSD 2-Clause License,BSD-2-Clause,,,maven|pypi,5,grimp
+FSL-1.1-Apache-2.0,FSL-1.1-ALv2,,Functional Source License; SPDX id is FSL-1.1-ALv2,npm,5,@sentry/cli
+GPLv3,GPL-3.0-only,GPL-3.0-or-later,Rule 2,npm|pypi,5,zenpy
+License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0),MPL-2.0,,,pypi,5,pathspec
+SEE LICENSE IN SPREADJS-EULA.pdf,Proprietary,LicenseRef-custom,Closed or commercial terms,npm,5,@mescius/spread-sheets-pdf
+See license section,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,5,@vue-pdf-viewer/viewer
+(MIT OR Apache-2.0),MIT OR Apache-2.0,,,npm,4,@ember/test-helpers
+BSD 3-Clause,BSD-3-Clause,,,pypi,4,makefun
+BSD-3-Clause-Clear,BSD-3-Clause-Clear,,,npm,4,vue-letter
+Databricks Proprietary License,Proprietary,LicenseRef-custom,Closed or commercial terms,pypi,4,databricks-connect
+EPL-2.0,EPL-2.0,,,maven|npm,4,@eclipse-scout/chart
+GPLv3+,GPL-3.0-or-later,,,pypi,4,bashlex
+LGPL v3,LGPL-3.0-only,LGPL-3.0-or-later,Rule 2,npm|pypi,4,ldap3
+LGPLv3+,LGPL-3.0-or-later,,,pypi,4,pyxlsb
+License :: OSI Approved :: GNU Lesser General Public License v3 (LGPLv3),LGPL-3.0-only,LGPL-3.0-or-later,,pypi,4,rtfde
+License :: OSI Approved :: GNU Library or Lesser General Public License (LGPL),LGPL-3.0-only,LGPL-2.0-only;LGPL-2.1-only;LGPL-2.1-or-later;LGPL-3.0-only;LGPL-3.0-or-later,Unversioned,pypi,4,pygithub
+MPL 2.0,MPL-2.0,,,maven|npm|pypi,4,hypothesis-jsonschema
+PSF,PSF-2.0,Python-2.0,,pypi,4,pywin32
+SEE LICENSE IN license.txt,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,4,@genesislcap/foundation-logger
+Zlib,Zlib,,,crates.io|github,4,foldhash
+(BSD-2-Clause OR GPL-2.0-only),BSD-2-Clause OR GPL-2.0-only,,,npm,3,sjcl
+(MIT AND Apache-2.0),MIT AND Apache-2.0,,,npm,3,google-libphonenumber
+(MIT OR CC0-1.0),MIT OR CC0-1.0,,,npm,3,@date-vir/duration
+(MIT OR GPL-3.0-or-later),MIT OR GPL-3.0-or-later,,,npm,3,jszip
+Apache 2.0 License,Apache-2.0,,,pypi,3,transformers
+Apache Software License 2.0,Apache-2.0,,,pypi,3,aws-msk-iam-sasl-signer-python
+Apache-2.0 AND MIT,Apache-2.0 AND MIT,,,pypi,3,aiohttp
+Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT,Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT,Apache-2.0 OR MIT,,crates.io,3,rustix
+BSD license,BSD-3-Clause,BSD-2-Clause,Unqualified BSD; 3-clause assumed (rule 4),pypi,3,jinja2-simple-tags
+GNU Lesser General Public License,LGPL-3.0-only,LGPL-2.0-only;LGPL-2.1-only;LGPL-2.1-or-later;LGPL-3.0-only;LGPL-3.0-or-later,Unversioned,maven,3,net.sf.jasperreports:jasperreports
+Infragistics(R) Ultimate license (http://www.infragistics.com/legal/ultimate/license/),Proprietary,LicenseRef-custom,Closed or commercial terms,npm,3,igniteui-angular-excel
+License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+),GPL-3.0-or-later,,,pypi,3,forbiddenfruit
+License :: OSI Approved :: Python Software Foundation License,PSF-2.0,Python-2.0,,pypi,3,matplotlib
+MIT AND BSD-3-Clause,MIT AND BSD-3-Clause,,,npm|pypi,3,pywavelets
+Proprietary,Proprietary,LicenseRef-custom,Closed or commercial terms,npm|pypi,3,linkedin-api-client
+Python Software Foundation License,PSF-2.0,Python-2.0,,pypi,3,argparse
+SSPL,SSPL-1.0,,Source-available,npm,3,mongodb-resumetoken-decoder
+See license in LICENSE,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,3,@amazon-devices/expo-crypto
+"The Apache License, Version 2.0",Apache-2.0,,,maven,3,org.apache.kafka:kafka-clients
+The MIT License,MIT,,,maven|pypi,3,geocoder
+Unlicense OR MIT,Unlicense OR MIT,,,crates.io,3,memchr
+(Apache-2.0 OR MIT),Apache-2.0 OR MIT,,,npm,2,@squawk-cli/linux-x64
+0BSD OR CC0-1.0,0BSD OR CC0-1.0,,,pypi,2,roman-numerals
+3-Clause BSD License,BSD-3-Clause,,,maven|pypi,2,protobuf
+APACHE,Apache-2.0,,Unversioned; 2.0 assumed,pypi,2,prisma
+Adobe-2,LicenseRef-custom,,Not an SPDX id,npm,2,@vonage/client-sdk-video-react-native
+Apache License v2.0,Apache-2.0,,,pypi,2,skl2onnx
+Apache Software License (Apache 2.0),Apache-2.0,,,pypi,2,kedro
+Apache-2,Apache-2.0,,,pypi,2,requests-mock
+Apache-2.0 OR ISC OR MIT,Apache-2.0 OR ISC OR MIT,,,crates.io,2,rustls
+Apache-2.0 WITH LLVM-exception,Apache-2.0 WITH LLVM-exception,Apache-2.0,,pypi,2,wasmtime
+Apache-2.0 with LLVM exception,Apache-2.0 WITH LLVM-exception,Apache-2.0,,pypi,2,clang
+"Apache-2.0, http://www.apache.org/licenses/LICENSE-2.0",Apache-2.0,,,pypi,2,boxsdk
+BSD-2-Clause OR Apache-2.0 OR MIT,BSD-2-Clause OR Apache-2.0 OR MIT,,,crates.io,2,zerocopy
+BSD-3,BSD-3-Clause,,,npm|pypi,2,category-encoders
+BSD-3-Clause OR Apache-2.0,BSD-3-Clause OR Apache-2.0,,,pypi,2,ddtrace-internal
+BSD3,BSD-3-Clause,,,pypi,2,flagsmith
+BSL-1.1,BUSL-1.1,,Trap: BSL-1.0 is Boost (permissive); 1.1 is the Business Source License,npm,2,citra
+CC0 1.0 Universal,CC0-1.0,,,pypi,2,hbreader
+EUPL 1.1+,EUPL-1.1+,,,pypi,2,formulas
+Eclipse Public License 1.0,EPL-1.0,,,maven,2,junit:junit
+Expat license,MIT,,Expat = MIT,pypi,2,mccabe
+FreeBSD,BSD-2-Clause,,FreeBSD licence = BSD-2-Clause,pypi,2,parameterized
+GNU Affero General Public License v3,AGPL-3.0-only,AGPL-3.0-or-later,Rule 2,maven,2,com.itextpdf:itextpdf
+GNU LGPL,LGPL-3.0-only,LGPL-2.0-only;LGPL-2.1-only;LGPL-2.1-or-later;LGPL-3.0-only;LGPL-3.0-or-later,Unversioned,pypi,2,jaydebeapi
+GPL-2.0-only,GPL-2.0-only,,,pypi,2,codespell
+GPLv2,GPL-2.0-only,GPL-2.0-or-later,Rule 2,pypi,2,fuzzywuzzy
+Hippocratic-2.1,Hippocratic-2.1,,Ethical licence: not open source,npm,2,@react-leaflet/core
+ISC License,ISC,,,pypi,2,shellingham
+Intel Simplified Software License,LicenseRef-custom,Proprietary,Not SPDX 'Intel' (that is the Intel Open Source License),pypi,2,tbb
+LGPL with exceptions,LGPL-3.0-only,LGPL-2.0-only;LGPL-2.1-only;LGPL-2.1-or-later;LGPL-3.0-only;LGPL-3.0-or-later,Unversioned; unnamed exception ignored (stricter),pypi,2,psycopg2-binary
+LICENSE,LicenseRef-custom,NONE,Points at a file; the licence itself is unknown,pypi,2,oras
+LICENSE.txt,LicenseRef-custom,NONE,Points at a file; the licence itself is unknown,pypi,2,facebook-business
+LPPL-1.3c,LPPL-1.3c,,,github,2,latex3/latex2e
+License :: OSI Approved :: The Unlicense (Unlicense),Unlicense,,,pypi,2,versioneer
+LicenseRef-Proprietary,LicenseRef-custom,Proprietary,,pypi,2,litellm-enterprise
+LicenseRef-Repoze-BSD-derived,LicenseRef-custom,,Repoze licence,pypi,2,repoze-lru
+MIT -or- Apache License 2.0,MIT OR Apache-2.0,,,pypi,2,async-generator
+MIT/Apache-2.0,MIT OR Apache-2.0,,Old Cargo syntax: '/' means OR,crates.io,2,rand_core
+MIT/X11,MIT,X11,,npm,2,http-browserify
+OSL-3.0,OSL-3.0,,,github,2,spipu/html2pdf
+Public domain,LicenseRef-custom,Unlicense;CC0-1.0,Public domain isn't a licence; Unlicense accepted,pypi,2,pyelftools
+Python Software Foundation License Version 2,PSF-2.0,Python-2.0,,pypi,2,pyasyncore
+SAP DEVELOPER LICENSE AGREEMENT,Proprietary,LicenseRef-custom,Closed or commercial terms,npm|pypi,2,hdbcli
+SEE LICENSE IN LICENSE.MD,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,2,@toptal/davinci-graphql-codegen-extensions
+SEE LICENSE IN https://livekit.io/legal/terms-of-service,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,pypi,2,livekit-plugins-noise-cancellation
+The Unlicense (Unlicense),Unlicense,,,pypi,2,pyhumps
+Unlicense/MIT,Unlicense OR MIT,,Old Cargo syntax: '/' means OR,crates.io,2,walkdir
+apache-2.0,Apache-2.0,,,npm|pypi,2,perfetto
+https://vaadin.com/commercial-license-and-service-terms,Proprietary,LicenseRef-custom,Closed or commercial terms,npm,2,@vaadin/vaadin-date-time-picker
+'BSD',BSD-3-Clause,BSD-2-Clause,Unqualified BSD; 3-clause assumed (rule 4),pypi,1,proxy-py
+(AFL-2.1 OR BSD-3-Clause),AFL-2.1 OR BSD-3-Clause,,,npm,1,json-schema
+(Apache-2.0 OR UPL-1.0),Apache-2.0 OR UPL-1.0,,,npm,1,oracledb
+(MIT AND LGPL-2.1-only),MIT AND LGPL-2.1-only,,,npm,1,speaker
+(MIT OR Apache-2.0) AND Unicode-3.0,(MIT OR Apache-2.0) AND Unicode-3.0,,Nested expression,crates.io,1,unicode-ident
+(MIT OR EUPL-1.1+),MIT OR EUPL-1.1+,,,npm,1,@zone-eu/mailsplit
+(MIT OR GPL-2.0),MIT OR GPL-2.0-only,,,npm,1,xdate
+(MIT OR MPL-2.0),MIT OR MPL-2.0,,,npm,1,@jsprismarine/logger
+(MIT or CC0 1.0),MIT OR CC0-1.0,,,npm,1,pdf-text-reader
+(OFL-1.1 AND MIT),OFL-1.1 AND MIT,,,npm,1,paymentfont
+(specified using classifiers),NONE,,Placeholder text; the provider should read the classifiers,pypi,1,suds-community
+2-clause BSD,BSD-2-Clause,,,pypi,1,patsy
+2-clause BSD License,BSD-2-Clause,,,pypi,1,imagehash
+AFL-2.0,AFL-2.0,,,npm,1,vue-cryptojs
+AGPL 3.0,AGPL-3.0-only,AGPL-3.0-or-later,Rule 2,npm,1,@ddn/crypto
+AGPL-3.0 OR PROPRIETARY,AGPL-3.0-only OR Proprietary,,Dual: AGPL or a paid licence,npm,1,@y/hub
+AGPLv3,AGPL-3.0-only,AGPL-3.0-or-later,Rule 2,npm,1,@spica-devkit/database
+AL 2.0,Apache-2.0,,,maven,1,com.rabbitmq:amqp-client
+ASL,Apache-2.0,,ASL = Apache Software License,pypi,1,funcsigs
+ASL (Apache 2.0),Apache-2.0,,,npm,1,@teamkeel/testing-runtime
+"Apache Licence, Version 2.0",Apache-2.0,,,pypi,1,androguard
+Apache License,Apache-2.0,,Unversioned; 2.0 assumed,pypi,1,opencc-python-reimplemented
+"Apache License, 2.0",Apache-2.0,,,maven,1,org.glassfish.jersey.core:jersey-server
+Apache Public License 2.0,Apache-2.0,,,pypi,1,cadquery
+"Apache Software License, Version 2.0",Apache-2.0,,,pypi,1,ansible-runner
+"Apache Software License, Version 2.0, http://www.apache.org/licenses/LICENSE-2.0",Apache-2.0,,,pypi,1,flaky
+"Apache licensed, as found in the LICENSE file",Apache-2.0,,Unversioned; 2.0 assumed,pypi,1,sherpa-onnx
+Apache v2,Apache-2.0,,,pypi,1,giturlparse
+Apache-2.0 / MIT,Apache-2.0 OR MIT,,Old Cargo syntax: '/' means OR,crates.io,1,fnv
+Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib,Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib,Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib,,pypi,1,torch
+Apache-2.0 AND BSD-2-Clause,Apache-2.0 AND BSD-2-Clause,,,pypi,1,prometheus-client
+Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT,Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND MIT,,,pypi,1,jupyter-builder
+Apache-2.0 AND BSD-3-Clause,Apache-2.0 AND BSD-3-Clause,,,pypi,1,cmake
+Apache-2.0 AND CNRI-Python,Apache-2.0 AND CNRI-Python,,,pypi,1,regex
+Apache-2.0 AND ISC,Apache-2.0 AND ISC,,,crates.io,1,ring
+Apache-2.0 AND LicenseRef-LiveKit-Model,Apache-2.0 AND LicenseRef-custom,,Custom model licence,pypi,1,livekit-local-inference
+Apache-2.0 AND Python-2.0,Apache-2.0 AND Python-2.0,,,pypi,1,neo4j
+Apache-2.0 OR BSD-2-Clause,Apache-2.0 OR BSD-2-Clause,,,pypi,1,packaging
+Apache-2.0 OR BSD-3-Clause,Apache-2.0 OR BSD-3-Clause,,,pypi,1,cryptography
+Apache-2.0 OR BSL-1.0,Apache-2.0 OR BSL-1.0,,,crates.io,1,ryu
+Apache-2.0 OR GPL-2.0-or-later,Apache-2.0 OR GPL-2.0-or-later,,,pypi,1,dulwich
+Apache-2.0 WITH Commons-Clause,Apache-2.0 AND LicenseRef-custom,Apache-2.0 AND Commons-Clause,"Commons Clause forbids selling; not an SPDX exception, so this is NOT plain Apache-2.0",npm,1,@ciolabs/html-email-formatter
+Apache-v2,Apache-2.0,,,npm,1,@signalk/freeboard-sk
+Apache2,Apache-2.0,,,pypi,1,cfn-flip
+Apache2.0,Apache-2.0,,,pypi,1,rank-bm25
+Artistic License,Artistic-1.0,Artistic-2.0,Unversioned,pypi,1,text-unidecode
+Artistic-2.0,Artistic-2.0,,,npm,1,babel-plugin-source-map-support
+BSD (3-clause),BSD-3-Clause,,,pypi,1,findspark
+BSD - See ndg/httpsclient/LICENCE file for details,BSD-3-Clause,BSD-2-Clause,Unqualified BSD; 3-clause assumed (rule 4),pypi,1,ndg-httpsclient
+BSD 3-Clause License; partially licensed under the Python Software Foundation License,BSD-3-Clause AND PSF-2.0,,,pypi,1,jproperties
+BSD 3-Clause OR Apache-2.0,BSD-3-Clause OR Apache-2.0,,,pypi,1,uritemplate
+BSD 3-clause,BSD-3-Clause,,,pypi,1,weaviate-client
+"BSD license (see license.txt for details), Copyright (c) 2000-2025, ReportLab Inc.",BSD-3-Clause,BSD-2-Clause,Unqualified BSD; 3-clause assumed (rule 4),pypi,1,reportlab
+"BSD, Public Domain",BSD-3-Clause AND LicenseRef-custom,BSD-3-Clause AND Unlicense;BSD-2-Clause AND Unlicense;BSD-2-Clause AND LicenseRef-custom,Public domain isn't a licence; Unlicense accepted,pypi,1,pycryptodomex
+BSD-2-Clause AND Apache-2.0 WITH LLVM-exception,BSD-2-Clause AND Apache-2.0 WITH LLVM-exception,BSD-2-Clause AND Apache-2.0,,pypi,1,llvmlite
+BSD-2-Clause AND Unlicense AND MIT,BSD-2-Clause AND Unlicense AND MIT,,,pypi,1,pycryptodome
+BSD-2-Clause-Patent,BSD-2-Clause-Patent,,,npm,1,@vltpkg/security-archive
+BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0,BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0,,,pypi,1,numpy
+BSD-3-Clause AND ISC,BSD-3-Clause AND ISC,,,pypi,1,ijson
+BSD-3-Clause AND MIT,BSD-3-Clause AND MIT,,,pypi,1,awkward-cpp
+BSD-3-Clause AND TCL,BSD-3-Clause AND TCL,,,pypi,1,ujson
+BSD-3-Clause and Public-Domain,BSD-3-Clause AND LicenseRef-custom,BSD-3-Clause AND Unlicense,,pypi,1,pyahocorasick
+"BSD-3-Clause, Apache-2.0, dependency licenses",BSD-3-Clause AND Apache-2.0,,'dependency licenses' refers to bundled third-party notices,pypi,1,pypdfium2
+BSD-3-Clause-LBNL,BSD-3-Clause-LBNL,,,pypi,1,pymatgen-io-validation
+BSD-derived (Repoze),LicenseRef-custom,BSD-3-Clause,"Repoze licence: BSD-derived, not in SPDX",pypi,1,venusian
+BSD-derived (http://www.repoze.org/LICENSE.txt),LicenseRef-custom,BSD-3-Clause,Repoze licence,pypi,1,supervisor
+BSD-like,LicenseRef-custom,BSD-3-Clause;BSD-2-Clause,'like' = not necessarily a BSD text,pypi,1,dkimpy
+BSD-like (http://repoze.org/license.html),LicenseRef-custom,BSD-3-Clause,Repoze licence,pypi,1,translationstring
+BSD-style,LicenseRef-custom,BSD-3-Clause;BSD-2-Clause,'style' = not necessarily a BSD text,maven,1,net.sourceforge.pmd:pmd-java
+BSL 1.1,BUSL-1.1,,"Trap: Business Source License, not Boost",npm,1,@devmehq/email-validator-js
+Beerware,Beerware,,,npm,1,react-native-fit-image
+Bernier LLC,LicenseRef-custom,Proprietary,"A company name, not a licence",npm,1,@bernierllc/email-parser
+Bouncy Castle Licence,LicenseRef-custom,MIT,"MIT-style text, not in SPDX",maven,1,org.bouncycastle:bcprov-jdk18on
+CC-BY-NC-4.0,CC-BY-NC-4.0,,Non-commercial: not open source,npm,1,@svg-maps/usa
+CC-BY-NC-ND-4.0,CC-BY-NC-ND-4.0,,"Non-commercial, no derivatives",npm,1,nemar-cli
+CC-BY-NC-SA-4.0,CC-BY-NC-SA-4.0,,Non-commercial: not open source,npm,1,@ghostery/trackerdb
+CC-BY-SA-3.0,CC-BY-SA-3.0,,,npm,1,moment-round
+CC-BY-SA-4.0,CC-BY-SA-4.0,,,github,1,radek-sprta/awesome-game-remakes
+CC0-1.0 OR Apache-2.0,CC0-1.0 OR Apache-2.0,,,pypi,1,blake3
+CDDL + GPLv2 with classpath exception,CDDL-1.1 OR GPL-2.0-only WITH Classpath-exception-2.0,CDDL-1.1 OR GPL-2.0-only;CDDL-1.0 OR GPL-2.0-only WITH Classpath-exception-2.0;CDDL-1.0 OR GPL-2.0-only,GlassFish dual licence (the '+' here means OR),maven,1,javax.servlet:javax.servlet-api
+CDDL 1.1,CDDL-1.1,,,maven,1,javax.xml.bind:jaxb-api
+CDDL/GPLv2+CE,CDDL-1.1 OR GPL-2.0-only WITH Classpath-exception-2.0,CDDL-1.1 OR GPL-2.0-only;CDDL-1.0 OR GPL-2.0-only WITH Classpath-exception-2.0;CDDL-1.0 OR GPL-2.0-only,GlassFish dual licence; '+CE' = Classpath Exception,maven,1,com.sun.mail:javax.mail
+CDLA-Permissive-2.0,CDLA-Permissive-2.0,,,crates.io,1,webpki-roots
+CFOSS,LicenseRef-custom,,Not an SPDX id,npm,1,presidium-websocket
+"Copyright (c) 2013 Yhat, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the ""Software""), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",MIT,,Full MIT text without a title,pypi,1,pandasql
+"Copyright (c) 2015, Anthony Scopatz
+        All rights reserved.
+        
+        Redistribution and use in source and binary forms, with or without
+        modification, are permitted provided that the following conditions are met:
+        
+        * Redistributions of source code must retain the above copyright notice, this
+          list of conditions and the following disclaimer.
+        
+        * Redistributions in binary form must reproduce the above copyright notice,
+          this list of conditions and the following disclaimer in the documentation
+          and/or other materials provided with the distribution.
+        
+        THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS ""AS IS""
+        AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+        IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+        DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+        FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+        DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+        SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+        CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+        OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+        OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.",BSD-2-Clause,,Full BSD 2-clause text (no 'BSD' word in it),pypi,1,embreex
+"Copyright (c) 2023 Frederick Jansen
+        Copyright (c) 2014 Bruno M. Custódio
+        
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the ""Software""), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+        
+        The above copyright notice and this permission notice shall be included in
+        all copies or substantial portions of the Software.
+        
+        THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+        THE SOFTWARE.",MIT,,Full MIT text,pypi,1,polyline
+Dual Licensed - GNU AFFERO GPL 3.0 or Artifex Commercial License,AGPL-3.0-only OR Proprietary,AGPL-3.0-or-later OR Proprietary,Dual: AGPL or a paid licence,pypi,1,pymupdf
+EPL,EPL-2.0,EPL-1.0,Unversioned,pypi,1,pydevd
+EPL 1.0,EPL-1.0,,,maven,1,com.h2database:h2
+EPL 2.0,EPL-2.0,,,maven,1,org.glassfish.jersey.core:jersey-server
+EPL-1.0,EPL-1.0,,,github,1,GcsSloop/FontsManager
+EPL-2.0 OR BSD-3-Clause,EPL-2.0 OR BSD-3-Clause,,,pypi,1,paho-mqtt
+EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0,EPL-2.0 OR GPL-2.0-only WITH Classpath-exception-2.0,EPL-2.0 OR GPL-2.0-only,,npm,1,@theia/cli
+EPL-2.0 OR GPL-2.0-or-later,EPL-2.0 OR GPL-2.0-or-later,,,pypi,1,asyncssh
+Eclipse Distribution License - v 1.0,BSD-3-Clause,,EDL-1.0 is the BSD-3-Clause text (SPDX),maven,1,org.eclipse.persistence:eclipselink
+Eclipse Public License (EPL) 2.0,EPL-2.0,,,maven,1,org.jgrapht:jgrapht-core
+Eclipse Public License - v 2.0,EPL-2.0,,,maven,1,org.eclipse.persistence:eclipselink
+Eclipse Public License v. 2.0,EPL-2.0,,,maven,1,jakarta.servlet:jakarta.servlet-api
+Eclipse Public License v2.0,EPL-2.0,,,maven,1,org.junit.jupiter:junit-jupiter-api
+Elastic License 2.0,Elastic-2.0,,Source-available,maven,1,org.elasticsearch.client:elasticsearch-rest-high-level-client
+Elis,LicenseRef-custom,,Not an SPDX id,npm,1,crypto-convert
+Expat,MIT,,Expat = MIT,pypi,1,docformatter
+FSL-1.1-ALv2,FSL-1.1-ALv2,,Functional Source License: source-available,maven,1,org.liquibase:liquibase-core
+GNU AFFERO GPL 3.0,AGPL-3.0-only,AGPL-3.0-or-later,Rule 2,pypi,1,pymupdfb
+GNU GENERAL PUBLIC LICENSE,GPL-3.0-only,GPL-2.0-only;GPL-2.0-or-later;GPL-3.0-only;GPL-3.0-or-later,Unversioned (rule 3),maven,1,mysql:mysql-connector-mxj
+GNU GPLv2 (with FOSS License Exception),GPL-2.0-only,GPL-2.0-only WITH Universal-FOSS-exception-1.0,MySQL's FOSS exception; ignoring it is stricter,pypi,1,mysql-connector-python
+GNU GPLv3,GPL-3.0-only,GPL-3.0-or-later,Rule 2,pypi,1,asciinema
+GNU GPLv3+,GPL-3.0-or-later,,,pypi,1,rfc3987
+GNU General Public License (GPL),GPL-3.0-only,GPL-2.0-only;GPL-2.0-or-later;GPL-3.0-only;GPL-3.0-or-later,Unversioned (rule 3),pypi,1,igraph
+GNU General Public License v3,GPL-3.0-only,GPL-3.0-or-later,Rule 2,pypi,1,ndjson
+"GNU General Public License, version 2 with the GNU Classpath Exception",GPL-2.0-only WITH Classpath-exception-2.0,GPL-2.0-only,,maven,1,jakarta.servlet:jakarta.servlet-api
+"GNU LESSER GENERAL PUBLIC LICENSE, Version 2.1",LGPL-2.1-only,LGPL-2.1-or-later,Rule 2,maven,1,com.github.spotbugs:spotbugs
+GNU LGPL 2.1 with unRAR license restriction,LGPL-2.1-only AND LicenseRef-custom,LGPL-2.1-or-later AND LicenseRef-custom,unRAR restriction adds conditions,npm,1,sevenzip-wasm
+GNU LGPL v2.1,LGPL-2.1-only,LGPL-2.1-or-later,Rule 2,pypi,1,crontab
+GNU Lesser General Public Licence,LGPL-3.0-only,LGPL-2.0-only;LGPL-2.1-only;LGPL-2.1-or-later;LGPL-3.0-only;LGPL-3.0-or-later,Unversioned,maven,1,org.jfree:jfreechart
+"GNU Lesser General Public License Version 2.1, February 1999",LGPL-2.1-only,LGPL-2.1-or-later,Rule 2,maven,1,org.jgrapht:jgrapht-core
+GNU Lesser General Public License v3 or later (LGPLv3+),LGPL-3.0-or-later,,,pypi,1,casadi
+GNU-GPL,GPL-3.0-only,GPL-2.0-only;GPL-2.0-or-later;GPL-3.0-only;GPL-3.0-or-later,Unversioned (rule 3),pypi,1,cowsay
+GPL V3.0,GPL-3.0-only,GPL-3.0-or-later,Rule 2,pypi,1,pylibjpeg-libjpeg
+GPL v2,GPL-2.0-only,GPL-2.0-or-later,Rule 2,maven,1,com.rabbitmq:amqp-client
+GPL v3,GPL-3.0-only,GPL-3.0-or-later,Rule 2,pypi,1,pyqt5
+GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1,GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1,,,pypi,1,pyphen
+GPL-3.0 OR PROPRIETARY,GPL-3.0-only OR Proprietary,,Dual: GPL or a paid licence,npm,1,@blocknote/xl-pdf-exporter
+GPL2,GPL-2.0-only,GPL-2.0-or-later,Rule 2,pypi,1,uwsgi
+GPL2 w/ CPE,GPL-2.0-only WITH Classpath-exception-2.0,GPL-2.0-only,CPE = Classpath Exception,maven,1,javax.xml.bind:jaxb-api
+GPL3,GPL-3.0-only,GPL-3.0-or-later,Rule 2,pypi,1,jinja2-ansible-filters
+GPLv2 with linking exception,GPL-2.0-only,GPL-2.0-or-later,Unnamed exception: ignoring it is stricter,pypi,1,pygit2
+GPLv2 | EPLv1,GPL-2.0-only OR EPL-1.0,GPL-2.0-or-later OR EPL-1.0,,pypi,1,grandalf
+GPLv2+,GPL-2.0-or-later,,,pypi,1,gmsh
+GPLv2+CE,GPL-2.0-only WITH Classpath-exception-2.0,GPL-2.0-only,"Trap: '+CE' means 'plus Classpath Exception', not 'or later'",maven,1,org.openjfx:javafx-controls
+"HSQLDB License, a BSD open source license",LicenseRef-custom,BSD-3-Clause,HSQLDB's BSD-based licence,maven,1,org.hsqldb:hsqldb
+Hippocratic-3.0,LicenseRef-custom,,"Ethical licence, not in SPDX",npm,1,prisma-redis-middleware
+ISC license,ISC,,,pypi,1,pexpect
+ISCL,ISC,,,pypi,1,sgqlc
+Info-ZIP,Info-ZIP,,,npm,1,@ai-ecoverse/wasm-zip
+International Program License Agreement (IPLA),Proprietary,LicenseRef-custom,Closed or commercial terms,maven,1,com.ibm.db2:jcc
+LGPL 2.1,LGPL-2.1-only,LGPL-2.1-or-later,Rule 2,maven,1,org.javassist:javassist
+LGPL-2.1+,LGPL-2.1-or-later,,Deprecated SPDX form,pypi,1,multivolumefile
+LGPL-2.1-only OR MIT,LGPL-2.1-only OR MIT,,,pypi,1,pycurl
+LGPL-2.1-only OR MPL-1.1,LGPL-2.1-only OR MPL-1.1,,,pypi,1,pycairo
+LGPL-3,LGPL-3.0-only,LGPL-3.0-or-later,Rule 2,npm,1,geojson-validation
+LGPL-3.0-only AND MIT,LGPL-3.0-only AND MIT,,,pypi,1,edge-tts
+LGPL-3.0-or-newer,LGPL-3.0-or-later,,,pypi,1,dominate
+LGPLv2,LGPL-2.1-only,LGPL-2.0-only;LGPL-2.1-or-later,LGPLv2 usually means 2.1,pypi,1,func-timeout
+LGPLv2+,LGPL-2.1-or-later,LGPL-2.0-or-later,,pypi,1,python-xlib
+LICENSE.BSD3,BSD-3-Clause,,File name names the licence,pypi,1,ddtrace
+License :: OSI Approved :: GNU Affero General Public License v3,AGPL-3.0-only,AGPL-3.0-or-later,,pypi,1,pyswisseph
+License :: OSI Approved :: GNU General Public License v2 (GPLv2),GPL-2.0-only,GPL-2.0-or-later,,pypi,1,pyinstaller
+License :: OSI Approved :: GNU General Public License v2 or later (GPLv2+),GPL-2.0-or-later,,,pypi,1,pylint-django
+License :: OSI Approved :: GNU Lesser General Public License v2 or later (LGPLv2+),LGPL-2.1-or-later,LGPL-2.0-or-later,LGPLv2 usually means 2.1,pypi,1,biotraj
+License :: OSI Approved :: GNU Lesser General Public License v3 or later (LGPLv3+),LGPL-3.0-or-later,,,pypi,1,dramatiq
+LicenseRef-Biopython-License-Agreement,LicenseRef-custom,,,pypi,1,biopython
+LicenseRef-InterSystems-External-Repository,LicenseRef-custom,Proprietary,,pypi,1,intersystems-irispython
+LicenseRef-TOST-1.0,LicenseRef-custom,,,pypi,1,usd-core
+MIT (ricardo.mit-license.org),MIT,,mit-license.org serves the MIT text,npm,1,tsv
+MIT AND (BSD-2-Clause OR LGPL-2.1-or-later),MIT AND (BSD-2-Clause OR LGPL-2.1-or-later),,Nested,pypi,1,marisa-trie
+MIT AND BSD-3-Clause AND Apache-2.0,MIT AND BSD-3-Clause AND Apache-2.0,,,npm,1,@audio/encode-ogg
+MIT AND LGPL-2.0-or-later AND Apache-2.0,MIT AND LGPL-2.0-or-later AND Apache-2.0,,,npm,1,@audio/encode-mp3
+MIT AND LGPL-2.1-or-later,MIT AND LGPL-2.1-or-later,,,npm,1,@audio/encode-aac
+MIT AND PSF-2.0,MIT AND PSF-2.0,,,pypi,1,greenlet
+MIT AND Python-2.0.1 AND Apache-2.0,MIT AND Python-2.0.1 AND Apache-2.0,,,pypi,1,pydantic-monty-runtime
+MIT AND TU-Berlin-2.0,MIT AND TU-Berlin-2.0,,,npm,1,@audio/encode-gsm
+MIT Licence,MIT,,,pypi,1,deepmerge
+"MIT License
+        
+        Copyright (c) 2020 Gabriel de Marmiesse de Lussan
+        
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the ""Software""), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+        
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+        
+        THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.",MIT,,Full MIT text with title,pypi,1,python-on-whales
+"MIT License  Copyright (c) 2019 Fabrice Normandin  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the ""Software""), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:  The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.  THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",MIT,,Full MIT text on one line,pypi,1,simple-parsing
+MIT License (MIT),MIT,,,pypi,1,pipenv
+"MIT License, Apache License, Version 2.0",MIT AND Apache-2.0,MIT OR Apache-2.0,Comma list (rule 5),pypi,1,sqlite-vec
+MIT OR AFL-2.1,MIT OR AFL-2.1,,,pypi,1,simplejson
+MIT OR Zlib OR Apache-2.0,MIT OR Zlib OR Apache-2.0,,,crates.io,1,miniz_oxide
+MIT and MPL-2.0,MIT AND MPL-2.0,,,pypi,1,publicsuffix2
+"MIT licensed, as found in the LICENSE file",MIT,,,pypi,1,iopath
+MIT style,LicenseRef-custom,MIT,'style' = not necessarily the MIT text,pypi,1,lupa
+MIT*,LicenseRef-custom,MIT,"Modified MIT, unknown changes",npm,1,chartjs-gauge-v3
+"MIT, Anti-996",MIT AND LicenseRef-custom,,Anti-996 adds labour conditions; not SPDX,npm,1,highmark-markdown
+"MIT, BSD",MIT AND BSD-3-Clause,MIT AND BSD-2-Clause;MIT OR BSD-3-Clause;MIT OR BSD-2-Clause,"Comma list, unqualified BSD (rules 4, 5)",pypi,1,pystemmer
+MIT-CMU,MIT-CMU,,,pypi,1,pillow
+MITNFA,MITNFA,,,pypi,1,prance
+MPL 1.1,MPL-1.1,,,maven,1,org.javassist:javassist
+MPL-1.1 OR GPL-2.0-only OR LGPL-2.1-or-later,MPL-1.1 OR GPL-2.0-only OR LGPL-2.1-or-later,,,pypi,1,tld
+MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later,MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later,,,pypi,1,cchardet
+MPL-2.0 AND (Apache-2.0 OR MIT),MPL-2.0 AND (Apache-2.0 OR MIT),,Nested,pypi,1,orjson
+MPL-2.0 AND MIT,MPL-2.0 AND MIT,,,pypi,1,tqdm
+MPLv2.0,MPL-2.0,,,pypi,1,jinxed
+Modified BSD,BSD-3-Clause,,Modified/Revised/New BSD = 3-clause,maven,1,org.glassfish.jersey.core:jersey-server
+Modified BSD (3-clause) License,BSD-3-Clause,,,maven,1,org.firebirdsql.jdbc:jaybird
+Mozilla,MPL-2.0,MPL-1.1,Unversioned,pypi,1,dynamodb-json
+"Mozilla Public License, Version 2.0",MPL-2.0,,,maven,1,org.mozilla:rhino
+MulanPSL-2.0,MulanPSL-2.0,,,github,1,chinabugotech/hutool
+New BSD,BSD-3-Clause,,,pypi,1,click-plugins
+New BSD License,BSD-3-Clause,,,pypi,1,scandir
+ODbL-1.0,ODbL-1.0,,,npm,1,@countrystatecity/countries
+OGL-UK-3.0,OGL-UK-3.0,,,npm,1,ffc-database
+OLDAP-2.8,OLDAP-2.8,,,pypi,1,lmdb
+Oracle Free Use Terms and Conditions (FUTC),Proprietary,LicenseRef-custom,Closed or commercial terms,maven,1,com.oracle.database.jdbc:ojdbc11
+Other/Proprietary License,Proprietary,LicenseRef-custom,Classifier text,pypi,1,mssql-python-odbc
+PDDL-1.0,PDDL-1.0,,,npm,1,@ip-location-db/iptoasn-country-mmdb
+PSF License,PSF-2.0,Python-2.0,,pypi,1,contextlib2
+PSFL,PSF-2.0,Python-2.0,,pypi,1,defusedxml
+PayPal SDK License,Proprietary,LicenseRef-custom,Closed or commercial terms,pypi,1,paypalrestsdk
+PolyForm-Small-Business-1.0.0,PolyForm-Small-Business-1.0.0,,,npm,1,@kinetographdev/audio
+PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0 OR LicenseRef-SIMAI-Commercial,PolyForm-Small-Business-1.0.0 OR PolyForm-Noncommercial-1.0.0 OR LicenseRef-custom,,Source-available,npm,1,@simai-studio/chart
+Python,Python-2.0,PSF-2.0,,pypi,1,premailer
+Remotion License,LicenseRef-custom,Proprietary,"Free for some, paid for companies",npm,1,@remotion/canvas-capture
+Revised BSD License,BSD-3-Clause,,,pypi,1,uncertainties
+SEE LICENCE IN LICENSE,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,1,arrow-orm
+SEE LICENSE IN GEOLITE2_LICENSE AND GEOLITE2_EULA,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,1,@ip-location-db/geolite2-country-mmdb
+SEE LICENSE IN License.txt,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,1,7z-wasm
+SEE LICENSE IN README.MD,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,1,@pdftron/webviewer-video
+SEE LICENSE.TXT,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,1,azure-maps-control
+See LICENSE.md,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,1,@pdf-tools/four-heights-pdf-web-viewer
+See License in the project root for license information.,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,1,@inax/excel
+See https://castlabs.com/legal/,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,1,@castlabs/prestoplay
+Teradata License Agreement,Proprietary,LicenseRef-custom,Closed or commercial terms,pypi,1,teradatasql
+"The GNU General Public License (GPL), Version 2, With Classpath Exception",GPL-2.0-only WITH Classpath-exception-2.0,GPL-2.0-only,,maven,1,org.glassfish.jersey.core:jersey-server
+"The GNU General Public License, v2 with Universal FOSS Exception, v1.0",GPL-2.0-only WITH Universal-FOSS-exception-1.0,GPL-2.0-only,,maven,1,com.mysql:mysql-connector-j
+"The MIT License (MIT)
+        
+        Copyright (c) 2015, Brian Okken
+        
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the ""Software""), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+        
+        The above copyright notice and this permission notice shall be included in
+        all copies or substantial portions of the Software.
+        
+        THE SOFTWARE IS PROVIDED ""AS IS"", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+        THE SOFTWARE.",MIT,,"Full MIT text, 'The MIT License (MIT)' title",pypi,1,pytest-check
+The MIT License: http://www.opensource.org/licenses/mit-license.php,MIT,,,pypi,1,probableparsing
+Two-clause BSD license,BSD-2-Clause,,,pypi,1,whoosh
+UNKNOWN,NONE,,No licence information,pypi,1,uuid
+UNLICENSE,Unlicense,,,pypi,1,restructuredtext-lint
+UPL-1.0,UPL-1.0,,,npm,1,@roc-syntax/roc-websocket
+UPL-1.0 OR Apache-2.0,UPL-1.0 OR Apache-2.0,,,pypi,1,oracledb
+"Universal Permissive License, Version 1.0",UPL-1.0,,,maven,1,org.graalvm.js:js
+Unlicense AND MIT AND ISC,Unlicense AND MIT AND ISC,,,pypi,1,yt-dlp-ejs
+W3C SOFTWARE NOTICE AND LICENSE,W3C,W3C-20150513,,pypi,1,sparqlwrapper
+W3C-20150513,W3C-20150513,,,pypi,1,owlrl
+ZPL 2.1,ZPL-2.1,,,pypi,1,waitress
+Zlib OR Apache-2.0 OR MIT,Zlib OR Apache-2.0 OR MIT,,,crates.io,1,tinyvec
+any-OSI,LicenseRef-custom,,'Any OSI licence' doesn't say which,pypi,1,apsw
+appleple,LicenseRef-custom,,Not an SPDX id,npm,1,modal-video
+https://aka.ms/jqueryunobtrusivelicense,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,1,jquery-validation-unobtrusive
+https://aka.ms/spfx/license,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,1,@microsoft/sp-image-helper
+https://github.com/ncounterspecialist/twick/blob/main/LICENSE.md,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,1,@twick/video-editor
+https://www.flexmonster.com/software-license-agreement/,Proprietary,LicenseRef-custom,Closed or commercial terms,npm,1,vue-flexmonster
+https://www.vonage.com/legal/communications-apis/terms-of-use/,LicenseRef-custom,Proprietary,Custom licence: read the referenced terms,npm,1,@vonage/client-sdk-video
+lgpl,LGPL-3.0-only,LGPL-2.0-only;LGPL-2.1-only;LGPL-2.1-or-later;LGPL-3.0-only;LGPL-3.0-or-later,Unversioned,pypi,1,browser-cookie3
+mit,MIT,,,npm,1,cgbi-to-png
+modified BSD,BSD-3-Clause,,,pypi,1,jobflow
+pemrouz.mit-license.org,MIT,,mit-license.org serves the MIT text,npm,1,nanosocket
+python-ldap,LicenseRef-custom,,Project-specific licence,pypi,1,python-ldap
+wtfpl,WTFPL,,,npm,1,excel-to-json
+zlib,Zlib,,,npm,1,scrypt
+zlib/libpng,Zlib,,,pypi,1,pysmb

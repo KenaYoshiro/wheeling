@@ -7,6 +7,13 @@ changes; each one is called out below.
 
 ## [Unreleased]
 
+### Added
+- Licence dataset: 408 real licence strings from PyPI, npm, Maven, GitHub and crates.io with
+  hand labels (`tests/data/licenses.csv`, see `benchmark/licenses/README.md`). A test reports
+  the normaliser's accuracy and fails on regressions. Baseline: 48.3% acceptable, 1 dangerous
+  error (`Apache-2.0 WITH Commons-Clause` read as plain Apache-2.0).
+- ADR 001: deps.dev for dependency graphs, OSV.dev for advisories (`docs/adr/001-deps-dev.md`).
+
 ## [0.1.2] - 2026-12-07
 
 ### Added
