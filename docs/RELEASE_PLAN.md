@@ -114,7 +114,7 @@ of what makes the project stand out, so it comes before integration.
 | ✅ 3.2 | Go provider | No official search: use GitHub search with `language:Go` plus proxy.golang.org / deps.dev for verification. | Go benchmark idea passes. Done: `go-api` passes 5/5. deps.dev has no Go dependency graphs, so the release's go.mod is read (it also lists modules only the module's own tests use). | 2.1 | 2 d |
 | ✅ 3.3 | Maven Central provider | Use the `search.maven.org` API; licences come from the POM. | Java benchmark idea passes. Done: `java-reports` passes 5/5 and avoids AGPL iText. Maven's search matches names only and knows nothing about popularity, so suggested coordinates carry most of the weight; deps.dev supplies versions, licences and repositories. | — | 2 d |
 | 3.4 | GitLab + Codeberg | Repo search on both forges. | Results appear alongside GitHub; deduplicated. | — | 2 d |
-| 3.5 | Provider contract tests | One shared test suite every provider must pass (never raises, fills required fields, handles 404). | All providers pass. | 3.1–3.4 | 1 d |
+| ✅ 3.5 | Provider contract tests | One shared test suite every provider must pass (never raises, fills required fields, handles 404). | All providers pass. Done: `tests/test_provider_contract.py` runs all six providers through a working scenario and five failure modes (refused, timeout, 500, 429, not JSON) plus 404; deliberately broken providers fail it. GitLab/Codeberg (3.4) will join it when they land. | 3.1–3.4 | 1 d |
 
 **Release:** tag `v0.3.0`.
 

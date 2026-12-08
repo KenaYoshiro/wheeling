@@ -15,6 +15,10 @@ changes; each one is called out below.
   trees include dev-dependencies). GitHub repositories vendored into a Rust project are checked
   from their `Cargo.toml`. `wheeling notices` covers crates too.
 - Rust benchmark idea (`rust-downloader`).
+- Provider contract tests (`tests/test_provider_contract.py`): every search provider must return
+  nothing (and say why in its issues) rather than crash when a request is refused, times out, gets
+  a server error or rate limit, or isn't JSON; treat 404 as "doesn't exist"; skip stacks it doesn't
+  serve without a request; and fill the fields the pipeline relies on.
 - Go modules (`--stack go`). Go has no registry search, so GitHub's `language:Go` results whose
   `go.mod` names a module that proxy.golang.org serves become Go modules (`depend`); suggested
   module paths (`github.com/spf13/cobra`, `go.uber.org/zap`) are verified on the proxy. Licences
