@@ -12,7 +12,7 @@ the detailed version.
 | ✅ M0 | v0.1.0 | Plan pipeline, licence engine, CLI, MCP | done | — |
 | ✅ M1 | v0.1.1–v0.1.2 | Go public | done | 2 wk |
 | ✅ M2 | v0.2.0 | Trust & licence depth | done | 8 wk |
-| M3 | v0.3 | More ecosystems | 3 wk | 11 wk |
+| ✅ M3 | v0.3.0 | More ecosystems | done (3.4 in v0.3.1) | 11 wk |
 | M4 | v0.4 | Integration loop | 8 wk | 19 wk |
 | M5 | v0.5 (beta) | Benchmark, stable formats, docs | 4 wk | 23 wk |
 | M6 | v1.0 | Release candidate & launch | 3 wk | 26 wk |
@@ -108,12 +108,22 @@ of what makes the project stand out, so it comes before integration.
 
 ## M3 · v0.3: More ecosystems (3 weeks)
 
+> **Status: done** (v0.3.0, 2026-12-08), except 3.4, which moves to v0.3.1. Notes from doing it:
+> - deps.dev covers each ecosystem differently: full trees for Maven; cargo trees that include
+>   dev-dependencies (so crates.io's own list is used); nothing for Go (so the release's go.mod is
+>   read). Licences and source repositories come from it for all three.
+> - Neither Go nor Maven Central publishes download counts; stars stand in for adoption.
+> - Maven Central's search matches names only, lags the repository and has servers that hang, so
+>   suggested coordinates carry most of the weight and central.sonatype.com is tried first.
+> - Fixes that apply everywhere: a GitHub repository is dropped when a package in the results
+>   comes from it, and GPL with a linking exception (Classpath) no longer conflicts with Apache-2.0.
+
 | # | Task | Details | Done when | Depends on | Effort |
 |---|---|---|---|---|---|
 | ✅ 3.1 | crates.io provider | Has a search API; licence is an SPDX expression. | Rust benchmark idea passes. Done: `rust-downloader` passes 5/5; dependencies come from crates.io's own list, because deps.dev's cargo trees include dev-dependencies. | — | 2 d |
 | ✅ 3.2 | Go provider | No official search: use GitHub search with `language:Go` plus proxy.golang.org / deps.dev for verification. | Go benchmark idea passes. Done: `go-api` passes 5/5. deps.dev has no Go dependency graphs, so the release's go.mod is read (it also lists modules only the module's own tests use). | 2.1 | 2 d |
 | ✅ 3.3 | Maven Central provider | Use the `search.maven.org` API; licences come from the POM. | Java benchmark idea passes. Done: `java-reports` passes 5/5 and avoids AGPL iText. Maven's search matches names only and knows nothing about popularity, so suggested coordinates carry most of the weight; deps.dev supplies versions, licences and repositories. | — | 2 d |
-| 3.4 | GitLab + Codeberg | Repo search on both forges. | Results appear alongside GitHub; deduplicated. | — | 2 d |
+| → 3.4 | GitLab + Codeberg (moved to v0.3.1) | Repo search on both forges. | Results appear alongside GitHub; deduplicated. | — | 2 d |
 | ✅ 3.5 | Provider contract tests | One shared test suite every provider must pass (never raises, fills required fields, handles 404). | All providers pass. Done: `tests/test_provider_contract.py` runs all six providers through a working scenario and five failure modes (refused, timeout, 500, 429, not JSON) plus 404; deliberately broken providers fail it. GitLab/Codeberg (3.4) will join it when they land. | 3.1–3.4 | 1 d |
 
 **Release:** tag `v0.3.0`.
