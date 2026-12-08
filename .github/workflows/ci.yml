@@ -19,3 +19,17 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check src tests benchmark
       - run: pytest -q --cov --cov-report=term --cov-fail-under=80
+
+  sandbox:
+    # Real containers (task 4.2): install and import picks in Docker. GitHub's Linux runners have it.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: pytest -q -m docker -p no:cacheprovider
+      - name: No containers left behind
+        run: test -z "$(docker ps -aq --filter label=wheeling)"

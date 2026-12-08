@@ -47,10 +47,13 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 pythonpath = ["src"]
+markers = ["docker: runs real containers; needs Docker or Podman (pytest -m docker)"]
+addopts = "-m 'not docker'"
 
 [tool.coverage.run]
 source = ["wheeling"]
 branch = true
+omit = ["*/wheeling/integrate/scripts/*"]   # run inside the sandbox; covered by the docker tests
 
 [tool.coverage.report]
 show_missing = true
