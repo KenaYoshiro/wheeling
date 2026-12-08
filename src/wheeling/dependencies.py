@@ -17,7 +17,7 @@ Go modules have no deps.dev tree at all. Their go.mod (from proxy.golang.org) is
 since Go 1.17 it lists every module the build needs, indirect ones included. Licences then come
 from the same deps.dev batch request.
 
-GitHub repositories picked to vendor (``check_repo``) are read from their manifest
+Repositories picked to vendor (``check_repo``) are read from their manifest
 (pyproject.toml or requirements.txt; package.json; Cargo.toml; go.mod; pom.xml). If the manifest
 names a published package that links back to the same repository, that package's tree is
 checked as above; otherwise the manifest's direct dependencies are.
@@ -39,7 +39,7 @@ from urllib.parse import quote
 import httpx
 
 from wheeling.licenses import parse
-from wheeling.licenses.repo import github_repo
+from wheeling.licenses.repo import Repo, github_repo
 from wheeling.models import Dependency, DependencyCheck, Source
 from wheeling.search import depsdev
 from wheeling.search.crates import crate_license, crate_url, crate_version
@@ -60,7 +60,6 @@ REGISTRY_CONCURRENCY = 8
 _PRERELEASE = re.compile(r"-|(a|b|c|rc|dev|alpha|beta|pre|preview)[.\d]*$", re.I)
 _GO_DIRECTIVE = re.compile(r"^go\s+(\d+)\.(\d+)", re.M)
 _REQ_NAME = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
-RAW = "https://raw.githubusercontent.com"
 MANIFESTS = {"pypi": ["pyproject.toml", "requirements.txt"], "npm": ["package.json"], "cargo": ["Cargo.toml"],
              "go": ["go.mod"], "maven": ["pom.xml"]}
 
@@ -175,14 +174,17 @@ class DependencyLookup:
         return DependencyCheck(version=version, source="go.mod", approximate=not _complete_go_mod(go_mod),
                                dependencies=deps)
 
-    async def check_repo(self, owner: str, name: str, system: str | None) -> DependencyCheck | None:
-        """The dependencies of a GitHub repository picked to vendor, for a pypi, npm or crates stack."""
+    async def check_repo(self, owner: str, name: str, system: str | None,
+                         host: str = "github.com") -> DependencyCheck | None:
+        """The dependencies of a repository (GitHub, GitLab or Codeberg) picked to vendor, read from
+        the manifest of the stack's ecosystem."""
+        repo = Repo(host, owner, name)
         system = REGISTRY_SYSTEM.get(system or "")
         if system not in MANIFESTS:
             return None
         try:
             for manifest in MANIFESTS[system]:
-                text = await self._raw(f"{RAW}/{owner}/{name}/HEAD/{manifest}")
+                text = await self._raw(repo.raw(manifest))
                 if text is None:
                     continue
                 if system == "go":
@@ -232,7 +234,7 @@ class DependencyLookup:
     async def _raw(self, url: str) -> str | None:
         async with self._sem:
             try:
-                r = await self.client.get(url)
+                r = await self.client.get(url, follow_redirects=True)   # Codeberg redirects HEAD to the branch
             except httpx.HTTPError:
                 return None
         return r.text if r.status_code == 200 else None

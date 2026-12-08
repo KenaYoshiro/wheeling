@@ -7,7 +7,7 @@
 **Find maintained, licence-compatible open source to reuse before your AI agent writes it from scratch.**
 
 Coding agents tend to write everything themselves. `wheeling` takes a project idea, breaks it
-into components, searches GitHub, PyPI, npm, crates.io, Go modules and Maven Central for each one, **checks licences and project
+into components, searches GitHub, GitLab, Codeberg, PyPI, npm, crates.io, Go modules and Maven Central for each one, **checks licences and project
 health**, and tells you what to reuse (and *how*) and what you actually have to write.
 
 ![wheeling demo: a reuse plan for an invoicing SaaS, then a licence conflict caught](https://raw.githubusercontent.com/KenaYoshiro/wheeling/main/docs/demo.gif)
@@ -41,6 +41,7 @@ wheel: reusing existing open source instead of generating it again.
 ```bash
 pip install "wheeling[all]"       # or just `wheeling`: no Claude SDK, the OpenAI-compatible provider still works
 export GITHUB_TOKEN=github_pat_...  # optional: raises GitHub search limits (no permissions needed)
+export GITLAB_TOKEN=glpat-...       # optional: raises GitLab's limit (read_api scope)
 
 # No LLM needed: use a hand-written component list
 # (examples/invoicing-saas.yaml is in this repo)

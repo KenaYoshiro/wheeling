@@ -40,6 +40,63 @@ def github_repo(url: str | None) -> tuple[str, str, bool] | None:
     return owner, name, subfolder
 
 
+_FORGE = re.compile(r"(?:https?://|git@|ssh://git@|^)(?:www\.)?(gitlab\.com|codeberg\.org)[/:]([^?#\s]+)", re.I)
+_GITLAB_SUB = re.compile(r"(tree|blob)/[^/]+/.+")
+_CODEBERG_SUB = re.compile(r"src/(branch|tag|commit)/[^/]+/.+")
+
+
+@dataclass(frozen=True)
+class Repo:
+    """A repository on one of the forges wheeling reads: github.com, gitlab.com or codeberg.org."""
+
+    host: str
+    owner: str               # GitLab groups nest: "group/subgroup"
+    name: str
+    subfolder: bool = False  # the URL points into a subfolder (monorepo)
+
+    @property
+    def path(self) -> str:
+        return f"{self.owner}/{self.name}"
+
+    @property
+    def key(self) -> tuple[str, str]:
+        return self.host, self.path.lower()
+
+    @property
+    def url(self) -> str:
+        return f"https://{self.host}/{self.path}"
+
+    def raw(self, file: str) -> str:
+        """A file on the default branch. No API limit on any of the three."""
+        if self.host == "github.com":
+            return f"https://raw.githubusercontent.com/{self.path}/HEAD/{file}"
+        if self.host == "gitlab.com":
+            return f"https://gitlab.com/{self.path}/-/raw/HEAD/{file}"
+        return f"https://codeberg.org/{self.path}/raw/HEAD/{file}"   # redirects to the default branch
+
+
+def forge_repo(url: str | None) -> Repo | None:
+    """The repository a GitHub, GitLab or Codeberg URL points to, else None."""
+    if gh := github_repo(url):
+        return Repo("github.com", gh[0], gh[1], gh[2])
+    m = _FORGE.search(url or "")
+    if not m:
+        return None
+    host, path = m.group(1).lower(), m.group(2).rstrip("/")
+    if host == "gitlab.com":
+        path, _, rest = path.partition("/-/")
+        parts = path.split("/")
+        sub = bool(_GITLAB_SUB.match(rest))
+    else:
+        parts = path.split("/")
+        parts, rest = parts[:2], "/".join(parts[2:])
+        sub = bool(_CODEBERG_SUB.match(rest))
+    parts[-1] = parts[-1].removesuffix(".git")
+    if len(parts) < 2 or not all(parts):
+        return None
+    return Repo(host, "/".join(parts[:-1]), parts[-1], sub)
+
+
 def _family(lic: str) -> str:
     return re.sub(r"-(only|or-later)$|\+$", "", base(lic))
 

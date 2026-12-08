@@ -38,7 +38,7 @@ Short checklist. For the detailed plan to 1.0 (tasks, acceptance criteria, effor
 - [x] Contract tests every search provider must pass
 
 ## v0.3.x
-- [ ] GitLab and Codeberg repository search
+- [x] GitLab and Codeberg repository search
 
 ## v0.4: Integrate
 - [ ] Generate a project skeleton with chosen dependencies

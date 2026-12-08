@@ -13,8 +13,17 @@ from wheeling.advisories import OSVClient
 from wheeling.cache import CachingTransport, HttpCache, cache_disabled
 from wheeling.dependencies import DependencyLookup
 from wheeling.licenses import check_combination
-from wheeling.licenses.repo import RepoLicense, cross_check, github_repo
-from wheeling.models import BuildPlan, Candidate, Component, ComponentPlan, Decomposition, Evaluation, ReuseMode, Source
+from wheeling.licenses.repo import RepoLicense, cross_check, forge_repo, github_repo
+from wheeling.models import (
+    FORGES,
+    BuildPlan,
+    Candidate,
+    Component,
+    ComponentPlan,
+    Decomposition,
+    Evaluation,
+    ReuseMode,
+)
 from wheeling.policy import DEFAULT, Policy
 from wheeling.reuse import AS_REPORTED, evaluate_candidate
 from wheeling.search import SearchProvider, default_providers
@@ -34,14 +43,17 @@ def make_client(use_cache: bool = True) -> httpx.AsyncClient:
 
 
 def _dedupe(cands: list[Candidate]) -> list[Candidate]:
-    """Each candidate once. A GitHub repository that a package in the results comes from is dropped:
-    you'd install the package rather than copy its source."""
-    published = {(gh[0].lower(), gh[1].lower()) for c in cands
-                 if c.is_package and c.source != Source.GITHUB and (gh := github_repo(c.repository))}
-    seen, out = set(), []
+    """Each candidate once. A repository that a package in the results comes from is dropped: you'd
+    install the package rather than copy its source. So is the same owner/name found on a second
+    forge (usually a mirror): the first provider's copy stays, and GitHub is searched first."""
+    published = {r.path.lower() for c in cands
+                 if c.is_package and c.source not in FORGES and (r := forge_repo(c.repository))}
+    seen, repos, out = set(), set(), []
     for c in cands:
-        if c.source == Source.GITHUB and (gh := github_repo(c.url)) and (gh[0].lower(), gh[1].lower()) in published:
-            continue
+        if c.source in FORGES and (r := forge_repo(c.url)):
+            if r.path.lower() in published or r.path.lower() in repos:
+                continue
+            repos.add(r.path.lower())
         key = (c.source, c.name.lower())
         if key not in seen:
             seen.add(key)
@@ -74,13 +86,13 @@ async def _verify(e: Evaluation, stack: str, target_license: str, policy: Policy
     """Re-evaluate a would-be pick with what its listing alone doesn't tell: the LICENSE file in its
     repository, known vulnerabilities in its latest version, and the licences of its dependencies."""
     c = e.candidate
-    repo = github_repo(c.repository or c.url) if c.source != Source.GITHUB else None
+    repo = github_repo(c.repository or c.url) if c.source not in FORGES else None
     repo_task = checks.repo.repo(repo[0], repo[1]) if checks.repo and repo else _value(None)
     osv_task = checks.osv.advisories(c.source, c.name, c.latest_version) if checks.osv else _value(None)
     if checks.deps is None:
         deps_task = _value(None)
-    elif c.source == Source.GITHUB and (gh := github_repo(c.url)):
-        deps_task = checks.deps.check_repo(gh[0], gh[1], STACK_REGISTRY.get(stack.lower()))
+    elif c.source in FORGES and (r := forge_repo(c.url)):
+        deps_task = checks.deps.check_repo(r.owner, r.name, STACK_REGISTRY.get(stack.lower()), host=r.host)
     else:
         deps_task = checks.deps.check(c.source, c.name, c.latest_version)
     info, advisories, dependencies = await asyncio.gather(repo_task, osv_task, deps_task)
@@ -101,7 +113,7 @@ async def _verify(e: Evaluation, stack: str, target_license: str, policy: Policy
 
 
 def _repo_of(c: Candidate) -> tuple[str, str, bool] | None:
-    return github_repo(c.repository or c.url) if c.source != Source.GITHUB else None
+    return github_repo(c.repository or c.url) if c.source not in FORGES else None
 
 
 async def _check_quiet(evals: list[Evaluation], stack: str, target_license: str, policy: Policy | None,
@@ -134,7 +146,7 @@ async def _verify_picks(evals: list[Evaluation], stack: str, target_license: str
         unmaintained = "archived" in e.trust.flags or any(f.startswith("stale") for f in e.trust.flags)
         return (checks.repo is not None and not unmaintained
                 and ids <= {"", "LicenseRef-see-license", "LicenseRef-file"}
-                and key(e) not in checked and e.candidate.source != Source.GITHUB
+                and key(e) not in checked and e.candidate.source not in FORGES
                 and github_repo(e.candidate.repository or e.candidate.url) is not None)
 
     for _ in range(MAX_CHECKS):

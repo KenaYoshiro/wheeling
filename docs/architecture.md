@@ -12,7 +12,7 @@
 |---|---|---|
 | 0. Policy | `policy.py` | `wheeling.toml` → `Policy` (licence rules for stage 3a and 5, health minimums for 3b) |
 | 1. Decompose | `decompose.py` | idea + stack → `Decomposition` (list of `Component`), via Claude, an OpenAI-compatible API, or a YAML file |
-| 2. Search | `search/` | `Component` → `Candidate[]` (one provider per source: GitHub, PyPI, npm, crates.io, Go modules via GitHub + proxy.golang.org, Maven Central) |
+| 2. Search | `search/` | `Component` → `Candidate[]` (one provider per source: GitHub, GitLab, Codeberg, PyPI, npm, crates.io, Go modules via GitHub + proxy.golang.org, Maven Central) |
 | 3a. Licence | `licenses/` | licence string + your licence → `LicenseVerdict` (allowed modes, obligations, warnings) |
 | 3b. Trust | `trust.py` | `Candidate` (+ its repository's data, when looked up) → `TrustReport` (score 0–1, status: active / slow / finished / stale / archived, flags) |
 | 4. Reuse mode | `reuse.py` | candidate + verdicts → `Evaluation` (mode + score) |

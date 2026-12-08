@@ -1,0 +1,170 @@
+[
+ {
+  "name": ".cargo",
+  "path": ".cargo",
+  "type": "dir",
+  "size": 0,
+  "download_url": null
+ },
+ {
+  "name": ".clippy.toml",
+  "path": ".clippy.toml",
+  "type": "file",
+  "size": 389,
+  "download_url": "https://codeberg.org/mergiraf/mergiraf/raw/branch/main/.clippy.toml"
+ },
+ {
+  "name": ".envrc.example",
+  "path": ".envrc.example",
+  "type": "file",
+  "size": 53,
+  "download_url": "https://codeberg.org/mergiraf/mergiraf/raw/branch/main/.envrc.example"
+ },
+ {
+  "name": ".forgejo",
+  "path": ".forgejo",
+  "type": "dir",
+  "size": 0,
+  "download_url": null
+ },
+ {
+  "name": ".gitattributes",
+  "path": ".gitattributes",
+  "type": "file",
+  "size": 26,
+  "download_url": "https://codeberg.org/mergiraf/mergiraf/raw/branch/main/.gitattributes"
+ },
+ {
+  "name": ".gitignore",
+  "path": ".gitignore",
+  "type": "file",
+  "size": 226,
+  "download_url": "https://codeberg.org/mergiraf/mergiraf/raw/branch/main/.gitignore"
+ },
+ {
+  "name": ".mailmap",
+  "path": ".mailmap",
+  "type": "file",
+  "size": 141,
+  "download_url": "https://codeberg.org/mergiraf/mergiraf/raw/branch/main/.mailmap"
+ },
+ {
+  "name": "CONTRIBUTING.md",
+  "path": "CONTRIBUTING.md",
+  "type": "file",
+  "size": 4642,
+  "download_url": "https://codeberg.org/mergiraf/mergiraf/raw/branch/main/CONTRIBUTING.md"
+ },
+ {
+  "name": "Cargo.lock",
+  "path": "Cargo.lock",
+  "type": "file",
+  "size": 50541,
+  "download_url": "https://codeberg.org/mergiraf/mergiraf/raw/branch/main/Cargo.lock"
+ },
+ {
+  "name": "Cargo.toml",
+  "path": "Cargo.toml",
+  "type": "file",
+  "size": 4546,
+  "download_url": "https://codeberg.org/mergiraf/mergiraf/raw/branch/main/Cargo.toml"
+ },
+ {
+  "name": "GOVERNANCE.md",
+  "path": "GOVERNANCE.md",
+  "type": "file",
+  "size": 3089,
+  "download_url": "https://codeberg.org/mergiraf/mergiraf/raw/branch/main/GOVERNANCE.md"
+ },
+ {
+  "name": "LICENSE.txt",
+  "path": "LICENSE.txt",
+  "type": "file",
+  "size": 35150,
+  "download_url": "https://codeberg.org/mergiraf/mergiraf/raw/branch/main/LICENSE.txt"
+ },
+ {
+  "name": "README.md",
+  "path": "README.md",
+  "type": "file",
+  "size": 465,
+  "download_url": "https://codeberg.org/mergiraf/mergiraf/raw/branch/main/README.md"
+ },
+ {
+  "name": "build.rs",
+  "path": "build.rs",
+  "type": "file",
+  "size": 65,
+  "download_url": "https://codeberg.org/mergiraf/mergiraf/raw/branch/main/build.rs"
+ },
+ {
+  "name": "cliff.toml",
+  "path": "cliff.toml",
+  "type": "file",
+  "size": 5181,
+  "download_url": "https://codeberg.org/mergiraf/mergiraf/raw/branch/main/cliff.toml"
+ },
+ {
+  "name": "doc",
+  "path": "doc",
+  "type": "dir",
+  "size": 0,
+  "download_url": null
+ },
+ {
+  "name": "flake.lock",
+  "path": "flake.lock",
+  "type": "file",
+  "size": 2948,
+  "download_url": "https://codeberg.org/mergiraf/mergiraf/raw/branch/main/flake.lock"
+ },
+ {
+  "name": "flake.nix",
+  "path": "flake.nix",
+  "type": "file",
+  "size": 3702,
+  "download_url": "https://codeberg.org/mergiraf/mergiraf/raw/branch/main/flake.nix"
+ },
+ {
+  "name": "helpers",
+  "path": "helpers",
+  "type": "dir",
+  "size": 0,
+  "download_url": null
+ },
+ {
+  "name": "members.yml",
+  "path": "members.yml",
+  "type": "file",
+  "size": 398,
+  "download_url": "https://codeberg.org/mergiraf/mergiraf/raw/branch/main/members.yml"
+ },
+ {
+  "name": "mgf_dev",
+  "path": "mgf_dev",
+  "type": "dir",
+  "size": 0,
+  "download_url": null
+ },
+ {
+  "name": "rustfmt.toml",
+  "path": "rustfmt.toml",
+  "type": "file",
+  "size": 222,
+  "download_url": "https://codeberg.org/mergiraf/mergiraf/raw/branch/main/rustfmt.toml"
+ },
+ {
+  "name": "src",
+  "path": "src",
+  "type": "dir",
+  "size": 0,
+  "download_url": null
+ },
+ {
+  "name": "tests",
+  "path": "tests",
+  "type": "dir",
+  "size": 0,
+  "download_url": null
+ }
+]

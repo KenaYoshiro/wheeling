@@ -7,6 +7,23 @@ changes; each one is called out below.
 
 ## [Unreleased]
 
+GitLab and Codeberg repository search (task 3.4, the rest of milestone M3). Plans and the JSON
+format stay compatible; `source` gains the values `gitlab` and `codeberg`.
+
+### Added
+- GitLab (gitlab.com) and Codeberg repository search, next to GitHub's. Their repositories are
+  vendor or reference picks, like GitHub's; forks, mirrors and archived repositories are left out.
+  GitLab's licence comes from its own licence detection; set `GITLAB_TOKEN` to raise its anonymous
+  limit. Codeberg's API reports no licence, so wheeling reads the LICENSE file.
+- Licence files are recognised from their text (`wheeling.licenses.detect`): GPL, LGPL, AGPL,
+  Apache, MPL, MIT, BSD, ISC and other common licences. Unsure means unknown.
+- Vendored GitLab and Codeberg repositories get the same checks as GitHub ones: the dependencies in
+  their manifest, and their licence and NOTICE files in `wheeling notices`.
+
+### Changed
+- A repository found on more than one forge (usually a mirror) is listed once, and so is one a
+  package in the results comes from, wherever it is hosted.
+
 ## [0.3.0] - 2026-12-08
 
 More ecosystems (milestone M3): Rust (crates.io), Go modules and Java/Kotlin (Maven Central), each

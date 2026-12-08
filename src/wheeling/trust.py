@@ -23,7 +23,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from wheeling.models import Candidate, RepoInfo, Source, TrustReport, utcnow
+from wheeling.models import FORGES, Candidate, RepoInfo, TrustReport, utcnow
 
 BELOW_MINIMUM = "below your policy's minimum"
 
@@ -38,7 +38,7 @@ class TrustPolicy:
     required_monthly_downloads: int | None = None
     # Finished vs abandoned, for candidates quiet for longer than stale_days:
     finished_downloads: int = 1_000_000            # "still widely used" (packages)
-    finished_stars: int = 1_000                    # "still widely used" (GitHub repositories, no downloads)
+    finished_stars: int = 1_000                    # "still widely used" (repositories, no downloads)
     finished_unchecked_downloads: int = 50_000_000  # widely used enough without a repository to look at
     finished_open_issues: int = 25                 # "few open issues": at most this many…
     finished_issue_ratio: float = 0.05             # …or at most this share of the stars
@@ -51,12 +51,12 @@ def _days(when) -> int | None:
 def _quiet(c: Candidate, repo: RepoInfo | None, p: TrustPolicy, days: int) -> tuple[str, float, str]:
     """(status, maintenance score, flag) for a candidate with no release or commit for ``days``."""
     push = _days(repo.pushed_at) if repo else None
-    if c.source != Source.GITHUB and push is not None and push <= p.stale_days:
+    if c.source not in FORGES and push is not None and push <= p.stale_days:
         return "active", 0.55, f"no release for {days} days, but commits {push} days ago"
 
     stars = repo.stars if repo and repo.stars is not None else c.stars
     open_issues = repo.open_issues if repo and repo.open_issues is not None else c.open_issues
-    if c.source == Source.GITHUB or c.monthly_downloads is None:    # Go modules have no download counts
+    if c.source in FORGES or c.monthly_downloads is None:    # Go modules have no download counts
         popular = (stars or 0) >= p.finished_stars
     else:
         popular = (c.monthly_downloads or 0) >= p.finished_downloads
@@ -104,7 +104,7 @@ def assess(c: Candidate, policy: TrustPolicy | None = None, repo: RepoInfo | Non
             flags.append(f"low adoption ({c.monthly_downloads} downloads/month)")
     popularity = max(pop_signals) if pop_signals else 0.3
 
-    # Hard minimums judge the signals the source gives (stars for GitHub, downloads for registries).
+    # Hard minimums judge the signals the source gives (stars for repositories, downloads for registries).
     if p.required_stars is not None and c.stars is not None and c.stars < p.required_stars:
         flags.append(f"{BELOW_MINIMUM} ({c.stars} stars < {p.required_stars})")
     if (p.required_monthly_downloads is not None and c.monthly_downloads is not None
