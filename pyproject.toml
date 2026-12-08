@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "wheeling"
-version = "0.2.0"
+version = "0.3.0"
 description = "Stop reinventing the wheel. Start wheeling. Find maintained, licence-compatible open source to reuse before your AI agent writes it from scratch."
 readme = "README.md"
 license = "Apache-2.0"

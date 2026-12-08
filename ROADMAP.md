@@ -31,11 +31,14 @@ Short checklist. For the detailed plan to 1.0 (tasks, acceptance criteria, effor
 - [x] Configurable policy file (`wheeling.toml`: allowed and banned licences, internal-only use, minimum stars and downloads, max age)
 - [x] More decomposers (OpenAI-compatible, local models via Ollama)
 
-## v0.3: More ecosystems
+## v0.3: More ecosystems ✅ (v0.3.0, December 2026)
 - [x] crates.io (Rust)
 - [x] Go modules
 - [x] Maven Central (Java, Kotlin)
-- [ ] More sources: GitLab, Codeberg
+- [x] Contract tests every search provider must pass
+
+## v0.3.x
+- [ ] GitLab and Codeberg repository search
 
 ## v0.4: Integrate
 - [ ] Generate a project skeleton with chosen dependencies

@@ -7,6 +7,13 @@ changes; each one is called out below.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-08
+
+More ecosystems (milestone M3): Rust (crates.io), Go modules and Java/Kotlin (Maven Central), each
+with licences, advisories, dependency licences and notices, plus contract tests every search
+provider must pass. Plans and the JSON format stay compatible; `source` gains the values
+`crates`, `go` and `maven`. GitLab and Codeberg search moves to 0.3.1.
+
 ### Added
 - crates.io provider for Rust projects (`--stack rust`): searches crates.io, verifies suggested
   crates, reads each crate's SPDX licence and recent downloads. Crates are `depend` picks in a Rust
@@ -15,6 +22,10 @@ changes; each one is called out below.
   trees include dev-dependencies). GitHub repositories vendored into a Rust project are checked
   from their `Cargo.toml`. `wheeling notices` covers crates too.
 - Rust benchmark idea (`rust-downloader`).
+- Provider contract tests (`tests/test_provider_contract.py`): every search provider must return
+  nothing (and say why in its issues) rather than crash when a request is refused, times out, gets
+  a server error or rate limit, or isn't JSON; treat 404 as "doesn't exist"; skip stacks it doesn't
+  serve without a request; and fill the fields the pipeline relies on.
 - Go modules (`--stack go`). Go has no registry search, so GitHub's `language:Go` results whose
   `go.mod` names a module that proxy.golang.org serves become Go modules (`depend`); suggested
   module paths (`github.com/spf13/cobra`, `go.uber.org/zap`) are verified on the proxy. Licences
@@ -207,7 +218,8 @@ First public release on PyPI.
 - Licence engine: SPDX normalisation, per-candidate verdicts, cross-pick compatibility.
 - `wheeling` CLI and MCP server.
 
-[Unreleased]: https://github.com/KenaYoshiro/wheeling/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/KenaYoshiro/wheeling/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/KenaYoshiro/wheeling/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/KenaYoshiro/wheeling/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/KenaYoshiro/wheeling/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/KenaYoshiro/wheeling/releases/tag/v0.1.1

@@ -17,7 +17,7 @@ Your idea ─► Decompose ─► Search ─► Licence + health check ─► Re
                                                                            (+ integrate, v0.4)
 ```
 
-> Status: **pre-alpha (v0.1)**, [on PyPI](https://pypi.org/project/wheeling/). The plan stage works; automatic integration is on the [roadmap](ROADMAP.md).
+> Status: **pre-alpha (v0.3)**, [on PyPI](https://pypi.org/project/wheeling/). The plan stage works; automatic integration is on the [roadmap](ROADMAP.md).
 > The full path to 1.0 is in the [release plan](docs/RELEASE_PLAN.md).
 
 ### Not to be confused with Python wheels
