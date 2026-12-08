@@ -2,7 +2,7 @@
 
 Preferred mode depends on what the candidate is:
 - a package in your stack's registry -> DEPEND
-- a GitHub repo                      -> VENDOR (copy what you need, keep notices)
+- a repository (GitHub, GitLab, Codeberg) -> VENDOR (copy what you need, keep notices)
 The licence then caps it: if the preferred mode isn't allowed we fall back to the
 next allowed one (DEPEND -> VENDOR -> REFERENCE). Archived/stale projects are
 downgraded to REFERENCE because you'd own every future fix.
@@ -11,7 +11,7 @@ downgraded to REFERENCE because you'd own every future fix.
 from __future__ import annotations
 
 from wheeling.licenses import NO_RULES, LicenseRules, evaluate
-from wheeling.models import Advisory, Candidate, DependencyCheck, Evaluation, LicenseCategory, RepoInfo, Source
+from wheeling.models import FORGES, Advisory, Candidate, DependencyCheck, Evaluation, LicenseCategory, RepoInfo, Source
 from wheeling.models import ReuseMode as M
 from wheeling.policy import DEFAULT, Policy
 from wheeling.search.base import STACK_REGISTRY
@@ -117,7 +117,7 @@ def evaluate_candidate(c: Candidate, stack: str, target_license: str,
         mode = M.REFERENCE
 
     if lic.category == LicenseCategory.SOURCE_AVAILABLE:
-        mode = M.DO_NOT_USE if c.source != Source.GITHUB else M.REFERENCE
+        mode = M.DO_NOT_USE if c.source not in FORGES else M.REFERENCE
 
     if dependencies is not None:
         blocked, notes = _dependency_reasons(dependencies, c.latest_version, target_license, policy.rules,

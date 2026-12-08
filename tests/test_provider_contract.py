@@ -9,8 +9,9 @@ A provider must:
    response that isn't JSON), and say in ``issues`` that results are missing;
 5. treat "not found" (404) as an answer: drop the name, don't crash.
 
-Each provider gets a working scenario built from recorded responses; the failure tests then break
-every request it makes. A new provider joins by adding itself to PROVIDERS.
+Each provider gets a working scenario built from recorded responses (Codeberg's search was turning
+every request away when it was recorded, so its search answer wraps real repository answers); the
+failure tests then break every request it makes. A new provider joins by adding itself to PROVIDERS.
 """
 
 from __future__ import annotations
@@ -21,10 +22,12 @@ from dataclasses import dataclass
 import httpx
 import pytest
 
-from wheeling.models import Candidate, Component, Source
+from wheeling.models import FORGES, Candidate, Component, Source
 from wheeling.search import (
+    CodebergSearch,
     CratesSearch,
     GitHubSearch,
+    GitLabSearch,
     GoSearch,
     MavenSearch,
     NpmSearch,
@@ -54,6 +57,21 @@ def comp(suggested=(), keywords=("pdf",)):
 # --------------------------------------------------------------------------- #
 def github_ok(respx_mock, recorded):
     respx_mock.get("https://api.github.com/search/repositories").respond(200, json=recorded("github_search_pdf.json"))
+
+
+def gitlab_ok(respx_mock, recorded):
+    respx_mock.get("https://gitlab.com/api/v4/projects").respond(200, json=recorded("gitlab_search_pdf.json"))
+    respx_mock.get(url__startswith="https://gitlab.com/api/v4/projects/").respond(
+        200, json=recorded("gitlab_project_nextgenerator.json"))
+
+
+def codeberg_ok(respx_mock, recorded):
+    respx_mock.get("https://codeberg.org/api/v1/repos/search").respond(200, json=recorded("codeberg_search_repos.json"))
+    respx_mock.get(url__regex=r"/contents$").respond(200, json=recorded("codeberg_contents_mergiraf.json"))
+    respx_mock.get(url__startswith="https://codeberg.org/mergiraf/").respond(200, text=GPL_HEAD)
+
+
+GPL_HEAD = "GNU GENERAL PUBLIC LICENSE\nVersion 3, 29 June 2007\n"
 
 
 def pypi_ok(respx_mock, recorded):
@@ -103,6 +121,8 @@ def maven_ok(respx_mock, recorded):
 
 PROVIDERS = {
     "github": Case(GitHubSearch, Source.GITHUB, "python", comp(), github_ok),
+    "gitlab": Case(GitLabSearch, Source.GITLAB, "python", comp(), gitlab_ok),
+    "codeberg": Case(CodebergSearch, Source.CODEBERG, "go", comp(keywords=("forge",)), codeberg_ok),
     "pypi": Case(PyPISearch, Source.PYPI, "python", comp(["pyjwt"]), pypi_ok),
     "npm": Case(NpmSearch, Source.NPM, "typescript", comp(["jspdf"]), npm_ok),
     "crates": Case(CratesSearch, Source.CRATES, "rust", comp(["indicatif"], ["progress bar"]), crates_ok),
@@ -132,7 +152,7 @@ def check_fields(found: list, source: Source) -> None:
         assert isinstance(c, Candidate)
         assert c.source == source
         assert c.name.strip() and c.url.startswith("https://"), c
-        assert c.is_package is (source != Source.GITHUB), c
+        assert c.is_package is (source not in FORGES), c
         if c.is_package:
             assert c.latest_version, f"{c.name} has no version"
         assert c.license_raw is None or isinstance(c.license_raw, str)
@@ -158,8 +178,8 @@ def test_has_a_name_and_an_issue_list(key):
 @ALL
 async def test_other_stacks_cost_no_requests(key, respx_mock):
     case = PROVIDERS[key]
-    if case.source == Source.GITHUB:
-        pytest.skip("GitHub serves every stack (unknown ones without a language qualifier)")
+    if case.source in FORGES:
+        pytest.skip("forges serve every stack (unknown ones without a language filter)")
     route = respx_mock.route()
     _, found = await run(case, stack=case.other_stack)
     assert found == [] and not route.called

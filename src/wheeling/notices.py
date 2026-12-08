@@ -4,9 +4,10 @@ Most open-source licences ask you to pass on the licence text and copyright noti
 ship, and Apache-2.0 also asks you to pass on the project's NOTICE file. For every pick in a plan
 (and every dependency wheeling found for it), this module fetches:
 
-1. the licence and NOTICE files at the root of its GitHub repository: one core-API request lists
-   the root, and the files themselves come from raw.githubusercontent.com, which has no API limit.
-   When the API limit is reached, the common file names are tried directly instead;
+1. the licence and NOTICE files at the root of its repository. On GitHub one core-API request
+   lists the root, and the files themselves come from raw.githubusercontent.com, which has no API
+   limit. On GitLab and Codeberg, or when GitHub's API limit is reached, the common file names are
+   tried directly instead;
 2. failing that, the standard SPDX text of its licence, with a note that the copyright holder is
    missing.
 
@@ -24,7 +25,8 @@ import httpx
 
 from wheeling import __version__
 from wheeling.licenses import evaluate
-from wheeling.licenses.repo import github_repo
+from wheeling.licenses.detect import LICENSE_FILE, NOTICE_FILE
+from wheeling.licenses.repo import Repo, forge_repo
 from wheeling.models import BuildPlan, Source
 from wheeling.search.crates import crate_url
 from wheeling.search.github import RepoFiles
@@ -33,8 +35,6 @@ from wheeling.search.registries import npm_repository, pypi_repository
 
 RAW = "https://raw.githubusercontent.com"
 SPDX_TEXT = f"{RAW}/spdx/license-list-data/main/text/{{id}}.txt"
-LICENSE_FILE = re.compile(r"^(licen[cs]e|copying)([-._][\w.-]*)?$", re.I)
-NOTICE_FILE = re.compile(r"^notice([-._][\w.-]*)?$", re.I)
 GUESSES = ["LICENSE", "LICENSE.txt", "LICENSE.md", "LICENCE", "COPYING", "NOTICE", "NOTICE.txt", "NOTICE.md"]
 MAX_FILES = 4             # licence files per package (e.g. LICENSE-MIT + LICENSE-APACHE)
 MAX_COPYRIGHT = 5
@@ -87,7 +87,7 @@ def packages_in(plan: BuildPlan, include_dependencies: bool = True) -> list[Pack
     for cp in picks:
         c = cp.pick.candidate
         add(Package(c.source, c.name, c.latest_version, cp.pick.license.expression,
-                    c.repository or (c.url if github_repo(c.url) else None)), cp.component.name)
+                    c.repository or (c.url if forge_repo(c.url) else None)), cp.component.name)
     if include_dependencies:
         for cp in picks:
             c = cp.pick.candidate
@@ -112,7 +112,7 @@ class NoticeCollector:
     async def _text(self, url: str) -> str | None:
         async with self._sem:
             try:
-                r = await self.client.get(url)
+                r = await self.client.get(url, follow_redirects=True)   # Codeberg redirects HEAD to the branch
             except httpx.HTTPError:
                 return None
         return r.text if r.status_code == 200 else None
@@ -120,8 +120,8 @@ class NoticeCollector:
     async def _fill(self, p: Package, target: str) -> None:
         if p.repository is None:
             p.repository = await self._registry_repository(p)
-        if repo := github_repo(p.repository):
-            await self._from_repository(p, repo[0], repo[1])
+        if repo := forge_repo(p.repository):
+            await self._from_repository(p, repo)
         if not p.licence_files:
             for lic in _licence_ids(p.license, target):
                 if lic not in self._spdx:
@@ -131,11 +131,12 @@ class NoticeCollector:
         texts = [t for _, t in p.licence_files + p.notice_files]
         p.copyright = copyright_lines(texts)
 
-    async def _from_repository(self, p: Package, owner: str, name: str) -> None:
-        root = await self.files.root(owner, name)
-        if root is None:   # API unavailable: try the usual names
+    async def _from_repository(self, p: Package, repo: Repo) -> None:
+        # GitHub's listing names the files; elsewhere (or past GitHub's API limit) the usual names are tried
+        root = await self.files.root(repo.owner, repo.name) if repo.host == "github.com" else None
+        if root is None:
             names = GUESSES
-            urls = {n: f"{RAW}/{owner}/{name}/HEAD/{n}" for n in names}
+            urls = {n: repo.raw(n) for n in names}
         else:
             urls = {f["name"]: f["download_url"] for f in root
                     if f.get("type") == "file" and f.get("download_url") and isinstance(f.get("name"), str)}

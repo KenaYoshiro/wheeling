@@ -50,6 +50,11 @@ class Source(StrEnum):
     CRATES = "crates"
     GO = "go"
     MAVEN = "maven"
+    GITLAB = "gitlab"
+    CODEBERG = "codeberg"
+
+
+FORGES = frozenset({Source.GITHUB, Source.GITLAB, Source.CODEBERG})  # repositories, not packages
 
 
 class Candidate(BaseModel):
@@ -60,7 +65,7 @@ class Candidate(BaseModel):
     license_raw: str | None = Field(None, description="Licence string exactly as the source reported it")
     repository: str | None = Field(None, description="Source repository URL, when the registry gives one")
     stars: int | None = None
-    open_issues: int | None = Field(None, description="Open issues and pull requests (GitHub)")
+    open_issues: int | None = Field(None, description="Open issues and pull requests (GitHub, Codeberg)")
     monthly_downloads: int | None = None
     last_activity: datetime | None = None
     archived: bool = False
