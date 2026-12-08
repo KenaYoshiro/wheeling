@@ -1,0 +1,110 @@
+"""The sandbox with real containers (task 4.2). Needs Docker or Podman: `pytest -m docker`.
+CI runs these in their own job; elsewhere they're deselected by default.
+
+Uses the network (base images, PyPI, npm)."""
+
+import subprocess
+import time
+
+import pytest
+
+from wheeling.integrate import DockerSandbox, integrate_plan
+from wheeling.integrate.checks import NODE, PYTHON
+from wheeling.models import BuildPlan, Candidate, Component, ComponentPlan, Source
+from wheeling.reuse import evaluate_candidate
+
+pytestmark = pytest.mark.docker
+
+# The invoicing benchmark idea's picks (benchmark/ideas.yaml), at the versions planned on 2026-12-08
+INVOICING = [("fastapi", "0.165.2"), ("PyJWT", "2.15.1"), ("reportlab", "5.1.3"), ("fastapi-mail", "1.6.8"),
+             ("rq", "3.0.1"), ("stripe", "17.1.0")]
+
+
+@pytest.fixture
+async def box():
+    runtime = await DockerSandbox.check()
+    sandbox = DockerSandbox(runtime=runtime)
+    await sandbox.ensure_image(PYTHON.image)
+    yield sandbox
+    sandbox.close()
+
+
+def leftovers(runtime: str) -> list[str]:
+    out = subprocess.run([runtime, "ps", "-aq", "--filter", "label=wheeling"], capture_output=True, text=True)
+    return out.stdout.split()
+
+
+def plan_of(picks, stack, source):
+    comps = []
+    for i, (name, version) in enumerate(picks):
+        c = Candidate(source=source, name=name, url=f"https://example.org/{name}", license_raw="MIT",
+                      monthly_downloads=10_000_000, is_package=True, latest_version=version)
+        comps.append(ComponentPlan(component=Component(id=f"c{i}", name=name, description="d"),
+                                   pick=evaluate_candidate(c, stack, "MIT"), status="reuse"))
+    return BuildPlan(idea="x", stack=stack, target_license="MIT", components=comps)
+
+
+async def sh(box, script, network=False, timeout=60):
+    return await box.run(PYTHON.image, ["sh", "-c", script], network=network, timeout=timeout)
+
+
+# --------------------------------------------------------------------------- #
+# Isolation
+# --------------------------------------------------------------------------- #
+async def test_no_network_when_not_installing(box):
+    probe = "import socket; socket.create_connection(('pypi.org', 443), 5)"
+    assert not (await box.run(PYTHON.image, ["python3", "-c", probe], network=False, timeout=60)).ok
+    assert (await box.run(PYTHON.image, ["python3", "-c", probe], network=True, timeout=60)).ok
+
+
+async def test_no_host_secrets_not_root_read_only(box, monkeypatch):
+    monkeypatch.setenv("GITHUB_TOKEN", "tok-9f3a1c")
+    r = await sh(box, "env; echo uid=$(id -u); touch /usr/x 2>/dev/null && echo root-writable; "
+                      "touch /work/ok && echo work-writable")
+    assert r.ok, r.output
+    assert "9f3a1c" not in r.output and "HOME=/tmp" in r.output
+    assert "uid=0" not in r.output and "root-writable" not in r.output and "work-writable" in r.output
+    assert (box.workdir / "ok").exists()
+
+
+async def test_timeout_leaves_nothing_behind(box):
+    start = time.monotonic()
+    r = await sh(box, "sleep 120", timeout=3)
+    assert r.timed_out and time.monotonic() - start < 30
+    assert leftovers(box.runtime) == []
+
+
+async def test_process_limit(box):
+    r = await sh(box, "for i in $(seq 400); do sleep 5 & done; wait", timeout=60)
+    assert not r.ok   # fork fails past --pids-limit
+
+
+# --------------------------------------------------------------------------- #
+# Install and import
+# --------------------------------------------------------------------------- #
+async def test_invoicing_picks_install_and_import_in_under_two_minutes(box):
+    start = time.monotonic()
+    plan = await integrate_plan(plan_of(INVOICING, "python", Source.PYPI), box)
+    took = time.monotonic() - start
+    results = {cp.pick.candidate.name: cp.integration for cp in plan.components}
+    assert all(i.status == "passed" for i in results.values()), {n: i.attempts for n, i in results.items()}
+    assert took < 120, f"took {took:.0f} s"
+    assert leftovers(box.runtime) == []
+
+
+async def test_a_broken_pick_fails_alone(box):
+    plan = await integrate_plan(plan_of([("PyJWT", "2.15.1"), ("wheeling-no-such-package-x7", "1.0")],
+                                        "python", Source.PYPI), box)
+    good, bad = (cp.integration for cp in plan.components)
+    assert good.status == "passed"
+    assert bad.status == "failed" and bad.attempts[0].step == "install" and bad.attempts[0].reason
+
+
+async def test_node_picks(box):
+    await box.ensure_image(NODE.image)
+    plan = await integrate_plan(plan_of([("marked", None), ("zod", None), ("wheeling-no-such-package-x7", None)],
+                                        "typescript", Source.NPM), box)
+    marked, zod, missing = (cp.integration for cp in plan.components)
+    assert marked.status == "passed" and zod.status == "passed", (marked, zod)
+    assert missing.status == "failed" and missing.attempts[0].step == "install"
+    assert (box.workdir / "node_modules" / "marked").is_dir()

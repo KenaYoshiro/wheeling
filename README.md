@@ -105,6 +105,19 @@ pick and every dependency in a plan, from the files in each repository. Where no
 is found it uses the standard SPDX text and lists the package under *Needs attention*, so you
 know whose copyright line to add. `--no-dependencies` lists the picks only.
 
+### Try the picks in a sandbox (preview)
+
+```bash
+wheeling integrate wheeling-plan.json   # needs Docker or Podman
+```
+
+Installs every `depend` pick of a Python or TypeScript plan in a container and checks that it
+imports, then records the result in the plan. Nothing from a pick runs on your machine: the
+container gets no environment variables or files of yours, is offline while the picks are
+imported, and runs as a non-root user with memory, CPU and process limits (see
+[ADR 002](docs/adr/002-integration.md)). `WHEELING_CONTAINER=podman` uses Podman. Smoke tests
+of each pick's main use, and replacing picks that fail, come next.
+
 ### Licence checks on their own
 
 ```bash

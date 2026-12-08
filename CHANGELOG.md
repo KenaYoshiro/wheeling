@@ -20,6 +20,11 @@ format stay compatible; `source` gains the values `gitlab` and `codeberg`.
 - Vendored GitLab and Codeberg repositories get the same checks as GitHub ones: the dependencies in
   their manifest, and their licence and NOTICE files in `wheeling notices`.
 
+- `wheeling integrate plan.json` (preview, task 4.2): installs each `depend` pick of a Python
+  (uv) or TypeScript/JavaScript (npm) plan in a hardened Docker or Podman container, checks that
+  it imports with the network off, and records the result in the plan's new optional
+  `integration` field. Nothing from a pick runs on the host (ADR 002).
+
 ### Changed
 - A repository found on more than one forge (usually a mirror) is listed once, and so is one a
   package in the results comes from, wherever it is hosted.

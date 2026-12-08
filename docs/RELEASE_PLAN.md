@@ -137,8 +137,8 @@ the hardest milestone; keep the scope to **Python and TypeScript** for 1.0.
 
 | # | Task | Details | Done when | Depends on | Effort |
 |---|---|---|---|---|---|
-| 4.1 | Design doc | Write [`docs/adr/002-integration.md`](adr/002-integration.md) (drafted, in review): sandbox choice (Docker first; e.g. E2B later), what a "smoke test" is, time and resource limits, and the security model (never run untrusted code on the host). | Doc reviewed (ask for feedback in an issue). | — | 2 d |
-| 4.2 | Sandbox runner | Start a container per plan, install dependencies (`uv` / `npm`), run a command, capture output, enforce timeouts, block network after install. | Can install and import every pick from the invoicing example in < 2 min. | 4.1 | 5 d |
+| ✅ 4.1 | Design doc | Write [`docs/adr/002-integration.md`](adr/002-integration.md): sandbox choice (Docker first; e.g. E2B later), what a "smoke test" is, time and resource limits, and the security model (never run untrusted code on the host). | Doc reviewed (ask for feedback in an issue). | — | 2 d |
+| 4.2 | Sandbox runner (`wheeling integrate`, in progress) | Start a container per plan, install dependencies (`uv` / `npm`), run a command, capture output, enforce timeouts, block network after install. | Can install and import every pick from the invoicing example in < 2 min. | 4.1 | 5 d |
 | 4.3 | Smoke-test generation | For each pick, generate a tiny usage test (import plus one documented call). Use the LLM, guided by the package's README and examples. | ≥ 80% of benchmark picks get a passing smoke test. | 4.2 | 5 d |
 | 4.4 | Fallback loop | If install or smoke test fails, try the next candidate allowed by its licence; record why in the plan. | A broken pick (fixture) is replaced automatically. | 4.3 | 3 d |
 | 4.5 | Skeleton generation | `wheeling init` creates a project from the plan: `pyproject.toml` / `package.json` with the picks, folder layout, notices file, and a README listing what's still to write. | Generated skeleton installs and its smoke tests pass in CI. | 4.4, 2.7 | 5 d |

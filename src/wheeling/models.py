@@ -180,11 +180,30 @@ class Evaluation(BaseModel):
 # --------------------------------------------------------------------------- #
 # Stage 4: plan
 # --------------------------------------------------------------------------- #
+class IntegrationAttempt(BaseModel):
+    """One candidate tried in the sandbox (ADR 002)."""
+
+    candidate: str = Field(description="'source:name', e.g. 'pypi:fastapi'")
+    version: str | None = None
+    step: str = Field(description="The last step reached: 'install', 'import' or 'call'")
+    ok: bool
+    reason: str | None = Field(None, description="Why it failed: the key line of the output")
+    seconds: float = 0.0
+    built_from_source: bool = Field(False, description="No wheel: build code ran (in the sandbox)")
+
+
+class Integration(BaseModel):
+    status: str = Field(description="'passed', 'failed' or 'skipped'")
+    attempts: list[IntegrationAttempt] = Field(default_factory=list)
+    note: str | None = None
+
+
 class ComponentPlan(BaseModel):
     component: Component
     pick: Evaluation | None = None
     alternatives: list[Evaluation] = Field(default_factory=list)
     status: str = Field(description="'reuse' or 'write'")
+    integration: Integration | None = Field(None, description="Results of `wheeling integrate`, once it has run")
 
 
 class CompatibilityIssue(BaseModel):

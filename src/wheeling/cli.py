@@ -9,6 +9,7 @@ import typer
 
 from wheeling import __version__
 from wheeling.decompose import DecomposerError, load_components, make_decomposer
+from wheeling.integrate import DockerSandbox, SandboxUnavailable, UnsupportedStack, integrate_plan, kit_for
 from wheeling.licenses import check_combination, evaluate
 from wheeling.models import BuildPlan, Decomposition
 from wheeling.notices import NoticeCollector, Notices
@@ -153,6 +154,61 @@ def policy_check(path: Path | None = typer.Argument(None, help="Default: ./wheel
     if policy.license:
         typer.echo(f"Your licence: {policy.license}")
     typer.echo(f"Applies: {policy.summary()}")
+
+
+@app.command()
+def integrate(
+    plan_file: Path = typer.Argument(..., help="A plan JSON from `wheeling plan`"),
+    output: Path | None = typer.Option(None, "--output", "-o",
+                                       help="Where to write the plan with the results. Default: the plan file"),
+    keep: bool = typer.Option(False, "--keep", help="Keep the sandbox folder (installed packages, logs)"),
+) -> None:
+    """Install each `depend` pick in a container and check it imports. Needs Docker or Podman:
+    nothing from a pick ever runs on this machine."""
+    plan = BuildPlan.model_validate_json(plan_file.read_text())
+    try:
+        kit_for(plan.stack)
+        result, folder = asyncio.run(_integrate(plan, keep))
+    except (SandboxUnavailable, UnsupportedStack) as e:
+        typer.echo(f"❌ {e}", err=True)
+        raise typer.Exit(code=3) from None
+    target = output or plan_file
+    target.write_text(result.model_dump_json(indent=2))
+    typer.echo(integration_table(result))
+    failed = [cp for cp in result.components if cp.integration and cp.integration.status == "failed"]
+    passed = [cp for cp in result.components if cp.integration and cp.integration.status == "passed"]
+    kept = f" · sandbox kept in {folder}" if keep else ""
+    typer.echo(f"{len(passed)} passed, {len(failed)} failed · wrote {target}{kept}")
+    raise typer.Exit(code=1 if failed else 0)
+
+
+async def _integrate(plan: BuildPlan, keep: bool) -> tuple[BuildPlan, Path]:
+    runtime = await DockerSandbox.check()
+    sandbox = DockerSandbox(runtime=runtime)
+    try:
+        typer.echo(f"Installing picks in a {runtime} sandbox…", err=True)
+        return await integrate_plan(plan, sandbox), sandbox.workdir
+    finally:
+        if not keep:
+            sandbox.close()
+
+
+def integration_table(result: BuildPlan) -> str:
+    rows = ["| Component | Pick | Result | Seconds |", "|---|---|---|---|"]
+    for cp in result.components:
+        if not cp.pick or not cp.integration:
+            continue
+        i = cp.integration
+        last = i.attempts[-1] if i.attempts else None
+        if i.status == "passed":
+            what = "✅ installs and imports" + (" (built from source)" if last and last.built_from_source else "")
+        elif i.status == "failed" and last:
+            what = f"❌ {last.step} failed: {last.reason or 'no output'}"
+        else:
+            what = f"– {i.note or i.status}"
+        seconds = f"{last.seconds:g}" if last else ""
+        rows.append(f"| {cp.component.name} | {cp.pick.candidate.name} | {what} | {seconds} |")
+    return "\n".join(rows)
 
 
 @app.command()
