@@ -1,6 +1,7 @@
 """Integration: run the picks in a sandbox before anyone builds on them (milestone M4, ADR 002)."""
 
-from wheeling.integrate.checks import KITS, UnsupportedStack, call_picks, check_picks, integrate_plan, kit_for
+from wheeling.integrate.checks import KITS, UnsupportedStack, call_picks, check_picks, kit_for
+from wheeling.integrate.loop import integrate_plan
 from wheeling.integrate.sandbox import DockerSandbox, Limits, RunResult, Sandbox, SandboxUnavailable
 from wheeling.integrate.smoke import SmokeWriter
 

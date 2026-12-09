@@ -122,8 +122,13 @@ The test (one pytest function, or a `node:test` file) is written by the same LLM
 plan` (`--provider`, `--model`, `--base-url`), from the package's README. If it fails, it's
 rewritten once using the error, since the test may be what's wrong. Passing tests are kept in
 the plan. Without an LLM, or with `--no-llm`, the picks are only installed and imported;
-`--keep` keeps the sandbox folder, including every prompt and answer. Replacing picks that fail
-comes next.
+`--keep` keeps the sandbox folder, including every prompt and answer.
+
+A pick that fails any step is replaced by the component's next `depend` alternative, after the
+checks a pick gets (repository licence, advisories, dependency licences, your policy file), up to
+3 alternatives per component. Every attempt is recorded in the plan with the reason it failed. A
+component with nothing that works moves to "write it yourself", and the plan's licence summary is
+updated to match the final picks.
 
 ### Licence checks on their own
 

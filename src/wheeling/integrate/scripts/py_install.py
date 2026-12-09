@@ -11,6 +11,7 @@ together, so a version conflict between them shows up here. Standard library onl
 """
 
 import json
+import shutil
 import subprocess
 import sys
 import time
@@ -36,6 +37,7 @@ def main() -> None:
     pins = {name: f"{name}=={version}" if version else name for name, version in packages}
     results: dict[str, dict] = {}
 
+    shutil.rmtree(VENV, ignore_errors=True)            # a fresh venv each run (the fallback loop reruns)
     code, output = uv("venv", VENV, "--python", sys.executable)
     if code != 0:
         results = {n: {"ok": False, "built": False, "seconds": 0.0, "output": output} for n in pins}

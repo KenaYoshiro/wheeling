@@ -18,6 +18,7 @@ from wheeling.models import (
     FORGES,
     BuildPlan,
     Candidate,
+    CompatibilityIssue,
     Component,
     ComponentPlan,
     Decomposition,
@@ -207,20 +208,35 @@ async def build_plan(decomposition: Decomposition, target_license: str = "MIT",
         warnings = [w for p, n in zip(provs, issues_before, strict=True) for w in getattr(p, "issues", [])[n:]]
         warnings += [w for v in (checks.repo, checks.osv, checks.deps) if v for w in v.issues]
 
-    picks = []
+    compatibility, obligations = licence_summary(plans, target_license, policy)
+
+    return BuildPlan(
+        idea=decomposition.idea, stack=decomposition.stack, target_license=target_license,
+        components=list(plans), compatibility=compatibility, obligations=obligations,
+        warnings=list(dict.fromkeys(warnings)),
+        policy={"source": policy.source, "summary": policy.summary(), **policy.settings} if policy.source else None,
+    )
+
+
+def licence_summary(plans: Sequence[ComponentPlan], target_license: str,
+                    policy: Policy | None = None) -> tuple[list[CompatibilityIssue], list[str]]:
+    """The plan-wide licence check of the picks (and their dependencies), and their obligations.
+    Recomputed when integration replaces a pick."""
+    policy = policy or DEFAULT
+    picks: list[tuple[str, str | None]] = []
+    obligations: list[str] = []
     for p in plans:
         if p.pick:
             picks.append((p.component.name, p.pick.license.expression))
             deps = p.pick.dependencies.dependencies if p.pick.dependencies else []
             picks += [(f"{p.component.name} (via {d.name})", d.license) for d in deps if d.license]
-    obligations = []
-    for p in plans:
-        if p.pick:
             obligations += [f"{p.pick.candidate.name}: {o}" for o in p.pick.license.obligations]
+    return check_combination(picks, target_license, policy.rules), obligations
 
-    return BuildPlan(
-        idea=decomposition.idea, stack=decomposition.stack, target_license=target_license,
-        components=list(plans), compatibility=check_combination(picks, target_license, policy.rules),
-        obligations=obligations, warnings=list(dict.fromkeys(warnings)),
-        policy={"source": policy.source, "summary": policy.summary(), **policy.settings} if policy.source else None,
-    )
+
+async def verify_candidate(e: Evaluation, stack: str, target_license: str, client: httpx.AsyncClient,
+                           policy: Policy | None = None) -> Evaluation:
+    """The checks a pick gets (repository licence, advisories, dependency licences) for one more
+    candidate: an alternative that integration is about to try in place of a failed pick."""
+    checks = Verifiers(repo=RepoLookup(client), osv=OSVClient(client), deps=DependencyLookup(client))
+    return await _verify(e, stack, target_license, policy, checks)

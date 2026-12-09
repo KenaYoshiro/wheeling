@@ -55,6 +55,7 @@ class FakeSandbox:
         self.smoke = list(smoke or [])            # one result dict per smoke round
         self.smoke_run = smoke_run or RunResult(0, "", 2.0)
         self.smoke_specs: list[dict] = []
+        self.install_specs: list[list] = []
         self.install_run = install_run or RunResult(0, "", 3.0)
         self.import_run = import_run or RunResult(0, "", 1.0)
         self.calls: list[tuple[str, list[str], bool, float]] = []
@@ -69,6 +70,7 @@ class FakeSandbox:
     async def run(self, image, command, *, network, timeout):
         self.calls.append((image, command, network, timeout))
         if network:
+            self.install_specs.append(json.loads(self.host(command[-2]).read_text())["packages"])
             if self.install is not None:
                 self.host(command[-1]).write_text(json.dumps(self.install))
             return self.install_run
@@ -348,7 +350,7 @@ def test_cli_unsupported_stack(tmp_path):
 
 
 def test_cli_writes_results(tmp_path, monkeypatch):
-    async def fake(p, keep, llm=None):
+    async def fake(p, keep, llm=None, policy=None):
         assert llm is None
         box = FakeSandbox(tmp_path, install={"good": ok(1.5, built=True), "bad": failed(TRACEBACK)},
                           imports={"good": {"ok": True, "seconds": 0.5}})
@@ -359,7 +361,7 @@ def test_cli_writes_results(tmp_path, monkeypatch):
     r = CliRunner().invoke(cli.app, ["integrate", str(f), "-o", str(out)])
     assert r.exit_code == 1
     assert "| C0 | good | ✅ installs and imports (built from source) | 2 |" in r.output
-    assert "| C1 | bad | ❌ install failed: ModuleNotFoundError: No module named '_native' | 2 |" in r.output
+    assert "| C1 | – | ❌ install failed: ModuleNotFoundError: No module named '_native' | 2 |" in r.output
     assert "| C2 | o/r | – vendor picks aren't installed. |  |" in r.output
     assert "1 passed, 1 failed" in r.output
     assert "No LLM for smoke tests (Set ANTHROPIC_API_KEY" in r.output
@@ -494,7 +496,7 @@ async def test_failed_imports_get_no_smoke_test(tmp_path):
 def test_cli_smoke_tests_with_an_llm(tmp_path, monkeypatch):
     seen = {}
 
-    async def fake(p, keep, llm=None):
+    async def fake(p, keep, llm=None, policy=None):
         seen["llm"] = llm
         box = FakeSandbox(tmp_path, install={"good": ok()}, imports={"good": {"ok": True}},
                           smoke=[{"good": {"ok": True, "seconds": 1.0}}])
@@ -513,7 +515,7 @@ def test_cli_smoke_tests_with_an_llm(tmp_path, monkeypatch):
 def test_cli_no_llm_flag(tmp_path, monkeypatch):
     seen = {}
 
-    async def fake(p, keep, llm=None):
+    async def fake(p, keep, llm=None, policy=None):
         seen["llm"] = llm
         return p, tmp_path
     monkeypatch.setattr(cli, "_integrate", fake)
@@ -529,3 +531,148 @@ def test_cli_explicit_llm_problem_is_an_error(tmp_path):
     f.write_text(plan(pick("good")).model_dump_json())
     r = CliRunner().invoke(cli.app, ["integrate", str(f), "--provider", "openai"])
     assert r.exit_code == 1 and "Name a model" in r.output
+
+
+# --------------------------------------------------------------------------- #
+# Fallback loop (task 4.4)
+# --------------------------------------------------------------------------- #
+def component(name, *alts, cid=None):
+    cid = cid or name
+    return ComponentPlan(component=Component(id=cid, name=cid.upper(), description="d"), pick=pick(name),
+                         alternatives=list(alts), status="reuse")
+
+
+def plan_of(*cps):
+    return BuildPlan(idea="x", stack="python", target_license="MIT", components=list(cps))
+
+
+def everything_ok(*names):
+    return {n: ok() for n in names}, {n: {"ok": True} for n in names}
+
+
+async def test_a_broken_pick_is_replaced_by_the_next_alternative(tmp_path):
+    install, imports = everything_ok("fine", "alt")
+    install["broken"] = failed(UV_NO_VERSION)
+    box = FakeSandbox(tmp_path, install=install, imports=imports)
+    p = await integrate_plan(plan_of(component("broken", pick("alt"), pick("other")), component("fine")), box)
+    cp = p.components[0]
+    assert cp.pick.candidate.name == "alt" and cp.status == "reuse"
+    assert [a.candidate.name for a in cp.alternatives] == ["broken", "other"]
+    i = cp.integration
+    assert i.status == "passed" and [a.candidate for a in i.attempts] == ["pypi:broken", "pypi:alt"]
+    assert i.attempts[0].step == "install" and not i.attempts[0].ok and i.attempts[1].ok
+    assert i.note == "Replaced broken, which failed at the install step. " + "Call test skipped: no LLM " \
+                     "(install and import only)."
+    # round 2 installs the alternative next to the pick that already passed, and imports only it
+    assert box.install_specs == [[["broken", "1.0"], ["fine", "1.0"]], [["alt", "1.0"], ["fine", "1.0"]]]
+    assert any(o.startswith("alt:") for o in p.obligations) and not any(o.startswith("broken:") for o in p.obligations)
+    again = BuildPlan.model_validate_json(p.model_dump_json())
+    assert again.components[0].integration.attempts[1].candidate == "pypi:alt"
+
+
+async def test_only_depend_alternatives_from_the_same_registry_are_tried(tmp_path):
+    install, imports = everything_ok("npm-pkg", "ref", "good")
+    install["broken"] = failed("error: boom")
+    box = FakeSandbox(tmp_path, install=install, imports=imports)
+    alts = [pick("npm-pkg", source=Source.NPM), pick("ref", M.REFERENCE), pick("o/vendor", M.VENDOR, Source.GITHUB),
+            pick("good")]
+    p = await integrate_plan(plan_of(component("broken", *alts)), box)
+    assert p.components[0].pick.candidate.name == "good"
+    assert [a.candidate for a in p.components[0].integration.attempts] == ["pypi:broken", "pypi:good"]
+
+
+async def test_when_nothing_works_the_component_is_written(tmp_path):
+    box = FakeSandbox(tmp_path, install={n: failed("error: no") for n in ("a", "b", "c")})
+    p = await integrate_plan(plan_of(component("a", pick("b"), pick("c"))), box)
+    cp = p.components[0]
+    assert cp.pick is None and cp.status == "write"
+    assert [a.candidate.name for a in cp.alternatives] == ["a", "b", "c"]
+    assert cp.integration.status == "failed" and len(cp.integration.attempts) == 3
+    assert cp.integration.note == "No candidate passed (3 tried). Write this part, or choose a package by hand."
+    assert p.obligations == []
+
+
+async def test_fallbacks_are_limited(tmp_path):
+    names = ["a", "b", "c", "d", "e", "f"]
+    box = FakeSandbox(tmp_path, install={n: failed("error: no") for n in names})
+    box.limits = Limits(fallbacks=2)
+    p = await integrate_plan(plan_of(component("a", *(pick(n) for n in names[1:]))), box)
+    assert [a.candidate for a in p.components[0].integration.attempts] == ["pypi:a", "pypi:b", "pypi:c"]
+
+
+async def test_alternatives_are_verified_before_they_are_tried(tmp_path):
+    install, imports = everything_ok("safe", "checked")
+    install["broken"] = failed("error: no")
+    box = FakeSandbox(tmp_path, install=install, imports=imports)
+    seen = []
+
+    async def verify(e):
+        seen.append(e.candidate.name)
+        if e.candidate.name == "vulnerable":
+            return e.model_copy(update={"reuse_mode": M.DO_NOT_USE})
+        return e.model_copy(update={"advisories": []})
+
+    checked = pick("checked").model_copy(update={"advisories": []})
+    p = await integrate_plan(plan_of(component("broken", pick("vulnerable"), checked)), box, verify=verify)
+    assert p.components[0].pick.candidate.name == "checked"
+    assert seen == ["vulnerable"]                       # "checked" was verified when planned
+    assert [a.candidate for a in p.components[0].integration.attempts] == ["pypi:broken", "pypi:checked"]
+
+
+async def test_a_candidate_that_failed_once_is_not_tried_again(tmp_path):
+    install, imports = everything_ok("good")
+    install.update(a=failed("error: a"), b=failed("error: b"), shared=failed("error: shared"))
+    box = FakeSandbox(tmp_path, install=install, imports=imports)
+    p = await integrate_plan(plan_of(component("a", pick("shared"), pick("good"), cid="one"),
+                                     component("b", pick("shared"), pick("good"), cid="two")), box)
+    assert [cp.pick.candidate.name for cp in p.components] == ["good", "good"]
+    assert box.install_specs == [[["a", "1.0"], ["b", "1.0"]], [["shared", "1.0"]], [["good", "1.0"]]]
+    assert [a.candidate for a in p.components[1].integration.attempts] == ["pypi:b", "pypi:shared", "pypi:good"]
+
+
+async def test_out_of_time_means_no_more_rounds(tmp_path):
+    box = FakeSandbox(tmp_path, install={"a": failed("error: no"), "b": ok()}, imports={"b": {"ok": True}})
+    box.limits = Limits(run_seconds=0)
+    p = await integrate_plan(plan_of(component("a", pick("b"))), box)
+    i = p.components[0].integration
+    assert len(i.attempts) == 1 and i.note.startswith("The integration time limit was reached.")
+    assert len(box.install_specs) == 1
+
+
+async def test_a_failing_smoke_test_also_triggers_the_fallback(tmp_path):
+    bad = {"ok": False, "output": ASSERTION}
+    box = FakeSandbox(tmp_path, install={"good": ok(), "alt": ok()},
+                      imports={"good": {"ok": True}, "alt": {"ok": True}},
+                      smoke=[{"good": bad}, {"good": bad}, {"alt": {"ok": True}}])
+    w = writer(fenced(GOOD_TEST), fenced(FIXED_TEST), fenced(GOOD_TEST.replace("good", "alt")),
+               readmes={"good": "r", "alt": "r"})
+    p = await integrate_plan(plan_of(component("good", pick("alt"))), box, w)
+    i = p.components[0].integration
+    assert p.components[0].pick.candidate.name == "alt"
+    assert [(a.step, a.ok) for a in i.attempts] == [("call", False), ("call", True)]
+    assert i.note == "Replaced good, which failed at the call step."
+
+
+def test_cli_shows_replacements(tmp_path, monkeypatch):
+    async def fake(p, keep, llm=None, policy=None):
+        install, imports = everything_ok("alt")
+        install["broken"] = failed("error: gone")
+        box = FakeSandbox(tmp_path, install=install, imports=imports)
+        return await integrate_plan(p, box), tmp_path
+    monkeypatch.setattr(cli, "_integrate", fake)
+    f = tmp_path / "plan.json"
+    f.write_text(plan_of(component("broken", pick("alt"))).model_dump_json())
+    r = CliRunner().invoke(cli.app, ["integrate", str(f), "--no-llm", "--no-policy"])
+    assert "| BROKEN | alt | ✅ installs and imports · replaced broken | 3 |" in r.output, r.output
+
+
+def test_cli_shows_when_nothing_works(tmp_path, monkeypatch):
+    async def fake(p, keep, llm=None, policy=None):
+        box = FakeSandbox(tmp_path, install={"a": failed("error: a"), "b": failed("error: b")})
+        return await integrate_plan(p, box), tmp_path
+    monkeypatch.setattr(cli, "_integrate", fake)
+    f = tmp_path / "plan.json"
+    f.write_text(plan_of(component("a", pick("b"))).model_dump_json())
+    r = CliRunner().invoke(cli.app, ["integrate", str(f), "--no-llm"])
+    assert r.exit_code == 1
+    assert "| A | – | ❌ install failed: error: b · 2 candidates tried, write it yourself | 4 |" in r.output

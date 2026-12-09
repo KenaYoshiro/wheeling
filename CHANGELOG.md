@@ -28,6 +28,13 @@ format stay compatible; `source` gains the values `gitlab` and `codeberg`.
   main use from its README; it runs in the sandbox with the network off and is rewritten once if
   it fails. Passing tests are saved in the plan (`smoke_test`). `--no-llm` skips them, and so
   does a missing API key. `benchmark/smoke.py` measures how many picks get a passing test.
+- Fallback loop in `wheeling integrate` (task 4.4): a pick that fails to install, import or pass
+  its smoke test is replaced by the component's next `depend` alternative, verified first like a
+  pick (repository licence, advisories, dependency licences, policy). Up to 3 alternatives per
+  component and 15 minutes per run; replacements are installed next to the picks that already
+  passed, so conflicts show. Every attempt stays in the plan. A component with nothing working
+  becomes "write", and the plan's compatibility and obligations are recomputed.
+  `wheeling integrate` gains `--policy` and `--no-policy`.
 
 ### Fixed
 - Without `ANTHROPIC_API_KEY`, `wheeling plan` and `wheeling decompose` say what to set instead of

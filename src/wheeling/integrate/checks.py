@@ -17,7 +17,7 @@ from pathlib import Path
 
 from wheeling.integrate.sandbox import RunResult, Sandbox
 from wheeling.integrate.smoke import SmokeWriter, file_name
-from wheeling.models import BuildPlan, Integration, IntegrationAttempt, ReuseMode
+from wheeling.models import IntegrationAttempt
 
 SCRIPTS = Path(__file__).parent / "scripts"
 TOOLS = ".wheeling"                   # folder in the sandbox for the scripts and their results
@@ -93,8 +93,12 @@ def _phase_failure(result: RunResult, what: str, limit: float) -> str:
     return key_line(result.output) or f"{what} failed (exit code {result.exit_code})."
 
 
-async def check_picks(sandbox: Sandbox, kit: Kit, picks: list[tuple[str, str | None]]) -> dict[str, IntegrationAttempt]:
-    """Install, then import, each (name, version). One attempt per name, keyed by name."""
+async def check_picks(sandbox: Sandbox, kit: Kit, picks: list[tuple[str, str | None]],
+                      also_install: list[tuple[str, str | None]] = ()) -> dict[str, IntegrationAttempt]:
+    """Install, then import, each (name, version). One attempt per name, keyed by name.
+
+    ``also_install`` are picks that already passed: installed alongside, so a conflict with them
+    shows up, but not checked again."""
     tools = sandbox.workdir / TOOLS
     tools.mkdir(parents=True, exist_ok=True)
     for script in kit.scripts:
@@ -102,9 +106,11 @@ async def check_picks(sandbox: Sandbox, kit: Kit, picks: list[tuple[str, str | N
     limits = sandbox.limits
     names = list(dict.fromkeys(n for n, _ in picks))
     versions = dict(picks)
+    kept = [(n, v) for n, v in dict(also_install).items() if n not in versions]
     attempts: dict[str, IntegrationAttempt] = {}
 
-    (tools / "install-spec.json").write_text(json.dumps({"packages": [[n, versions[n]] for n in names]}))
+    spec = [[n, versions[n]] for n in names] + [list(k) for k in kept]
+    (tools / "install-spec.json").write_text(json.dumps({"packages": spec}))
     installed = await sandbox.run(kit.image, [*kit.install, f"/work/{TOOLS}/install-spec.json",
                                               f"/work/{TOOLS}/install.json"],
                                   network=True, timeout=limits.install_seconds)
@@ -217,48 +223,3 @@ async def call_picks(sandbox: Sandbox, kit: Kit, picks: list[tuple[str, str | No
         if o.test is not None and not o.ok:
             o.reason = key_line(o.reason or "") or "The smoke test failed with no output."
     return outcomes
-
-
-NO_LLM = "Call test skipped: no LLM (install and import only)."
-
-
-async def integrate_plan(plan: BuildPlan, sandbox: Sandbox, writer: SmokeWriter | None = None) -> BuildPlan:
-    """Each `depend` pick installed, imported and (with a ``writer``) smoke-tested in the sandbox;
-    results go into the plan.
-
-    `vendor` picks are copied rather than installed (task 4.6), and `reference` picks are links, so
-    they're marked skipped. A failed pick isn't replaced yet: that's the fallback loop (task 4.4).
-    """
-    kit = kit_for(plan.stack)
-    targets = [cp for cp in plan.components if cp.pick and cp.pick.reuse_mode == ReuseMode.DEPEND]
-    for cp in plan.components:
-        if cp.pick and cp not in targets:
-            cp.integration = Integration(status="skipped",
-                                         note=f"{cp.pick.reuse_mode.value} picks aren't installed.")
-    if not targets:
-        return plan
-    ensure = getattr(sandbox, "ensure_image", None)
-    if ensure is not None:
-        await ensure(kit.image)
-    picks = [(cp.pick.candidate.name, cp.pick.candidate.latest_version) for cp in targets]  # type: ignore[union-attr]
-    attempts = await check_picks(sandbox, kit, picks)
-    calls: dict[str, CallOutcome] = {}
-    if writer is not None:
-        imported = [(n, v) for n, v in picks if attempts[n].ok]
-        if imported:
-            calls = await call_picks(sandbox, kit, imported, writer)
-    for cp in targets:
-        name = cp.pick.candidate.name  # type: ignore[union-attr]
-        attempt = attempts[name]
-        note = None
-        if attempt.ok and writer is None:
-            note = NO_LLM
-        elif (call := calls.get(name)) is not None:
-            if call.test is None:
-                note = f"Call test skipped: {call.reason}"
-            else:
-                attempt = attempt.model_copy(update={
-                    "step": "call", "ok": call.ok, "reason": None if call.ok else call.reason,
-                    "seconds": round(attempt.seconds + call.seconds, 2), "smoke_test": call.test})
-        cp.integration = Integration(status="passed" if attempt.ok else "failed", attempts=[attempt], note=note)
-    return plan
