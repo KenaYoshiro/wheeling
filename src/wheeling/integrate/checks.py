@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from wheeling.integrate.sandbox import RunResult, Sandbox
-from wheeling.integrate.smoke import SmokeWriter, file_name
+from wheeling.integrate.smoke import TestWriter, file_name
 from wheeling.models import IntegrationAttempt
 
 SCRIPTS = Path(__file__).parent / "scripts"
@@ -188,7 +188,7 @@ async def _run_tests(sandbox: Sandbox, kit: Kit, tests: dict[str, str], round_: 
 
 
 async def call_picks(sandbox: Sandbox, kit: Kit, picks: list[tuple[str, str | None]],
-                     writer: SmokeWriter) -> dict[str, CallOutcome]:
+                     writer: TestWriter) -> dict[str, CallOutcome]:
     """Write a smoke test for each (name, version), run them, regenerate the failures once and rerun.
 
     The returned ``reason`` of a failure is the key line of its output."""

@@ -8,6 +8,7 @@ from pathlib import Path
 import typer
 
 from wheeling import __version__
+from wheeling.alternatives import NoSuchComponent, find_alternative
 from wheeling.decompose import DecomposerError, TextModel, load_components, make_decomposer, make_model
 from wheeling.integrate import DockerSandbox, SandboxUnavailable, SmokeWriter, UnsupportedStack, integrate_plan, kit_for
 from wheeling.licenses import check_combination, evaluate
@@ -362,6 +363,44 @@ def vendor_check(into: Path = typer.Argument(Path("."), help="Project folder")) 
     files = sum(len(p.files) for p in lock.packages)
     typer.echo(f"{len(lock.packages)} package(s), {files} file(s) checked · {len(problems)} problem(s)")
     raise typer.Exit(code=1 if problems else 0)
+
+
+@app.command()
+def alternative(
+    plan_file: Path = typer.Argument(..., help="A plan JSON"),
+    component_id: str = typer.Argument(..., help="The component whose pick doesn't fit (its id in the plan)"),
+    reason: str | None = typer.Option(None, "--reason", "-r", help="Why it doesn't fit (recorded in the plan)"),
+    exclude: list[str] | None = typer.Option(None, "--exclude", "-x", help="Candidate names to skip (repeatable)"),
+    output: Path | None = typer.Option(None, "--output", "-o", help="Where to write the plan. Default: the plan file"),
+    no_search: bool = typer.Option(False, "--no-search", help="Only use the plan's alternatives; don't search again"),
+    policy_file: Path | None = typer.Option(None, "--policy", "-p", help="Policy file for the new pick"),
+    no_policy: bool = typer.Option(False, "--no-policy", help="Ignore any policy file"),
+) -> None:
+    """Replace a component's pick with the next suitable candidate (checked like any pick). Run
+    `wheeling integrate` afterwards to try it in the sandbox."""
+    plan = BuildPlan.model_validate_json(plan_file.read_text())
+    policy = None if no_policy else _policy(policy_file)
+    old = next((cp.pick.candidate.name for cp in plan.components if cp.component.id == component_id and cp.pick),
+               None)
+
+    async def run():
+        async with make_client() as client:
+            return await find_alternative(plan, component_id, client, reason=reason, exclude=exclude or (),
+                                          policy=policy, search=not no_search)
+    try:
+        chosen = asyncio.run(run())
+    except NoSuchComponent as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(code=1) from None
+    target = output or plan_file
+    target.write_text(plan.model_dump_json(indent=2))
+    was = f" instead of {old}" if old else ""
+    if chosen is None:
+        typer.echo(f"No other suitable candidate for {component_id}: it's now marked 'write' · wrote {target}")
+        raise typer.Exit(code=1)
+    typer.echo(f"{component_id}: {chosen.candidate.name} ({chosen.reuse_mode.value}, "
+               f"{chosen.license.expression or 'licence unknown'}){was} · wrote {target}. "
+               "Run `wheeling integrate` to try it.")
 
 
 def integration_table(result: BuildPlan) -> str:

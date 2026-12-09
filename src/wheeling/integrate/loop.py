@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 
 from wheeling.integrate.checks import CallOutcome, call_picks, check_picks, kit_for
 from wheeling.integrate.sandbox import Sandbox
-from wheeling.integrate.smoke import SmokeWriter
+from wheeling.integrate.smoke import TestWriter
 from wheeling.models import BuildPlan, ComponentPlan, Evaluation, Integration, IntegrationAttempt, ReuseMode
 from wheeling.pipeline import licence_summary
 from wheeling.policy import Policy
@@ -50,7 +50,7 @@ def _name(e: Evaluation) -> str:
     return e.candidate.name
 
 
-def _with_call(attempt: IntegrationAttempt, call: CallOutcome | None, writer: SmokeWriter | None
+def _with_call(attempt: IntegrationAttempt, call: CallOutcome | None, writer: TestWriter | None
                ) -> tuple[IntegrationAttempt, str | None]:
     """The attempt after its call step, and a note when the call step didn't run."""
     if not attempt.ok:
@@ -83,24 +83,26 @@ async def _next(slot: _Slot, results: dict[str, IntegrationAttempt], limit: int,
     return None
 
 
-def _finish(slot: _Slot, notes: dict[str, str]) -> bool:
-    """Write the slot's outcome into its component plan. True if the pick changed."""
+def _finish(slot: _Slot, notes: dict[str, str], history: list[IntegrationAttempt]) -> bool:
+    """Write the slot's outcome into its component plan. True if the pick changed. ``history``: the
+    attempts of earlier runs, kept when the pick was swapped by hand (integration "pending")."""
     cp, original = slot.cp, slot.cp.pick
     assert original is not None
     name = _name(slot.current)
     note = notes.get(name)
+    slot.attempts = history + slot.attempts
     if slot.passed:
         if slot.current is original:
             cp.integration = Integration(status="passed", attempts=slot.attempts, note=note)
             return False
-        first = slot.attempts[0]
+        first = slot.attempts[len(history)]
         replaced = f"Replaced {_name(original)}, which failed at the {first.step} step."
         cp.integration = Integration(status="passed", attempts=slot.attempts,
                                      note=f"{replaced} {note}" if note else replaced)
         cp.alternatives = [original] + [a for a in cp.alternatives if _name(a) != name]
         cp.pick = slot.current
         return True
-    tried = len(slot.attempts)
+    tried = len(slot.attempts) - len(history)
     why = ("The integration time limit was reached." if slot.out_of_time else
            f"No candidate passed ({tried} tried).")
     cp.integration = Integration(status="failed", attempts=slot.attempts,
@@ -111,7 +113,7 @@ def _finish(slot: _Slot, notes: dict[str, str]) -> bool:
     return True
 
 
-async def integrate_plan(plan: BuildPlan, sandbox: Sandbox, writer: SmokeWriter | None = None, *,
+async def integrate_plan(plan: BuildPlan, sandbox: Sandbox, writer: TestWriter | None = None, *,
                          verify: Verify | None = None, policy: Policy | None = None) -> BuildPlan:
     """Run the loop on every `depend` pick of ``plan``; results (and replacements) go into the plan.
 
@@ -135,6 +137,8 @@ async def integrate_plan(plan: BuildPlan, sandbox: Sandbox, writer: SmokeWriter 
     if ensure is not None:
         await ensure(kit.image)
 
+    history = {id(cp): cp.integration.attempts for cp in targets
+               if cp.integration is not None and cp.integration.status == "pending"}
     deadline = time.monotonic() + limits.run_seconds
     slots = [_Slot(cp, cp.pick, [a for a in cp.alternatives                      # type: ignore[arg-type]
                                  if a.reuse_mode == ReuseMode.DEPEND and a.candidate.source == kit.source])
@@ -166,7 +170,7 @@ async def integrate_plan(plan: BuildPlan, sandbox: Sandbox, writer: SmokeWriter 
             else:
                 s.current = nxt
 
-    changed = [_finish(s, notes) for s in slots]
+    changed = [_finish(s, notes, list(history.get(id(s.cp), []))) for s in slots]
     if any(changed):
         plan.compatibility, plan.obligations = licence_summary(plan.components, plan.target_license, policy)
     return plan

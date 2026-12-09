@@ -16,6 +16,7 @@ import asyncio
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Protocol
 from urllib.parse import quote
 
 import httpx
@@ -146,6 +147,35 @@ async def fetch_readme(client: httpx.AsyncClient, source: str, name: str, versio
     except (httpx.HTTPError, ValueError, AttributeError):
         return None
     return None
+
+
+class TestWriter(Protocol):
+    """Writes a smoke test for a pick: (test, None), or (None, why there's none)."""
+
+    __test__ = False   # not a pytest class
+
+    async def write(self, source: str, name: str, version: str | None, *, log: Path | None = None,
+                    previous: str | None = None, output: str | None = None) -> tuple[str | None, str | None]: ...
+
+
+class GivenTests:
+    """Smoke tests written by someone else, e.g. the coding agent calling wheeling over MCP: one per
+    package name. A failing test isn't rewritten (there's nobody to ask), so it fails the pick."""
+
+    def __init__(self, tests: dict[str, str]):
+        self.tests = {k.lower(): v for k, v in tests.items()}
+
+    async def write(self, source: str, name: str, version: str | None, *, log: Path | None = None,
+                    previous: str | None = None, output: str | None = None) -> tuple[str | None, str | None]:
+        if previous is not None:
+            return None, "Given tests aren't rewritten."
+        given = self.tests.get(name.lower())
+        if given is None:
+            return None, f"no smoke test was given for {name}."
+        code = extract_code(given, source)
+        if code is None:
+            return None, f"the smoke test given for {name} isn't a usable test file."
+        return code, None
 
 
 class SmokeWriter:

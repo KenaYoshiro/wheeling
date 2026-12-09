@@ -48,6 +48,16 @@ format stay compatible; `source` gains the values `gitlab` and `codeberg`.
   commit, licence, and each file's SHA-256 and licence header lines. `wheeling vendor check` (for
   CI) fails when a vendored file lost its header or a package lost its licence file.
   `wheeling init` vendors too (`--no-vendor` skips it).
+- MCP tools for the integration loop (task 4.7): `integrate_plan` (the sandbox loop, with smoke
+  tests the agent writes itself, so no API key is needed) and `find_alternative` (swaps a pick
+  that doesn't fit for the next suitable candidate, verified like a pick and searched again when
+  the plan's alternatives run out; earlier attempts stay in the plan). The same swap on the
+  command line: `wheeling alternative plan.json <component>`.
+
+### Fixed (MCP)
+- MCP tool errors the agent can act on (no Docker, unsupported stack, broken policy file, unknown
+  component, invalid plan JSON) now reach the agent with their message instead of a generic
+  "Error executing tool".
 
 ### Fixed
 - Without `ANTHROPIC_API_KEY`, `wheeling plan` and `wheeling decompose` say what to set instead of
