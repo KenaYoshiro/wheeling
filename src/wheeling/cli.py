@@ -6,11 +6,21 @@ import logging
 from pathlib import Path
 
 import typer
+from pydantic import ValidationError
 
 from wheeling import __version__
 from wheeling.alternatives import NoSuchComponent, find_alternative
 from wheeling.decompose import DecomposerError, TextModel, load_components, make_decomposer, make_model
-from wheeling.integrate import DockerSandbox, SandboxUnavailable, SmokeWriter, UnsupportedStack, integrate_plan, kit_for
+from wheeling.integrate import (
+    DockerSandbox,
+    Limits,
+    SandboxUnavailable,
+    SmokeWriter,
+    UnsupportedStack,
+    cleanup_stale,
+    integrate_plan,
+    kit_for,
+)
 from wheeling.licenses import check_combination, evaluate
 from wheeling.models import BuildPlan, Decomposition, ReuseMode
 from wheeling.notices import NoticeCollector, Notices
@@ -140,6 +150,20 @@ def plan(
     raise typer.Exit(code=2 if errors else 0)
 
 
+def _load_plan(path: Path) -> BuildPlan:
+    """The plan in ``path``; exits with a clear message when it's missing or not a plan."""
+    if not path.is_file():
+        typer.echo(f"Error: {path} not found. Run `wheeling plan` first.", err=True)
+        raise typer.Exit(code=1)
+    try:
+        return BuildPlan.model_validate_json(path.read_text())
+    except (ValidationError, ValueError) as e:
+        first = e.errors()[0] if isinstance(e, ValidationError) else None
+        where = f": {first['msg']} at {'.'.join(map(str, first['loc']))}" if first else ""
+        typer.echo(f"Error: {path} isn't a wheeling plan (the JSON from `wheeling plan`){where}.", err=True)
+        raise typer.Exit(code=1) from None
+
+
 def _policy(path: Path | None) -> Policy | None:
     """The policy to apply: the given file, else one found in the current folder. Exits on errors."""
     if path is not None and not path.is_file():
@@ -193,7 +217,7 @@ def integrate(
     """Install each `depend` pick in a container, check it imports, and run a small generated test
     of its main use. A pick that fails is replaced by the next suitable alternative. Needs Docker or
     Podman: nothing from a pick ever runs on this machine."""
-    plan = BuildPlan.model_validate_json(plan_file.read_text())
+    plan = _load_plan(plan_file)
     policy = None if no_policy else _policy(policy_file)
     llm = None if no_llm else _smoke_model(provider, model, base_url)
     try:
@@ -228,7 +252,11 @@ def _smoke_model(provider: str | None, model: str | None, base_url: str | None) 
 async def _integrate(plan: BuildPlan, keep: bool, llm: TextModel | None = None,
                      policy: Policy | None = None) -> tuple[BuildPlan, Path]:
     runtime = await DockerSandbox.check()
-    sandbox = DockerSandbox(runtime=runtime)
+    if cleaned := cleanup_stale(runtime):
+        typer.echo(f"Removed what earlier runs left behind: {cleaned.containers} container(s), "
+                   f"{cleaned.folders} folder(s).", err=True)
+    limits = Limits.from_settings(policy.settings.get("integration") if policy else None)
+    sandbox = DockerSandbox(runtime=runtime, limits=limits)
     try:
         typer.echo(f"Installing picks in a {runtime} sandbox…", err=True)
         async with make_client() as client:
@@ -263,7 +291,7 @@ def init(
     """Create a project from the plan: manifest with the picks, a stub per component, the smoke
     tests, THIRD_PARTY_NOTICES.md and a README of what's still to write. Runs `wheeling integrate`
     first if the plan hasn't been through it."""
-    plan = BuildPlan.model_validate_json(plan_file.read_text())
+    plan = _load_plan(plan_file)
     try:
         kit_for(plan.stack)
     except UnsupportedStack as e:
@@ -343,7 +371,7 @@ def vendor_add(
 ) -> None:
     """Copy each `vendor` pick's source files into third_party/<name>/, pinned to a commit, with
     its LICENSE and NOTICE files, and record where every file came from in third_party/vendor.lock.json."""
-    plan = BuildPlan.model_validate_json(plan_file.read_text())
+    plan = _load_plan(plan_file)
     if not vendor_picks(plan, only):
         typer.echo("Nothing to vendor: the plan has no `vendor` picks" + (" with those ids." if only else "."))
         raise typer.Exit(code=0)
@@ -378,7 +406,7 @@ def alternative(
 ) -> None:
     """Replace a component's pick with the next suitable candidate (checked like any pick). Run
     `wheeling integrate` afterwards to try it in the sandbox."""
-    plan = BuildPlan.model_validate_json(plan_file.read_text())
+    plan = _load_plan(plan_file)
     policy = None if no_policy else _policy(policy_file)
     old = next((cp.pick.candidate.name for cp in plan.components if cp.component.id == component_id and cp.pick),
                None)
@@ -401,6 +429,19 @@ def alternative(
     typer.echo(f"{component_id}: {chosen.candidate.name} ({chosen.reuse_mode.value}, "
                f"{chosen.license.expression or 'licence unknown'}){was} · wrote {target}. "
                "Run `wheeling integrate` to try it.")
+
+
+@app.command()
+def cleanup(everything: bool = typer.Option(False, "--all",
+                                           help="Remove every wheeling container and sandbox folder, even those "
+                                                "of runs still going")) -> None:
+    """Remove the containers and temporary folders that interrupted integration runs left behind.
+    (Every `wheeling integrate` does this first, for runs whose process is gone.)"""
+    done = cleanup_stale(everything=everything)
+    if not done:
+        typer.echo("Nothing left behind.")
+        return
+    typer.echo(f"Removed {done.containers} container(s) and {done.folders} sandbox folder(s).")
 
 
 def integration_table(result: BuildPlan) -> str:
@@ -436,10 +477,7 @@ def notices(
     no_cache: bool = typer.Option(False, "--no-cache", help="Skip the on-disk HTTP cache for this run"),
 ) -> None:
     """Write THIRD_PARTY_NOTICES.md: the licence text, copyright and NOTICE file of each pick and dependency."""
-    if not plan_file.exists():
-        typer.echo(f"Error: {plan_file} not found. Run `wheeling plan` first.", err=True)
-        raise typer.Exit(code=1)
-    result = collect_notices(BuildPlan.model_validate_json(plan_file.read_text()), not no_dependencies,
+    result = collect_notices(_load_plan(plan_file), not no_dependencies,
                              use_cache=not no_cache)
     out.write_text(notices_markdown(result))
     for issue in result.issues:

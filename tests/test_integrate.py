@@ -318,7 +318,7 @@ async def test_image_pulled_only_when_missing(tmp_path):
 
 async def test_failed_pull(tmp_path):
     runtime = fake_runtime(tmp_path, 'echo "denied"; exit 1\n')
-    with pytest.raises(SandboxUnavailable, match="Couldn't pull img: denied"):
+    with pytest.raises(SandboxUnavailable, match="Couldn.t download the base image img .*: denied"):
         await DockerSandbox(runtime=runtime, workdir=tmp_path).ensure_image("img")
 
 

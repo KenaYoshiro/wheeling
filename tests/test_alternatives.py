@@ -197,7 +197,8 @@ async def test_mcp_integrate_plan_with_agent_smoke_tests(tmp_path, monkeypatch):
         return "docker"
     monkeypatch.setattr(mcp_server.DockerSandbox, "check", staticmethod(check))
     monkeypatch.setattr(mcp_server, "DockerSandbox", type("D", (), {"check": staticmethod(check),
-                                                                    "__new__": lambda cls, runtime: box}))
+                                                                    "__new__": lambda cls, runtime, limits=None: box}))
+    monkeypatch.setattr(mcp_server, "cleanup_stale", lambda runtime: None)
     plan = plan_with(ev("x"))
     out = await mcp_server.integrate_plan(plan.model_dump_json(), smoke_tests={"x": PY_TEST})
     i = BuildPlan.model_validate_json(out).components[0].integration

@@ -1,0 +1,32 @@
+name: Integration benchmark
+
+# Task 4.8's measure: plans the Python and TypeScript benchmark ideas and integrates them in Docker
+# (install and import, no LLM, so no secret needed) ten runs in a row; every run must finish with no
+# container and no sandbox folder left behind. Run by hand: Actions > Integration benchmark.
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: "Runs in a row"
+        default: "10"
+
+permissions:
+  contents: read
+
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: python benchmark/smoke.py --no-llm --runs "${{ github.event.inputs.runs }}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WHEELING_NO_CACHE: "1"
+      - name: No containers left behind
+        if: always()
+        run: test -z "$(docker ps -aq --filter label=wheeling)"

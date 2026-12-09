@@ -86,6 +86,10 @@ deny = ["AGPL-*", "SSPL-1.0"]            # never depend on or copy these
 min_stars = 50                 # GitHub candidates below this are reference only
 min_monthly_downloads = 5000   # registry candidates below this are reference only
 max_age_days = 540             # inactive for longer: reference only
+
+[integration]                  # sandbox limits for `wheeling integrate` / `init`
+install_seconds = 600
+memory = "4g"
 ```
 
 The rules apply to dependencies too, and the plan records which policy it used.
@@ -117,6 +121,11 @@ from a pick runs on your machine: the container gets no environment variables or
 is offline while the picks are imported and tested, and runs as a non-root user with memory, CPU
 and process limits (see [ADR 002](docs/adr/002-integration.md)). `WHEELING_CONTAINER=podman`
 uses Podman.
+
+Limits (install 5 min, import and smoke test 30 s each, 2 GiB memory, 2 CPUs, 3 fallbacks per
+component, 15 min per run) can be changed in `wheeling.toml` under `[integration]`. Ctrl-C stops
+the running container. Containers and temporary folders left by a run that was killed are removed
+by the next run, or by `wheeling cleanup`.
 
 The test (one pytest function, or a `node:test` file) is written by the same LLM as `wheeling
 plan` (`--provider`, `--model`, `--base-url`), from the package's README. If it fails, it's

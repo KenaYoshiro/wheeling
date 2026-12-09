@@ -240,3 +240,30 @@ async def test_mcp_integrate_plan(box, tmp_path, monkeypatch):
     assert cp.pick.candidate.name == "PyJWT" and cp.integration.status == "passed", cp.integration
     assert [a.step for a in cp.integration.attempts] == ["install", "call"]
     assert leftovers(box.runtime) == []
+
+
+# --------------------------------------------------------------------------- #
+# Hardening (task 4.8)
+# --------------------------------------------------------------------------- #
+async def test_cancelling_leaves_nothing_behind(box):
+    import asyncio
+    task = asyncio.create_task(sh(box, "sleep 120", timeout=300))
+    await asyncio.sleep(3)
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    assert leftovers(box.runtime) == []
+
+
+async def test_stale_containers_of_dead_runs_are_removed(box):
+    import socket
+    import sys
+
+    from wheeling.integrate import cleanup_stale
+    p = subprocess.Popen([sys.executable, "-c", "pass"])
+    p.wait()
+    subprocess.run([box.runtime, "run", "-d", "--label=wheeling=1", f"--label=wheeling.host={socket.gethostname()}",
+                    f"--label=wheeling.pid={p.pid}", PYTHON.image, "sleep", "300"], check=True, capture_output=True)
+    assert len(leftovers(box.runtime)) == 1
+    assert cleanup_stale(box.runtime).containers == 1
+    assert leftovers(box.runtime) == []
