@@ -55,7 +55,7 @@ format stay compatible; `source` gains the values `gitlab` and `codeberg`.
   command line: `wheeling alternative plan.json <component>`.
 
 - Hardening (task 4.8):
-  - Ctrl-C, or an agent cancelling a tool call, stops the running container.
+  - Ctrl-C, or an agent cancelling a tool call, stops and removes the running container.
   - Containers are labelled with their sandbox, host and process. Every integration run first
     removes what runs that died left behind (containers and temporary folders); `wheeling cleanup`
     does it by hand, and `--all` removes everything.
