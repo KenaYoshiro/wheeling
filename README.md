@@ -195,8 +195,15 @@ Or in any MCP client config (Cursor, Windsurf, Claude Desktop…):
 
 Already installed with pip? Use `"command": "wheeling", "args": ["mcp"]` instead.
 
-Tools: `build_reuse_plan`, `third_party_notices`, `check_license`, `check_license_compatibility`. The agent handles the
-decomposition itself, so the MCP server needs no API key.
+Tools: `build_reuse_plan`, `integrate_plan`, `find_alternative`, `third_party_notices`,
+`check_license`, `check_license_compatibility`. The agent handles the decomposition itself, so the
+MCP server needs no API key.
+
+With `integrate_plan`, the agent passes a short smoke test for each pick, written by itself.
+wheeling installs, imports and tests the picks in a container (Docker or Podman) and replaces any
+that fail. `find_alternative` swaps a pick that doesn't fit the job, checked like any pick; then
+`integrate_plan` runs again. Both return the plan JSON with each attempt recorded. On the command
+line, the same swap is `wheeling alternative plan.json <component> --reason "..."`.
 
 ## Example output
 

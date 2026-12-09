@@ -38,10 +38,26 @@ async def test_third_party_notices_tool(respx_mock):
 
 async def test_build_reuse_plan_reports_a_broken_policy(tmp_path, monkeypatch):
     import pytest
-
-    from wheeling.policy import PolicyError
+    from mcp.server.mcpserver.exceptions import ToolError
 
     monkeypatch.chdir(tmp_path)
     (tmp_path / "wheeling.toml").write_text("[licenses]\ndeny = ['MTI']\n")
-    with pytest.raises(PolicyError, match="Did you mean 'MIT'"):
+    with pytest.raises(ToolError, match="Did you mean 'MIT'"):
         await mcp_server.build_reuse_plan("x", "python", [])
+
+
+async def test_errors_the_agent_can_act_on_keep_their_message(monkeypatch, tmp_path):
+    import pytest
+    from mcp.server.mcpserver.exceptions import ToolError
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("WHEELING_CONTAINER", "no-such-container-runtime")
+    plan = '{"idea": "x", "stack": "python", "target_license": "MIT", "components": []}'
+    with pytest.raises(ToolError, match="only inside a container"):
+        await mcp_server.integrate_plan(plan)
+    with pytest.raises(ToolError, match="not 'go'"):
+        await mcp_server.integrate_plan(plan.replace("python", "go"))
+    with pytest.raises(ToolError, match="isn't a wheeling plan .* at idea"):
+        await mcp_server.integrate_plan("{}")
+    with pytest.raises(ToolError, match="No component 'nope'"):
+        await mcp_server.find_alternative(plan, "nope")

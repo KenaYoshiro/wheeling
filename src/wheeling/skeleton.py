@@ -71,8 +71,8 @@ def dependencies(plan: BuildPlan) -> list[Dependency]:
 
 def needs_integration(plan: BuildPlan) -> bool:
     """True if a `depend` pick hasn't been through `wheeling integrate` yet."""
-    return any(cp.pick and cp.pick.reuse_mode == ReuseMode.DEPEND and cp.integration is None
-               for cp in plan.components)
+    return any(cp.pick and cp.pick.reuse_mode == ReuseMode.DEPEND
+               and (cp.integration is None or cp.integration.status == "pending") for cp in plan.components)
 
 
 def _spdx_licence(target: str) -> str | None:

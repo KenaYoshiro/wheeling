@@ -225,3 +225,18 @@ async def test_node_skeleton_installs_and_its_smoke_tests_pass(box):
     assert install.ok, install.output
     test = await box.run(NODE.image, ["sh", "-c", "cd /work/app && npm run test:smoke"], network=False, timeout=120)
     assert test.ok and "pass 1" in test.output, test.output
+
+
+# --------------------------------------------------------------------------- #
+# MCP (task 4.7): the agent's own smoke tests, with a broken pick replaced
+# --------------------------------------------------------------------------- #
+async def test_mcp_integrate_plan(box, tmp_path, monkeypatch):
+    from wheeling import mcp_server
+    monkeypatch.chdir(tmp_path)
+    plan = plan_of([("wheeling-no-such-package-x7", "1.0")], "python", Source.PYPI,
+                   {"wheeling-no-such-package-x7": [("PyJWT", "2.15.1")]})
+    out = await mcp_server.integrate_plan(plan.model_dump_json(), smoke_tests={"PyJWT": PYJWT_TEST})
+    cp = BuildPlan.model_validate_json(out).components[0]
+    assert cp.pick.candidate.name == "PyJWT" and cp.integration.status == "passed", cp.integration
+    assert [a.step for a in cp.integration.attempts] == ["install", "call"]
+    assert leftovers(box.runtime) == []
