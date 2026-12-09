@@ -69,7 +69,7 @@ async def test_cancelling_a_run_kills_its_container(tmp_path):
         await task
     assert time.monotonic() - start < 10
     calls = log.read_text().splitlines()
-    assert calls[0].startswith("run --rm") and calls[1].startswith("kill wheeling-")
+    assert calls[0].startswith("run --rm") and calls[1] == "rm -f"
 
 
 def test_close_removes_the_sandbox_containers(tmp_path):
