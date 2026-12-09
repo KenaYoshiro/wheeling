@@ -130,6 +130,22 @@ checks a pick gets (repository licence, advisories, dependency licences, your po
 component with nothing that works moves to "write it yourself", and the plan's licence summary is
 updated to match the final picks.
 
+### Start the project from the plan (preview)
+
+```bash
+wheeling init wheeling-plan.json my-app   # runs `wheeling integrate` first if needed
+```
+
+Creates the project:
+- `pyproject.toml` or `package.json` with the picks that passed in the sandbox
+- a stub module per component saying what it reuses or what's still to write
+- the passing smoke tests in `tests/smoke/`, so your CI keeps checking the picks
+- `THIRD_PARTY_NOTICES.md`
+- a README listing what's reused and what's left to write
+
+`--no-integrate` skips the sandbox (no Docker needed) and uses the picks as planned, without smoke
+tests. `--no-notices` works offline.
+
 ### Licence checks on their own
 
 ```bash

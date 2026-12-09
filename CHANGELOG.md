@@ -35,6 +35,11 @@ format stay compatible; `source` gains the values `gitlab` and `codeberg`.
   passed, so conflicts show. Every attempt stays in the plan. A component with nothing working
   becomes "write", and the plan's compatibility and obligations are recomputed.
   `wheeling integrate` gains `--policy` and `--no-policy`.
+- `wheeling init plan.json <folder>` (task 4.5): a project skeleton from the plan. It writes
+  `pyproject.toml` (hatchling) or `package.json` with the picks that passed integration, a stub
+  module per component, the passing smoke tests in `tests/smoke/`, `THIRD_PARTY_NOTICES.md`, the
+  plan, and a README of what's reused, what to vendor and what's still to write. It runs
+  `wheeling integrate` first when the plan hasn't been through it (`--no-integrate` skips that).
 
 ### Fixed
 - Without `ANTHROPIC_API_KEY`, `wheeling plan` and `wheeling decompose` say what to set instead of
