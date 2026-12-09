@@ -1,4 +1,4 @@
-"""The sandbox with real containers (task 4.2). Needs Docker or Podman: `pytest -m docker`.
+"""The sandbox with real containers (tasks 4.2 and 4.3). Needs Docker or Podman: `pytest -m docker`.
 CI runs these in their own job; elsewhere they're deselected by default.
 
 Uses the network (base images, PyPI, npm)."""
@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-from wheeling.integrate import DockerSandbox, integrate_plan
+from wheeling.integrate import DockerSandbox, SmokeWriter, integrate_plan
 from wheeling.integrate.checks import NODE, PYTHON
 from wheeling.models import BuildPlan, Candidate, Component, ComponentPlan, Source
 from wheeling.reuse import evaluate_candidate
@@ -108,3 +108,66 @@ async def test_node_picks(box):
     assert marked.status == "passed" and zod.status == "passed", (marked, zod)
     assert missing.status == "failed" and missing.attempts[0].step == "install"
     assert (box.workdir / "node_modules" / "marked").is_dir()
+
+
+# --------------------------------------------------------------------------- #
+# Smoke (call) tests, with canned tests standing in for the LLM's
+# --------------------------------------------------------------------------- #
+PYJWT_TEST = """import jwt
+
+
+def test_smoke():
+    token = jwt.encode({"sub": "42"}, "secret", algorithm="HS256")
+    assert jwt.decode(token, "secret", algorithms=["HS256"]) == {"sub": "42"}
+"""
+PHONES_HOME = """import socket
+
+
+def test_smoke():
+    socket.create_connection(("pypi.org", 443), 5)
+"""
+ZOD_TEST = """import test from 'node:test';
+import assert from 'node:assert/strict';
+import { z } from 'zod';
+
+test('smoke', () => {
+  assert.equal(z.string().parse('hi'), 'hi');
+  assert.equal(z.number().safeParse('x').success, false);
+});
+"""
+
+
+class Canned:
+    """Answers with the test written for the package the prompt names, the same one every time."""
+
+    def __init__(self, tests):
+        self.tests = tests
+
+    def complete(self, prompt):
+        name = next(n for n in self.tests if f"package `{n}`" in prompt)
+        return f"```\n{self.tests[name]}```"
+
+
+def canned_writer(tests, source):
+    w = SmokeWriter(Canned(tests), client=None)
+    for name in tests:
+        w._readmes[(source, name)] = f"# {name}"
+    return w
+
+
+async def test_smoke_tests_run_offline(box):
+    w = canned_writer({"PyJWT": PYJWT_TEST, "requests": PHONES_HOME}, "pypi")
+    plan = await integrate_plan(plan_of([("PyJWT", "2.15.1"), ("requests", None)], "python", Source.PYPI), box, w)
+    jwt_, requests = (cp.integration for cp in plan.components)
+    assert jwt_.status == "passed" and jwt_.attempts[0].step == "call", jwt_
+    assert requests.status == "failed" and requests.attempts[0].step == "call"   # network is off
+    assert requests.attempts[0].reason, requests
+    assert leftovers(box.runtime) == []
+
+
+async def test_node_smoke_test(box):
+    await box.ensure_image(NODE.image)
+    w = canned_writer({"zod": ZOD_TEST}, "npm")
+    plan = await integrate_plan(plan_of([("zod", None)], "typescript", Source.NPM), box, w)
+    zod = plan.components[0].integration
+    assert zod.status == "passed" and zod.attempts[0].step == "call", zod

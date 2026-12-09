@@ -8,8 +8,8 @@ from pathlib import Path
 import typer
 
 from wheeling import __version__
-from wheeling.decompose import DecomposerError, load_components, make_decomposer
-from wheeling.integrate import DockerSandbox, SandboxUnavailable, UnsupportedStack, integrate_plan, kit_for
+from wheeling.decompose import DecomposerError, TextModel, load_components, make_decomposer, make_model
+from wheeling.integrate import DockerSandbox, SandboxUnavailable, SmokeWriter, UnsupportedStack, integrate_plan, kit_for
 from wheeling.licenses import check_combination, evaluate
 from wheeling.models import BuildPlan, Decomposition
 from wheeling.notices import NoticeCollector, Notices
@@ -156,19 +156,27 @@ def policy_check(path: Path | None = typer.Argument(None, help="Default: ./wheel
     typer.echo(f"Applies: {policy.summary()}")
 
 
+SMOKE_PROVIDER_HELP = "LLM that writes the smoke tests: anthropic or openai (any OpenAI-compatible API, incl. Ollama)"
+
+
 @app.command()
 def integrate(
     plan_file: Path = typer.Argument(..., help="A plan JSON from `wheeling plan`"),
     output: Path | None = typer.Option(None, "--output", "-o",
                                        help="Where to write the plan with the results. Default: the plan file"),
-    keep: bool = typer.Option(False, "--keep", help="Keep the sandbox folder (installed packages, logs)"),
+    keep: bool = typer.Option(False, "--keep", help="Keep the sandbox folder (installed packages, tests, logs)"),
+    no_llm: bool = typer.Option(False, "--no-llm", help="Install and import only: no generated smoke tests"),
+    provider: str | None = typer.Option(None, "--provider", help=SMOKE_PROVIDER_HELP),
+    model: str | None = typer.Option(None, "--model", "-m", help=MODEL_HELP),
+    base_url: str | None = typer.Option(None, "--base-url", help=BASE_URL_HELP),
 ) -> None:
-    """Install each `depend` pick in a container and check it imports. Needs Docker or Podman:
-    nothing from a pick ever runs on this machine."""
+    """Install each `depend` pick in a container, check it imports, and run a small generated test
+    of its main use. Needs Docker or Podman: nothing from a pick ever runs on this machine."""
     plan = BuildPlan.model_validate_json(plan_file.read_text())
+    llm = None if no_llm else _smoke_model(provider, model, base_url)
     try:
         kit_for(plan.stack)
-        result, folder = asyncio.run(_integrate(plan, keep))
+        result, folder = asyncio.run(_integrate(plan, keep, llm))
     except (SandboxUnavailable, UnsupportedStack) as e:
         typer.echo(f"❌ {e}", err=True)
         raise typer.Exit(code=3) from None
@@ -182,12 +190,28 @@ def integrate(
     raise typer.Exit(code=1 if failed else 0)
 
 
-async def _integrate(plan: BuildPlan, keep: bool) -> tuple[BuildPlan, Path]:
+def _smoke_model(provider: str | None, model: str | None, base_url: str | None) -> TextModel | None:
+    """The LLM for smoke tests. Without one, integration still installs and imports, unless an LLM
+    was asked for explicitly, in which case its problem is an error."""
+    try:
+        return make_model(provider, model, base_url)
+    except DecomposerError as e:
+        if provider or model or base_url:
+            typer.echo(f"Error: {e}", err=True)
+            raise typer.Exit(code=1) from None
+        typer.echo(f"No LLM for smoke tests ({e}) Installing and importing only.", err=True)
+        return None
+
+
+async def _integrate(plan: BuildPlan, keep: bool, llm: TextModel | None = None) -> tuple[BuildPlan, Path]:
     runtime = await DockerSandbox.check()
     sandbox = DockerSandbox(runtime=runtime)
     try:
         typer.echo(f"Installing picks in a {runtime} sandbox…", err=True)
-        return await integrate_plan(plan, sandbox), sandbox.workdir
+        if llm is None:
+            return await integrate_plan(plan, sandbox), sandbox.workdir
+        async with make_client() as client:
+            return await integrate_plan(plan, sandbox, SmokeWriter(llm, client)), sandbox.workdir
     finally:
         if not keep:
             sandbox.close()
@@ -201,7 +225,8 @@ def integration_table(result: BuildPlan) -> str:
         i = cp.integration
         last = i.attempts[-1] if i.attempts else None
         if i.status == "passed":
-            what = "✅ installs and imports" + (" (built from source)" if last and last.built_from_source else "")
+            what = "✅ smoke test passes" if last and last.step == "call" else "✅ installs and imports"
+            what += " (built from source)" if last and last.built_from_source else ""
         elif i.status == "failed" and last:
             what = f"❌ {last.step} failed: {last.reason or 'no output'}"
         else:

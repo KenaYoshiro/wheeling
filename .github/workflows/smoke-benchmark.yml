@@ -1,0 +1,31 @@
+name: Smoke benchmark
+
+# Task 4.3's measure: plans the Python and TypeScript benchmark ideas, integrates them in Docker and
+# has an LLM write a smoke test for every pick. Run by hand (it calls the Claude API, which costs
+# money): Actions > Smoke benchmark > Run workflow. Needs the ANTHROPIC_API_KEY repository secret.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: python benchmark/smoke.py
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-results
+          path: benchmark/smoke_results.json
+          if-no-files-found: ignore

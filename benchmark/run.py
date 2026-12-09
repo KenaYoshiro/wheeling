@@ -22,14 +22,16 @@ from wheeling.pipeline import build_plan
 HERE = Path(__file__).parent
 
 
-async def run_one(spec: dict) -> dict:
+def decomposition(spec: dict) -> Decomposition:
     if "components_file" in spec:
-        d = load_components(HERE / spec["components_file"])
-    else:
-        d = Decomposition(idea=spec["idea"], stack=spec["stack"],
-                          components=[Component(**c) for c in spec["components"]])
+        return load_components(HERE / spec["components_file"])
+    return Decomposition(idea=spec["idea"], stack=spec["stack"],
+                         components=[Component(**c) for c in spec["components"]])
+
+
+async def run_one(spec: dict) -> dict:
     t0 = time.perf_counter()
-    plan = await build_plan(d, target_license=spec.get("license", "MIT"))
+    plan = await build_plan(decomposition(spec), target_license=spec.get("license", "MIT"))
     elapsed = time.perf_counter() - t0
 
     picks = [p.pick.candidate.name for p in plan.components if p.pick]

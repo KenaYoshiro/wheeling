@@ -55,6 +55,13 @@ class Decomposer(Protocol):
     def decompose(self, idea: str, stack: str) -> Decomposition: ...
 
 
+class TextModel(Protocol):
+    """A chat model that answers one prompt with text. Both decomposers are one; the smoke-test
+    writer (integrate/smoke.py) uses the same clients."""
+
+    def complete(self, prompt: str) -> str: ...
+
+
 class DecomposerError(RuntimeError):
     """The LLM couldn't be used: the message says what to fix."""
 
@@ -66,20 +73,24 @@ class AnthropicDecomposer:
         except ImportError:  # pragma: no cover
             raise DecomposerError("The Anthropic provider needs the LLM extra: pip install 'wheeling[llm]'. "
                                   "Or use --provider openai.") from None
+        api_key = api_key or os.getenv("ANTHROPIC_API_KEY")
+        if not api_key and not os.getenv("ANTHROPIC_AUTH_TOKEN"):
+            raise DecomposerError("Set ANTHROPIC_API_KEY, or use --provider openai (works with local servers "
+                                  "such as Ollama).")
         self._errors = (anthropic.APIError,)
         self.client = anthropic.Anthropic(api_key=api_key)
         self.model = model or os.getenv("WHEELING_MODEL") or DEFAULT_MODEL
 
-    def decompose(self, idea: str, stack: str) -> Decomposition:
+    def complete(self, prompt: str) -> str:
         try:
-            msg = self.client.messages.create(
-                model=self.model, max_tokens=4000,
-                messages=[{"role": "user", "content": PROMPT.format(idea=idea, stack=stack)}],
-            )
+            msg = self.client.messages.create(model=self.model, max_tokens=4000,
+                                              messages=[{"role": "user", "content": prompt}])
         except self._errors as e:  # pragma: no cover - needs the API
             raise DecomposerError(f"Claude API error: {e}") from None
-        text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
-        return parse_llm_json(text, idea, stack)
+        return "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
+
+    def decompose(self, idea: str, stack: str) -> Decomposition:
+        return parse_llm_json(self.complete(PROMPT.format(idea=idea, stack=stack)), idea, stack)
 
 
 class OpenAIDecomposer:
@@ -103,10 +114,10 @@ class OpenAIDecomposer:
                                   "such as Ollama.")
         self.client = client or httpx.Client(timeout=timeout)
 
-    def decompose(self, idea: str, stack: str) -> Decomposition:
-        body = {"model": self.model, "temperature": 0.2,
-                "messages": [{"role": "user", "content": PROMPT.format(idea=idea, stack=stack)}],
-                "response_format": {"type": "json_object"}}
+    def complete(self, prompt: str, json_mode: bool = False) -> str:
+        body: dict = {"model": self.model, "temperature": 0.2, "messages": [{"role": "user", "content": prompt}]}
+        if json_mode:
+            body["response_format"] = {"type": "json_object"}
         r = self._post(body)
         if r.status_code == 400 and "response_format" in r.text:
             body.pop("response_format")      # some servers don't support JSON mode; the prompt asks for JSON anyway
@@ -116,9 +127,12 @@ class OpenAIDecomposer:
         if r.status_code != 200:
             raise DecomposerError(f"{self.base_url} answered HTTP {r.status_code}: {_message(r)}")
         try:
-            text = r.json()["choices"][0]["message"]["content"] or ""
+            return r.json()["choices"][0]["message"]["content"] or ""
         except (ValueError, KeyError, IndexError, TypeError):
             raise DecomposerError(f"{self.base_url} didn't return a chat completion.") from None
+
+    def decompose(self, idea: str, stack: str) -> Decomposition:
+        text = self.complete(PROMPT.format(idea=idea, stack=stack), json_mode=True)
         try:
             return parse_llm_json(text, idea, stack)
         except (ValueError, KeyError, TypeError) as e:
@@ -153,6 +167,11 @@ def make_decomposer(provider: str | None = None, model: str | None = None,
     if provider == "openai":
         return OpenAIDecomposer(model, base_url)
     raise DecomposerError(f"Unknown provider '{provider}': use one of {', '.join(PROVIDERS)}.")
+
+
+def make_model(provider: str | None = None, model: str | None = None, base_url: str | None = None) -> TextModel:
+    """The same clients as ``make_decomposer``, for prompts other than decomposing."""
+    return make_decomposer(provider, model, base_url)  # type: ignore[return-value]
 
 
 def parse_llm_json(text: str, idea: str, stack: str) -> Decomposition:

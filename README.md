@@ -111,12 +111,19 @@ know whose copyright line to add. `--no-dependencies` lists the picks only.
 wheeling integrate wheeling-plan.json   # needs Docker or Podman
 ```
 
-Installs every `depend` pick of a Python or TypeScript plan in a container and checks that it
-imports, then records the result in the plan. Nothing from a pick runs on your machine: the
-container gets no environment variables or files of yours, is offline while the picks are
-imported, and runs as a non-root user with memory, CPU and process limits (see
-[ADR 002](docs/adr/002-integration.md)). `WHEELING_CONTAINER=podman` uses Podman. Smoke tests
-of each pick's main use, and replacing picks that fail, come next.
+Installs every `depend` pick of a Python or TypeScript plan in a container, checks that it
+imports, then runs a small test of its main use and records the results in the plan. Nothing
+from a pick runs on your machine: the container gets no environment variables or files of yours,
+is offline while the picks are imported and tested, and runs as a non-root user with memory, CPU
+and process limits (see [ADR 002](docs/adr/002-integration.md)). `WHEELING_CONTAINER=podman`
+uses Podman.
+
+The test (one pytest function, or a `node:test` file) is written by the same LLM as `wheeling
+plan` (`--provider`, `--model`, `--base-url`), from the package's README. If it fails, it's
+rewritten once using the error, since the test may be what's wrong. Passing tests are kept in
+the plan. Without an LLM, or with `--no-llm`, the picks are only installed and imported;
+`--keep` keeps the sandbox folder, including every prompt and answer. Replacing picks that fail
+comes next.
 
 ### Licence checks on their own
 

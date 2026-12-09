@@ -22,6 +22,7 @@ from wheeling.integrate import (
 )
 from wheeling.integrate.checks import NODE, PYTHON, key_line
 from wheeling.integrate.sandbox import ENV, _exec
+from wheeling.integrate.smoke import SmokeWriter
 from wheeling.models import (
     BuildPlan,
     Candidate,
@@ -35,14 +36,25 @@ from wheeling.models import ReuseMode as M
 from wheeling.reuse import evaluate_candidate
 
 
+@pytest.fixture(autouse=True)
+def _no_llm_env(monkeypatch):
+    for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "WHEELING_PROVIDER", "WHEELING_MODEL",
+                "OPENAI_API_KEY", "OPENAI_BASE_URL"):
+        monkeypatch.delenv(var, raising=False)
+
+
 class FakeSandbox:
     """Writes the result files the in-container scripts would write."""
 
     def __init__(self, workdir: Path, install: dict | None = None, imports: dict | None = None,
-                 install_run: RunResult | None = None, import_run: RunResult | None = None):
+                 install_run: RunResult | None = None, import_run: RunResult | None = None,
+                 smoke: list[dict] | None = None, smoke_run: RunResult | None = None):
         self.workdir = workdir
-        self.limits = Limits(install_seconds=60, import_seconds=10)
+        self.limits = Limits(install_seconds=60, import_seconds=10, call_seconds=5)
         self.install, self.imports = install, imports
+        self.smoke = list(smoke or [])            # one result dict per smoke round
+        self.smoke_run = smoke_run or RunResult(0, "", 2.0)
+        self.smoke_specs: list[dict] = []
         self.install_run = install_run or RunResult(0, "", 3.0)
         self.import_run = import_run or RunResult(0, "", 1.0)
         self.calls: list[tuple[str, list[str], bool, float]] = []
@@ -60,6 +72,11 @@ class FakeSandbox:
             if self.install is not None:
                 self.host(command[-1]).write_text(json.dumps(self.install))
             return self.install_run
+        if "smoke" in command[1]:
+            self.smoke_specs.append(json.loads(self.host(command[-3]).read_text()))
+            if self.smoke:
+                self.host(command[-2]).write_text(json.dumps(self.smoke.pop(0)))
+            return self.smoke_run
         if self.imports is not None:
             self.host(command[-2]).write_text(json.dumps(self.imports))
         return self.import_run
@@ -331,7 +348,8 @@ def test_cli_unsupported_stack(tmp_path):
 
 
 def test_cli_writes_results(tmp_path, monkeypatch):
-    async def fake(p, keep):
+    async def fake(p, keep, llm=None):
+        assert llm is None
         box = FakeSandbox(tmp_path, install={"good": ok(1.5, built=True), "bad": failed(TRACEBACK)},
                           imports={"good": {"ok": True, "seconds": 0.5}})
         return await integrate_plan(p, box), tmp_path
@@ -344,4 +362,170 @@ def test_cli_writes_results(tmp_path, monkeypatch):
     assert "| C1 | bad | ❌ install failed: ModuleNotFoundError: No module named '_native' | 2 |" in r.output
     assert "| C2 | o/r | – vendor picks aren't installed. |  |" in r.output
     assert "1 passed, 1 failed" in r.output
-    assert json.loads(out.read_text())["components"][0]["integration"]["status"] == "passed"
+    assert "No LLM for smoke tests (Set ANTHROPIC_API_KEY" in r.output
+    saved = json.loads(out.read_text())["components"][0]["integration"]
+    assert saved["status"] == "passed" and saved["note"].startswith("Call test skipped: no LLM")
+
+
+# --------------------------------------------------------------------------- #
+# Call step (smoke tests, task 4.3)
+# --------------------------------------------------------------------------- #
+GOOD_TEST = "import good\n\n\ndef test_smoke():\n    assert good.run() == 1\n"
+FIXED_TEST = "import good\n\n\ndef test_smoke():\n    assert good.run2() == 1\n"
+ASSERTION = """Traceback (most recent call last):
+  File "/work/.wheeling/smoke/test_smoke_good.py", line 5, in test_smoke
+AttributeError: module 'good' has no attribute 'run'"""
+
+
+class FakeModel:
+    def __init__(self, *answers):
+        self.answers, self.prompts = list(answers), []
+
+    def complete(self, prompt):
+        self.prompts.append(prompt)
+        answer = self.answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+
+def writer(*answers, readmes=None):
+    w = SmokeWriter(FakeModel(*answers), client=None)
+    for name, text in (readmes or {"good": "# good\n\ngood.run() returns 1"}).items():
+        w._readmes[("pypi", name)] = text
+    return w
+
+
+def fenced(code):
+    return f"Here you go:\n```python\n{code}```\n"
+
+
+async def test_smoke_test_runs_without_network_and_is_kept(tmp_path):
+    box = FakeSandbox(tmp_path, install={"good": ok()}, imports={"good": {"ok": True, "seconds": 0.5}},
+                      smoke=[{"good": {"ok": True, "seconds": 0.7}}])
+    w = writer(fenced(GOOD_TEST))
+    p = await integrate_plan(plan(pick("good")), box, w)
+    attempt = p.components[0].integration.attempts[0]
+    assert (attempt.step, attempt.ok, attempt.smoke_test, attempt.seconds) == ("call", True, GOOD_TEST, 2.2)
+    assert p.components[0].integration.note is None
+    image, command, network, timeout = box.calls[-1]
+    assert command[:2] == list(PYTHON.smoke) and network is False and timeout == 5 + 30
+    assert box.smoke_specs == [{"tests": {"good": "/work/.wheeling/smoke/test_smoke_good.py"}}]
+    assert (tmp_path / ".wheeling/smoke/test_smoke_good.py").read_text() == GOOD_TEST
+    log = (tmp_path / ".wheeling/smoke/test_smoke_good.py.log").read_text()
+    assert "good.run() returns 1" in log and "===== answer" in log
+    prompt = w.model.prompts[0]
+    assert "`good` (version 1.0)" in prompt and "network is turned off" in prompt
+
+
+async def test_failing_test_is_regenerated_once_with_its_output(tmp_path):
+    box = FakeSandbox(tmp_path, install={"good": ok()}, imports={"good": {"ok": True}},
+                      smoke=[{"good": {"ok": False, "seconds": 1.0, "output": ASSERTION}},
+                             {"good": {"ok": True, "seconds": 1.5}}])
+    w = writer(fenced(GOOD_TEST), fenced(FIXED_TEST))
+    p = await integrate_plan(plan(pick("good")), box, w)
+    attempt = p.components[0].integration.attempts[0]
+    assert attempt.ok and attempt.smoke_test == FIXED_TEST and attempt.seconds == 3.5
+    assert "previous test failed" in w.model.prompts[1] and "has no attribute 'run'" in w.model.prompts[1]
+    assert GOOD_TEST.strip() in w.model.prompts[1]
+    assert box.smoke_specs[1] == {"tests": {"good": "/work/.wheeling/smoke/test_smoke_good.py"}}
+
+
+async def test_failing_twice_fails_the_pick_at_the_call_step(tmp_path):
+    bad = {"good": {"ok": False, "seconds": 1.0, "output": ASSERTION}}
+    box = FakeSandbox(tmp_path, install={"good": ok()}, imports={"good": {"ok": True}}, smoke=[bad, bad])
+    p = await integrate_plan(plan(pick("good")), box, writer(fenced(GOOD_TEST), fenced(FIXED_TEST)))
+    i = p.components[0].integration
+    assert i.status == "failed" and i.attempts[0].step == "call"
+    assert i.attempts[0].reason == "AttributeError: module 'good' has no attribute 'run'"
+    assert i.attempts[0].smoke_test == FIXED_TEST
+
+
+async def test_only_failures_are_rerun(tmp_path):
+    box = FakeSandbox(tmp_path, install={"good": ok(), "other": ok()},
+                      imports={"good": {"ok": True}, "other": {"ok": True}},
+                      smoke=[{"good": {"ok": True}, "other": {"ok": False, "output": "boom error"}},
+                             {"other": {"ok": True}}])
+    w = writer(fenced(GOOD_TEST), fenced(GOOD_TEST.replace("good", "other")), fenced(FIXED_TEST),
+               readmes={"good": "r", "other": "r"})
+    p = await integrate_plan(plan(pick("good"), pick("other")), box, w)
+    assert [c.integration.status for c in p.components[:2]] == ["passed", "passed"]
+    assert list(box.smoke_specs[1]["tests"]) == ["other"]
+
+
+async def test_smoke_phase_timeout(tmp_path):
+    box = FakeSandbox(tmp_path, install={"good": ok()}, imports={"good": {"ok": True}},
+                      smoke_run=RunResult(None, "", 35.0))
+    p = await integrate_plan(plan(pick("good")), box, writer(fenced(GOOD_TEST), fenced(GOOD_TEST)))
+    attempt = p.components[0].integration.attempts[0]
+    assert not attempt.ok and attempt.reason == "Running the smoke tests took longer than 35 s and was stopped."
+
+
+@pytest.mark.parametrize(("answers", "readmes", "note"), [
+    (["no code here, sorry"], None, "Call test skipped: The LLM's answer had no usable test file."),
+    ([], {"good": None}, "Call test skipped: good has no README on pypi to write a call test from."),
+    ([cli.DecomposerError("rate limited")], None, "Call test skipped: The LLM couldn't write a call test: "
+                                                  "rate limited"),
+])
+async def test_no_test_written_keeps_the_import_result(tmp_path, answers, readmes, note):
+    box = FakeSandbox(tmp_path, install={"good": ok()}, imports={"good": {"ok": True}})
+    p = await integrate_plan(plan(pick("good")), box, writer(*answers, readmes=readmes))
+    i = p.components[0].integration
+    assert i.status == "passed" and i.attempts[0].step == "import" and i.note == note
+    assert box.smoke_specs == []
+
+
+async def test_regeneration_without_a_test_keeps_the_first_failure(tmp_path):
+    box = FakeSandbox(tmp_path, install={"good": ok()}, imports={"good": {"ok": True}},
+                      smoke=[{"good": {"ok": False, "output": ASSERTION}}])
+    p = await integrate_plan(plan(pick("good")), box, writer(fenced(GOOD_TEST), "nothing"))
+    attempt = p.components[0].integration.attempts[0]
+    assert not attempt.ok and attempt.smoke_test == GOOD_TEST and "no attribute 'run'" in attempt.reason
+    assert len(box.smoke_specs) == 1
+
+
+async def test_failed_imports_get_no_smoke_test(tmp_path):
+    box = FakeSandbox(tmp_path, install={"good": ok()}, imports={"good": {"ok": False, "output": TRACEBACK}})
+    w = writer()
+    p = await integrate_plan(plan(pick("good")), box, w)
+    assert p.components[0].integration.attempts[0].step == "import" and w.model.prompts == []
+
+
+def test_cli_smoke_tests_with_an_llm(tmp_path, monkeypatch):
+    seen = {}
+
+    async def fake(p, keep, llm=None):
+        seen["llm"] = llm
+        box = FakeSandbox(tmp_path, install={"good": ok()}, imports={"good": {"ok": True}},
+                          smoke=[{"good": {"ok": True, "seconds": 1.0}}])
+        w = writer(fenced(GOOD_TEST))
+        return await integrate_plan(p, box, w), tmp_path
+    monkeypatch.setattr(cli, "_integrate", fake)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    f = tmp_path / "plan.json"
+    f.write_text(plan(pick("good")).model_dump_json())
+    r = CliRunner().invoke(cli.app, ["integrate", str(f)])
+    assert r.exit_code == 0 and "| C0 | good | ✅ smoke test passes | 2 |" in r.output
+    assert seen["llm"] is not None
+    assert json.loads(f.read_text())["components"][0]["integration"]["attempts"][0]["smoke_test"] == GOOD_TEST
+
+
+def test_cli_no_llm_flag(tmp_path, monkeypatch):
+    seen = {}
+
+    async def fake(p, keep, llm=None):
+        seen["llm"] = llm
+        return p, tmp_path
+    monkeypatch.setattr(cli, "_integrate", fake)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    f = tmp_path / "plan.json"
+    f.write_text(plan(pick("good")).model_dump_json())
+    r = CliRunner().invoke(cli.app, ["integrate", str(f), "--no-llm"])
+    assert r.exit_code == 0 and seen["llm"] is None and "No LLM" not in r.output
+
+
+def test_cli_explicit_llm_problem_is_an_error(tmp_path):
+    f = tmp_path / "plan.json"
+    f.write_text(plan(pick("good")).model_dump_json())
+    r = CliRunner().invoke(cli.app, ["integrate", str(f), "--provider", "openai"])
+    assert r.exit_code == 1 and "Name a model" in r.output

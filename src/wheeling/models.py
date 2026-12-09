@@ -190,6 +190,7 @@ class IntegrationAttempt(BaseModel):
     reason: str | None = Field(None, description="Why it failed: the key line of the output")
     seconds: float = 0.0
     built_from_source: bool = Field(False, description="No wheel: build code ran (in the sandbox)")
+    smoke_test: str | None = Field(None, description="The generated call test (pytest or node:test file)")
 
 
 class Integration(BaseModel):

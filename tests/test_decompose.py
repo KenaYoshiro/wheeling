@@ -11,10 +11,12 @@ from typer.testing import CliRunner
 from wheeling import cli
 from wheeling.decompose import (
     OPENAI_URL,
+    AnthropicDecomposer,
     DecomposerError,
     OpenAIDecomposer,
     load_components,
     make_decomposer,
+    make_model,
     parse_llm_json,
 )
 
@@ -33,7 +35,8 @@ def completion(content: str) -> dict:
 
 @pytest.fixture(autouse=True)
 def _clean_env(monkeypatch):
-    for var in ("OPENAI_API_KEY", "OPENAI_BASE_URL", "WHEELING_MODEL", "WHEELING_PROVIDER"):
+    for var in ("OPENAI_API_KEY", "OPENAI_BASE_URL", "WHEELING_MODEL", "WHEELING_PROVIDER",
+                "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
         monkeypatch.delenv(var, raising=False)
 
 
@@ -77,6 +80,25 @@ def test_openai_request(respx_mock):
     assert req.headers["Authorization"] == "Bearer sk-test"
     assert body["model"] == "some-model" and body["response_format"] == {"type": "json_object"}
     assert "An invoicing app" in body["messages"][0]["content"] and "Stack: python" in body["messages"][0]["content"]
+
+
+def test_plain_completion_has_no_json_mode(respx_mock):
+    """The smoke-test writer asks for code, not JSON."""
+    route = respx_mock.post(f"{OLLAMA}/chat/completions").respond(200, json=completion("```python\nx\n```"))
+    model = make_model("openai", "qwen3", OLLAMA)
+    assert model.complete("Write a test") == "```python\nx\n```"
+    body = json.loads(route.calls.last.request.content)
+    assert "response_format" not in body and body["messages"][0]["content"] == "Write a test"
+
+
+def test_anthropic_needs_a_key():
+    with pytest.raises(DecomposerError, match="Set ANTHROPIC_API_KEY"):
+        AnthropicDecomposer()
+
+
+def test_anthropic_with_a_key(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    assert AnthropicDecomposer().model == "claude-sonnet-5-5"
 
 
 def test_local_server_from_the_environment_needs_no_key(respx_mock, monkeypatch):

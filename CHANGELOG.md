@@ -24,6 +24,14 @@ format stay compatible; `source` gains the values `gitlab` and `codeberg`.
   (uv) or TypeScript/JavaScript (npm) plan in a hardened Docker or Podman container, checks that
   it imports with the network off, and records the result in the plan's new optional
   `integration` field. Nothing from a pick runs on the host (ADR 002).
+- Smoke tests in `wheeling integrate` (task 4.3): the LLM writes one small test of each pick's
+  main use from its README; it runs in the sandbox with the network off and is rewritten once if
+  it fails. Passing tests are saved in the plan (`smoke_test`). `--no-llm` skips them, and so
+  does a missing API key. `benchmark/smoke.py` measures how many picks get a passing test.
+
+### Fixed
+- Without `ANTHROPIC_API_KEY`, `wheeling plan` and `wheeling decompose` say what to set instead of
+  failing with a traceback.
 
 ### Changed
 - A repository found on more than one forge (usually a mirror) is listed once, and so is one a
