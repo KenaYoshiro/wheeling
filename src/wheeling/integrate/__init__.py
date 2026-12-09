@@ -1,7 +1,8 @@
 """Integration: run the picks in a sandbox before anyone builds on them (milestone M4, ADR 002)."""
 
-from wheeling.integrate.checks import KITS, UnsupportedStack, check_picks, integrate_plan, kit_for
+from wheeling.integrate.checks import KITS, UnsupportedStack, call_picks, check_picks, integrate_plan, kit_for
 from wheeling.integrate.sandbox import DockerSandbox, Limits, RunResult, Sandbox, SandboxUnavailable
+from wheeling.integrate.smoke import SmokeWriter
 
-__all__ = ["KITS", "DockerSandbox", "Limits", "RunResult", "Sandbox", "SandboxUnavailable", "UnsupportedStack",
-           "check_picks", "integrate_plan", "kit_for"]
+__all__ = ["KITS", "DockerSandbox", "Limits", "RunResult", "Sandbox", "SandboxUnavailable", "SmokeWriter",
+           "UnsupportedStack", "call_picks", "check_picks", "integrate_plan", "kit_for"]

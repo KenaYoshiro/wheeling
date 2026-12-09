@@ -37,6 +37,7 @@ ENV = {                       # the only environment a container gets
     "npm_config_update_notifier": "false",
     "PIP_DISABLE_PIP_VERSION_CHECK": "1",
     "PYTHONDONTWRITEBYTECODE": "1",
+    "NO_COLOR": "1",
 }
 
 
@@ -48,6 +49,7 @@ class SandboxUnavailable(Exception):
 class Limits:
     install_seconds: float = 300.0   # the whole install phase
     import_seconds: float = 30.0     # one import check
+    call_seconds: float = 30.0       # one smoke (call) test
     memory: str = "2g"
     cpus: float = 2.0
     pids: int = 256
