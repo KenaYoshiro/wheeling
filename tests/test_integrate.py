@@ -284,7 +284,7 @@ async def test_timeout_kills_the_container(tmp_path):
     result = await DockerSandbox(runtime=runtime, workdir=tmp_path).run("img", ["x"], network=False, timeout=0.5)
     assert result.timed_out and result.seconds < 10
     calls = log.read_text().splitlines()
-    assert calls[0].startswith("run --rm") and calls[1].startswith("kill wheeling-")
+    assert calls[0].startswith("run --rm") and calls[1] == "rm -f"
 
 
 async def test_missing_program():

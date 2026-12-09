@@ -173,7 +173,7 @@ class DockerSandbox:
         name = f"wheeling-{uuid.uuid4().hex[:12]}"
         start = time.monotonic()
         code, output = await _exec(self.command(image, command, network=network, name=name), timeout,
-                                   on_timeout=[self.runtime, "kill", name])
+                                   on_timeout=[self.runtime, "rm", "-f", name])
         return RunResult(code, output, round(time.monotonic() - start, 2))
 
     def close(self) -> None:
