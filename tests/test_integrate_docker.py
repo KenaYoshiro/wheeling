@@ -34,13 +34,19 @@ def leftovers(runtime: str) -> list[str]:
     return out.stdout.split()
 
 
-def plan_of(picks, stack, source):
+def evaluation(name, version, stack, source):
+    c = Candidate(source=source, name=name, url=f"https://example.org/{name}", license_raw="MIT",
+                  monthly_downloads=10_000_000, is_package=True, latest_version=version)
+    return evaluate_candidate(c, stack, "MIT")
+
+
+def plan_of(picks, stack, source, alternatives=None):
     comps = []
     for i, (name, version) in enumerate(picks):
-        c = Candidate(source=source, name=name, url=f"https://example.org/{name}", license_raw="MIT",
-                      monthly_downloads=10_000_000, is_package=True, latest_version=version)
+        alts = [evaluation(n, v, stack, source) for n, v in (alternatives or {}).get(name, [])]
         comps.append(ComponentPlan(component=Component(id=f"c{i}", name=name, description="d"),
-                                   pick=evaluate_candidate(c, stack, "MIT"), status="reuse"))
+                                   pick=evaluation(name, version, stack, source), alternatives=alts,
+                                   status="reuse"))
     return BuildPlan(idea="x", stack=stack, target_license="MIT", components=comps)
 
 
@@ -98,6 +104,17 @@ async def test_a_broken_pick_fails_alone(box):
     good, bad = (cp.integration for cp in plan.components)
     assert good.status == "passed"
     assert bad.status == "failed" and bad.attempts[0].step == "install" and bad.attempts[0].reason
+
+
+async def test_a_broken_pick_is_replaced(box):
+    """Task 4.4's done-when: a pick that doesn't exist is replaced by its alternative."""
+    plan = await integrate_plan(plan_of([("wheeling-no-such-package-x7", "1.0"), ("rq", "3.0.1")], "python",
+                                        Source.PYPI, {"wheeling-no-such-package-x7": [("PyJWT", "2.15.1")]}), box)
+    replaced, rq = plan.components
+    assert replaced.pick.candidate.name == "PyJWT" and replaced.integration.status == "passed", replaced.integration
+    assert [a.step for a in replaced.integration.attempts] == ["install", "import"]
+    assert rq.integration.status == "passed"
+    assert leftovers(box.runtime) == []
 
 
 async def test_node_picks(box):

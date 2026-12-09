@@ -14,7 +14,7 @@ from wheeling.licenses import check_combination, evaluate
 from wheeling.models import BuildPlan, Decomposition
 from wheeling.notices import NoticeCollector, Notices
 from wheeling.notices import to_markdown as notices_markdown
-from wheeling.pipeline import build_plan, make_client
+from wheeling.pipeline import build_plan, make_client, verify_candidate
 from wheeling.policy import FILE_NAME, Policy, PolicyError, find_policy, load_policy
 from wheeling.report import to_markdown
 
@@ -169,14 +169,20 @@ def integrate(
     provider: str | None = typer.Option(None, "--provider", help=SMOKE_PROVIDER_HELP),
     model: str | None = typer.Option(None, "--model", "-m", help=MODEL_HELP),
     base_url: str | None = typer.Option(None, "--base-url", help=BASE_URL_HELP),
+    policy_file: Path | None = typer.Option(None, "--policy", "-p",
+                                            help="Policy file for checking replacement picks. Default: "
+                                                 "./wheeling.toml, or [tool.wheeling] in ./pyproject.toml"),
+    no_policy: bool = typer.Option(False, "--no-policy", help="Ignore any policy file"),
 ) -> None:
     """Install each `depend` pick in a container, check it imports, and run a small generated test
-    of its main use. Needs Docker or Podman: nothing from a pick ever runs on this machine."""
+    of its main use. A pick that fails is replaced by the next suitable alternative. Needs Docker or
+    Podman: nothing from a pick ever runs on this machine."""
     plan = BuildPlan.model_validate_json(plan_file.read_text())
+    policy = None if no_policy else _policy(policy_file)
     llm = None if no_llm else _smoke_model(provider, model, base_url)
     try:
         kit_for(plan.stack)
-        result, folder = asyncio.run(_integrate(plan, keep, llm))
+        result, folder = asyncio.run(_integrate(plan, keep, llm, policy))
     except (SandboxUnavailable, UnsupportedStack) as e:
         typer.echo(f"❌ {e}", err=True)
         raise typer.Exit(code=3) from None
@@ -203,15 +209,17 @@ def _smoke_model(provider: str | None, model: str | None, base_url: str | None) 
         return None
 
 
-async def _integrate(plan: BuildPlan, keep: bool, llm: TextModel | None = None) -> tuple[BuildPlan, Path]:
+async def _integrate(plan: BuildPlan, keep: bool, llm: TextModel | None = None,
+                     policy: Policy | None = None) -> tuple[BuildPlan, Path]:
     runtime = await DockerSandbox.check()
     sandbox = DockerSandbox(runtime=runtime)
     try:
         typer.echo(f"Installing picks in a {runtime} sandbox…", err=True)
-        if llm is None:
-            return await integrate_plan(plan, sandbox), sandbox.workdir
         async with make_client() as client:
-            return await integrate_plan(plan, sandbox, SmokeWriter(llm, client)), sandbox.workdir
+            async def verify(e):
+                return await verify_candidate(e, plan.stack, plan.target_license, client, policy)
+            writer = SmokeWriter(llm, client) if llm is not None else None
+            return await integrate_plan(plan, sandbox, writer, verify=verify, policy=policy), sandbox.workdir
     finally:
         if not keep:
             sandbox.close()
@@ -220,19 +228,25 @@ async def _integrate(plan: BuildPlan, keep: bool, llm: TextModel | None = None) 
 def integration_table(result: BuildPlan) -> str:
     rows = ["| Component | Pick | Result | Seconds |", "|---|---|---|---|"]
     for cp in result.components:
-        if not cp.pick or not cp.integration:
-            continue
         i = cp.integration
+        if not i:
+            continue
         last = i.attempts[-1] if i.attempts else None
+        name = cp.pick.candidate.name if cp.pick else "–"
         if i.status == "passed":
             what = "✅ smoke test passes" if last and last.step == "call" else "✅ installs and imports"
             what += " (built from source)" if last and last.built_from_source else ""
+            if len(i.attempts) > 1:
+                failed = ", ".join(a.candidate.split(":", 1)[-1] for a in i.attempts[:-1])
+                what += f" · replaced {failed}"
         elif i.status == "failed" and last:
             what = f"❌ {last.step} failed: {last.reason or 'no output'}"
+            if len(i.attempts) > 1:
+                what += f" · {len(i.attempts)} candidates tried, write it yourself"
         else:
             what = f"– {i.note or i.status}"
-        seconds = f"{last.seconds:g}" if last else ""
-        rows.append(f"| {cp.component.name} | {cp.pick.candidate.name} | {what} | {seconds} |")
+        seconds = f"{sum(a.seconds for a in i.attempts):g}" if last else ""
+        rows.append(f"| {cp.component.name} | {name} | {what} | {seconds} |")
     return "\n".join(rows)
 
 

@@ -2,10 +2,13 @@
 
 from datetime import timedelta
 
+import httpx
+
 from wheeling.models import Candidate, Component, Decomposition, Source, utcnow
 from wheeling.models import ReuseMode as M
 from wheeling.pipeline import build_plan
 from wheeling.report import to_markdown
+from wheeling.reuse import evaluate_candidate
 
 RECENT = utcnow() - timedelta(days=20)
 OLD = utcnow() - timedelta(days=1500)
@@ -98,3 +101,20 @@ async def test_search_issues_become_plan_warnings():
 async def test_clean_run_has_no_warnings():
     plan = await build_plan(DECOMP, "MIT", providers=[FakeProvider(DATA)])
     assert plan.warnings == [] and "Search incomplete" not in to_markdown(plan)
+
+
+async def test_verify_candidate_runs_every_pick_check(monkeypatch):
+    """Integration verifies an alternative with the same checks as a pick before trying it."""
+    from wheeling import pipeline
+    seen = {}
+
+    async def fake_verify(e, stack, target, policy, checks):
+        seen.update(stack=stack, target=target, repo=checks.repo, osv=checks.osv, deps=checks.deps)
+        return e
+
+    monkeypatch.setattr(pipeline, "_verify", fake_verify)
+    e = evaluate_candidate(Candidate(source=Source.PYPI, name="x", url="https://pypi.org/project/x/",
+                                     license_raw="MIT", is_package=True), "python", "MIT")
+    async with httpx.AsyncClient() as client:
+        assert await pipeline.verify_candidate(e, "python", "MIT", client) is e
+    assert seen["stack"] == "python" and all(seen[k] is not None for k in ("repo", "osv", "deps"))

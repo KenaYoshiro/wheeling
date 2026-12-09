@@ -50,6 +50,8 @@ class Limits:
     install_seconds: float = 300.0   # the whole install phase
     import_seconds: float = 30.0     # one import check
     call_seconds: float = 30.0       # one smoke (call) test
+    run_seconds: float = 900.0       # a whole integration run: no new fallback round after this
+    fallbacks: int = 3               # alternatives tried per component after its pick fails
     memory: str = "2g"
     cpus: float = 2.0
     pids: int = 256
