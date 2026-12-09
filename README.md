@@ -146,6 +146,21 @@ Creates the project:
 `--no-integrate` skips the sandbox (no Docker needed) and uses the picks as planned, without smoke
 tests. `--no-notices` works offline.
 
+### Vendor code with its notices
+
+```bash
+wheeling vendor add wheeling-plan.json    # `wheeling init` does this too
+wheeling vendor check                     # in CI: vendored files keep their licence headers
+```
+
+Copies each `vendor` pick's source files into `third_party/<name>/`, pinned to a commit, along
+with the repository's LICENSE, COPYING and NOTICE files. Tests, docs, examples and build scripts
+are left out; `--only <component> --include 'src/pkg/*.py'` picks exact files. Files are copied
+byte for byte from the downloaded archive and nothing in it is run.
+`third_party/vendor.lock.json` records the repository, the commit, and each file's hash and
+licence header. `wheeling vendor check` fails if a file has lost its header or a package has lost
+its licence file.
+
 ### Licence checks on their own
 
 ```bash

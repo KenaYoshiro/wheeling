@@ -142,7 +142,7 @@ the hardest milestone; keep the scope to **Python and TypeScript** for 1.0.
 | 4.3 | Smoke-test generation (in progress) | For each pick, generate a tiny usage test (import plus one documented call). Use the LLM, guided by the package's README and examples. | ≥ 80% of benchmark picks get a passing smoke test. | 4.2 | 5 d |
 | ✅ 4.4 | Fallback loop | If install or smoke test fails, try the next candidate allowed by its licence; record why in the plan. | A broken pick (fixture) is replaced automatically. | 4.3 | 3 d |
 | ✅ 4.5 | Skeleton generation | `wheeling init` creates a project from the plan: `pyproject.toml` / `package.json` with the picks, folder layout, notices file, and a README listing what's still to write. | Generated skeleton installs and its smoke tests pass in CI. | 4.4, 2.7 | 5 d |
-| 4.6 | Vendoring with notices | For `vendor` picks, copy only the needed files into `third_party/<name>/`, keep licence headers, add the LICENSE and NOTICE files, and record the source commit. | Vendored files pass a header check; provenance in a lock file. | 4.5 | 3 d |
+| ✅ 4.6 | Vendoring with notices | For `vendor` picks, copy only the needed files into `third_party/<name>/`, keep licence headers, add the LICENSE and NOTICE files, and record the source commit. | Vendored files pass a header check; provenance in a lock file. | 4.5 | 3 d |
 | 4.7 | MCP: integration tools | Add `integrate_plan` and `find_alternative` tools so agents can drive the loop. | Works end to end from Claude Code on the benchmark ideas. | 4.4 | 2 d |
 | 4.8 | Hardening | Add timeouts, cleanup, clear errors, and test on macOS and Linux. | 10 consecutive benchmark runs finish without manual cleanup. | 4.2–4.7 | 3 d |
 

@@ -40,6 +40,14 @@ format stay compatible; `source` gains the values `gitlab` and `codeberg`.
   module per component, the passing smoke tests in `tests/smoke/`, `THIRD_PARTY_NOTICES.md`, the
   plan, and a README of what's reused, what to vendor and what's still to write. It runs
   `wheeling integrate` first when the plan hasn't been through it (`--no-integrate` skips that).
+- Vendoring (task 4.6): `wheeling vendor add plan.json` copies each `vendor` pick's source files
+  (the stack's sources, without tests, docs, examples or build scripts; or `--include` globs) into
+  `third_party/<name>/`, from the archive of a pinned commit on GitHub, GitLab or Codeberg, with
+  the repository's LICENSE, COPYING and NOTICE files. The archive is read in memory, and links,
+  absolute paths and `..` are refused. `third_party/vendor.lock.json` records the repository,
+  commit, licence, and each file's SHA-256 and licence header lines. `wheeling vendor check` (for
+  CI) fails when a vendored file lost its header or a package lost its licence file.
+  `wheeling init` vendors too (`--no-vendor` skips it).
 
 ### Fixed
 - Without `ANTHROPIC_API_KEY`, `wheeling plan` and `wheeling decompose` say what to set instead of
