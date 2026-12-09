@@ -18,6 +18,17 @@ from wheeling.pipeline import build_plan, make_client, verify_candidate
 from wheeling.policy import FILE_NAME, Policy, PolicyError, find_policy, load_policy
 from wheeling.report import to_markdown
 from wheeling.skeleton import dependencies, needs_integration, skeleton_files
+from wheeling.vendor import (
+    FOLDER,
+    LOCK,
+    Forge,
+    VendorError,
+    check_vendored,
+    load_lock,
+    save_lock,
+    vendor_component,
+    vendor_picks,
+)
 
 app = typer.Typer(help="Find open source to reuse before your AI agent writes it from scratch.",
                   no_args_is_help=True)
@@ -26,6 +37,9 @@ app.add_typer(lic_app, name="license")
 cache_app = typer.Typer(help="HTTP cache (responses kept for 24 h; WHEELING_NO_CACHE=1 turns it off).",
                         no_args_is_help=True)
 app.add_typer(cache_app, name="cache")
+vendor_app = typer.Typer(help="Vendoring: copy `vendor` picks into third_party/ with their notices.",
+                         no_args_is_help=True)
+app.add_typer(vendor_app, name="vendor")
 policy_app = typer.Typer(help="Policy file (wheeling.toml): banned or allowed licences, health minimums.",
                          no_args_is_help=True)
 app.add_typer(policy_app, name="policy")
@@ -237,6 +251,7 @@ def init(
     no_notices: bool = typer.Option(False, "--no-notices",
                                     help="Don't fetch licence texts for THIRD_PARTY_NOTICES.md (offline)"),
     force: bool = typer.Option(False, "--force", help="Write into a folder that isn't empty"),
+    no_vendor: bool = typer.Option(False, "--no-vendor", help="Don't copy `vendor` picks into third_party/"),
     no_llm: bool = typer.Option(False, "--no-llm", help="Integration without generated smoke tests"),
     provider: str | None = typer.Option(None, "--provider", help=SMOKE_PROVIDER_HELP),
     model: str | None = typer.Option(None, "--model", "-m", help=MODEL_HELP),
@@ -265,6 +280,10 @@ def init(
             typer.echo(f"❌ {e}\nOr skip the checks: --no-integrate.", err=True)
             raise typer.Exit(code=3) from None
         typer.echo(integration_table(plan))
+    vendored: dict[str, str] = {}
+    if not no_vendor and vendor_picks(plan):
+        typer.echo("Vendoring…", err=True)
+        vendored = _vendor(plan, folder, None, None, force=False, fatal=False)
     notices_md = None
     if not no_notices:
         typer.echo("Collecting licence texts…", err=True)
@@ -272,7 +291,7 @@ def init(
         notices_md = notices_markdown(found)
         for issue in found.issues:
             typer.echo(f"⚠️  {issue}", err=True)
-    files = skeleton_files(plan, name or folder.resolve().name, notices_md)
+    files = skeleton_files(plan, name or folder.resolve().name, notices_md, vendored=vendored)
     for rel, text in files.items():
         path = folder / rel
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -280,8 +299,69 @@ def init(
     deps = dependencies(plan)
     tests = sum(1 for d in deps if d.smoke_test)
     to_write = sum(1 for cp in plan.components if not cp.pick or cp.pick.reuse_mode == ReuseMode.REFERENCE)
-    typer.echo(f"Created {folder}: {len(deps)} dependencies, {tests} smoke test(s), {to_write} component(s) "
+    copied = f", {len(vendored)} vendored" if vendored else ""
+    typer.echo(f"Created {folder}: {len(deps)} dependencies{copied}, {tests} smoke test(s), {to_write} component(s) "
                "still to write (see its README.md).")
+
+
+def _vendor(plan: BuildPlan, root: Path, only: list[str] | None, include: list[str] | None, force: bool,
+            fatal: bool = True) -> dict[str, str]:
+    """Vendor the plan's vendor picks into ``root``; component id -> where. Problems are printed;
+    with ``fatal`` the first one ends the command."""
+    async def run() -> dict[str, str]:
+        lock = load_lock(root)
+        done: dict[str, str] = {}
+        async with make_client(use_cache=False) as client:
+            forge = Forge(client)
+            for cp in vendor_picks(plan, only):
+                try:
+                    entry = await vendor_component(cp, plan.stack, root, forge, lock, include, force)
+                except VendorError as e:
+                    typer.echo(f"{'❌' if fatal else '⚠️ '} {e}", err=True)
+                    if fatal:
+                        raise typer.Exit(code=1) from None
+                    continue
+                done[cp.component.id] = f"{entry.folder}/ at commit {entry.commit[:12]}"
+                typer.echo(f"✅ {entry.name}: {len(entry.files)} file(s) from {entry.repository} at "
+                           f"{entry.commit[:12]} → {entry.folder}/", err=True)
+        if done:
+            save_lock(root, lock)
+        return done
+    return asyncio.run(run())
+
+
+@vendor_app.command("add")
+def vendor_add(
+    plan_file: Path = typer.Argument(Path("wheeling-plan.json"), help="Plan JSON with `vendor` picks"),
+    into: Path = typer.Option(Path("."), "--into", help="Project folder (third_party/ goes inside)"),
+    only: list[str] | None = typer.Option(None, "--only", help="Component id to vendor (repeatable)"),
+    include: list[str] | None = typer.Option(None, "--include",
+                                             help="Glob of repository paths to copy instead of the default source "
+                                                  "files, e.g. 'src/slugify/*.py' (repeatable; use with --only)"),
+    force: bool = typer.Option(False, "--force", help="Replace vendored files even if they were changed"),
+) -> None:
+    """Copy each `vendor` pick's source files into third_party/<name>/, pinned to a commit, with
+    its LICENSE and NOTICE files, and record where every file came from in third_party/vendor.lock.json."""
+    plan = BuildPlan.model_validate_json(plan_file.read_text())
+    if not vendor_picks(plan, only):
+        typer.echo("Nothing to vendor: the plan has no `vendor` picks" + (" with those ids." if only else "."))
+        raise typer.Exit(code=0)
+    done = _vendor(plan, into, only, include, force)
+    typer.echo(f"Vendored {len(done)} package(s) · {into / FOLDER / LOCK}. Run `wheeling notices` to update "
+               "THIRD_PARTY_NOTICES.md.")
+
+
+@vendor_app.command("check")
+def vendor_check(into: Path = typer.Argument(Path("."), help="Project folder")) -> None:
+    """Check the vendored files: each is unchanged or keeps its licence header, and each package
+    keeps its licence file. Exits 1 on problems (use it in CI)."""
+    lock = load_lock(into)
+    problems = check_vendored(into)
+    for p in problems:
+        typer.echo(f"❌ {p}")
+    files = sum(len(p.files) for p in lock.packages)
+    typer.echo(f"{len(lock.packages)} package(s), {files} file(s) checked · {len(problems)} problem(s)")
+    raise typer.Exit(code=1 if problems else 0)
 
 
 def integration_table(result: BuildPlan) -> str:
