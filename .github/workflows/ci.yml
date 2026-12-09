@@ -20,6 +20,17 @@ jobs:
       - run: ruff check src tests benchmark
       - run: pytest -q --cov --cov-report=term --cov-fail-under=80
 
+  macos:
+    # The same unit tests on macOS (no Docker on GitHub's macOS runners: the sandbox job is Linux).
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: pytest -q -p no:cacheprovider
+
   sandbox:
     # Real containers (task 4.2): install and import picks in Docker. GitHub's Linux runners have it.
     runs-on: ubuntu-latest

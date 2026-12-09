@@ -54,6 +54,18 @@ format stay compatible; `source` gains the values `gitlab` and `codeberg`.
   the plan's alternatives run out; earlier attempts stay in the plan). The same swap on the
   command line: `wheeling alternative plan.json <component>`.
 
+- Hardening (task 4.8):
+  - Ctrl-C, or an agent cancelling a tool call, stops the running container.
+  - Containers are labelled with their sandbox, host and process. Every integration run first
+    removes what runs that died left behind (containers and temporary folders); `wheeling cleanup`
+    does it by hand, and `--all` removes everything.
+  - Sandbox limits can be set in `wheeling.toml` under `[integration]`.
+  - Rootless Podman keeps sandbox files owned by the user (`--userns=keep-id`).
+  - Clearer errors: Docker permission denied, base image download failing, missing or invalid
+    plan files.
+  - CI runs the unit tests on macOS too. A new on-demand "Integration benchmark" workflow runs
+    the benchmark's integration 10 times in a row and checks nothing is left behind.
+
 ### Fixed (MCP)
 - MCP tool errors the agent can act on (no Docker, unsupported stack, broken policy file, unknown
   component, invalid plan JSON) now reach the agent with their message instead of a generic

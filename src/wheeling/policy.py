@@ -13,6 +13,16 @@
     min_monthly_downloads = 10000  # registry candidates below this are reference only
     max_age_days = 540             # no release or commit for longer: reference only
 
+    [integration]                  # `wheeling integrate` / `init` sandbox limits (ADR 002)
+    install_seconds = 300          # the whole install phase
+    import_seconds = 30            # one import check
+    call_seconds = 30              # one smoke test
+    run_seconds = 900              # no new fallback round after this
+    fallbacks = 3                  # alternatives tried per component
+    memory = "2g"                  # per container
+    cpus = 2
+    pids = 256
+
 Every setting is optional. Mistakes are reported with the file, the setting and what's wrong,
 never silently ignored.
 """
@@ -58,10 +68,22 @@ class _Health(_Section):
     max_age_days: int | None = Field(None, ge=30)
 
 
+class _Integration(_Section):
+    install_seconds: float | None = Field(None, ge=10)
+    import_seconds: float | None = Field(None, ge=1)
+    call_seconds: float | None = Field(None, ge=1)
+    run_seconds: float | None = Field(None, ge=30)
+    fallbacks: int | None = Field(None, ge=0, le=10)
+    memory: str | None = Field(None, pattern=r"^\d+(\.\d+)?[kmgKMG]?$")
+    cpus: float | None = Field(None, gt=0)
+    pids: int | None = Field(None, ge=16)
+
+
 class PolicyFile(_Section):
     project: _Project = Field(default_factory=_Project)
     licenses: _Licenses = Field(default_factory=_Licenses)
     health: _Health = Field(default_factory=_Health)
+    integration: _Integration = Field(default_factory=_Integration)
 
 
 @dataclass
@@ -88,6 +110,13 @@ class Policy:
             bits.append(f"at least {h['min_monthly_downloads']:,} downloads/month")
         if "max_age_days" in h:
             bits.append(f"active in the last {h['max_age_days']} days")
+        i = self.settings.get("integration", {})
+        for key, words in (("install_seconds", "install limit {:g} s"), ("import_seconds", "import limit {:g} s"),
+                           ("call_seconds", "smoke-test limit {:g} s"), ("run_seconds", "integration limit {:g} s"),
+                           ("fallbacks", "{} fallback(s)"), ("memory", "{} memory"), ("cpus", "{:g} CPU(s)"),
+                           ("pids", "{} processes")):
+            if key in i:
+                bits.append(words.format(i[key]))
         return "; ".join(bits) or "no changes to the defaults"
 
 

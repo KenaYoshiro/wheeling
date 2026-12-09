@@ -24,7 +24,15 @@ from pydantic import ValidationError
 from wheeling import __version__
 from wheeling.alternatives import NoSuchComponent
 from wheeling.alternatives import find_alternative as swap_pick
-from wheeling.integrate import DockerSandbox, GivenTests, SandboxUnavailable, UnsupportedStack, kit_for
+from wheeling.integrate import (
+    DockerSandbox,
+    GivenTests,
+    Limits,
+    SandboxUnavailable,
+    UnsupportedStack,
+    cleanup_stale,
+    kit_for,
+)
 from wheeling.integrate import integrate_plan as run_integration
 from wheeling.licenses import check_combination, evaluate
 from wheeling.models import BuildPlan, Component, Decomposition
@@ -134,7 +142,9 @@ async def integrate_plan(plan_json: str, smoke_tests: dict[str, str] | None = No
         kit_for(plan.stack)
         policy = _policy()
         runtime = await DockerSandbox.check()     # explains how to install Docker
-    sandbox = DockerSandbox(runtime=runtime)
+    cleanup_stale(runtime)
+    sandbox = DockerSandbox(runtime=runtime,
+                            limits=Limits.from_settings(policy.settings.get("integration") if policy else None))
     try:
         async with make_client() as client:
             async def verify(e):
