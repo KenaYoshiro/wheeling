@@ -188,3 +188,40 @@ async def test_node_smoke_test(box):
     plan = await integrate_plan(plan_of([("zod", None)], "typescript", Source.NPM), box, w)
     zod = plan.components[0].integration
     assert zod.status == "passed" and zod.attempts[0].step == "call", zod
+
+
+# --------------------------------------------------------------------------- #
+# The skeleton (task 4.5): it installs, and its smoke tests pass
+# --------------------------------------------------------------------------- #
+def write_skeleton(box, plan, name="app"):
+    from wheeling.skeleton import skeleton_files
+    for rel, text in skeleton_files(plan, name).items():
+        path = box.workdir / name / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+
+async def test_python_skeleton_installs_and_its_smoke_tests_pass(box):
+    w = canned_writer({"PyJWT": PYJWT_TEST}, "pypi")
+    plan = await integrate_plan(plan_of([("PyJWT", "2.15.1"), ("rq", "3.0.1")], "python", Source.PYPI), box, w)
+    write_skeleton(box, plan)
+    assert (box.workdir / "app/tests/smoke/test_smoke_pyjwt.py").exists()
+    install = await sh(box, "uv venv /work/app/.venv --python python3 && "
+                            "uv pip install --python /work/app/.venv/bin/python -e '/work/app[test]'",
+                       network=True, timeout=300)
+    assert install.ok, install.output
+    test = await sh(box, "cd /work/app && .venv/bin/python -c 'import app.c0, jwt, rq' && "
+                         ".venv/bin/python -m pytest -q -p no:cacheprovider tests/smoke", timeout=120)
+    assert test.ok and "1 passed" in test.output, test.output
+
+
+async def test_node_skeleton_installs_and_its_smoke_tests_pass(box):
+    await box.ensure_image(NODE.image)
+    w = canned_writer({"zod": ZOD_TEST}, "npm")
+    plan = await integrate_plan(plan_of([("zod", None)], "javascript", Source.NPM), box, w)
+    write_skeleton(box, plan)
+    install = await box.run(NODE.image, ["sh", "-c", "cd /work/app && npm install --ignore-scripts --no-audit "
+                                                     "--no-fund"], network=True, timeout=300)
+    assert install.ok, install.output
+    test = await box.run(NODE.image, ["sh", "-c", "cd /work/app && npm run test:smoke"], network=False, timeout=120)
+    assert test.ok and "pass 1" in test.output, test.output

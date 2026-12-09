@@ -11,12 +11,13 @@ from wheeling import __version__
 from wheeling.decompose import DecomposerError, TextModel, load_components, make_decomposer, make_model
 from wheeling.integrate import DockerSandbox, SandboxUnavailable, SmokeWriter, UnsupportedStack, integrate_plan, kit_for
 from wheeling.licenses import check_combination, evaluate
-from wheeling.models import BuildPlan, Decomposition
+from wheeling.models import BuildPlan, Decomposition, ReuseMode
 from wheeling.notices import NoticeCollector, Notices
 from wheeling.notices import to_markdown as notices_markdown
 from wheeling.pipeline import build_plan, make_client, verify_candidate
 from wheeling.policy import FILE_NAME, Policy, PolicyError, find_policy, load_policy
 from wheeling.report import to_markdown
+from wheeling.skeleton import dependencies, needs_integration, skeleton_files
 
 app = typer.Typer(help="Find open source to reuse before your AI agent writes it from scratch.",
                   no_args_is_help=True)
@@ -223,6 +224,64 @@ async def _integrate(plan: BuildPlan, keep: bool, llm: TextModel | None = None,
     finally:
         if not keep:
             sandbox.close()
+
+
+@app.command()
+def init(
+    plan_file: Path = typer.Argument(..., help="A plan JSON from `wheeling plan` (integrated or not)"),
+    folder: Path = typer.Argument(..., help="Where to create the project (must be empty or new)"),
+    name: str | None = typer.Option(None, "--name", "-n", help="Project name. Default: the folder's name"),
+    no_integrate: bool = typer.Option(False, "--no-integrate",
+                                      help="Don't run `wheeling integrate` first: use the picks as planned, "
+                                           "without smoke tests (no Docker needed)"),
+    no_notices: bool = typer.Option(False, "--no-notices",
+                                    help="Don't fetch licence texts for THIRD_PARTY_NOTICES.md (offline)"),
+    force: bool = typer.Option(False, "--force", help="Write into a folder that isn't empty"),
+    no_llm: bool = typer.Option(False, "--no-llm", help="Integration without generated smoke tests"),
+    provider: str | None = typer.Option(None, "--provider", help=SMOKE_PROVIDER_HELP),
+    model: str | None = typer.Option(None, "--model", "-m", help=MODEL_HELP),
+    base_url: str | None = typer.Option(None, "--base-url", help=BASE_URL_HELP),
+    policy_file: Path | None = typer.Option(None, "--policy", "-p", help="Policy file for replacement picks"),
+    no_policy: bool = typer.Option(False, "--no-policy", help="Ignore any policy file"),
+) -> None:
+    """Create a project from the plan: manifest with the picks, a stub per component, the smoke
+    tests, THIRD_PARTY_NOTICES.md and a README of what's still to write. Runs `wheeling integrate`
+    first if the plan hasn't been through it."""
+    plan = BuildPlan.model_validate_json(plan_file.read_text())
+    try:
+        kit_for(plan.stack)
+    except UnsupportedStack as e:
+        typer.echo(f"❌ {e}", err=True)
+        raise typer.Exit(code=3) from None
+    if folder.exists() and (not folder.is_dir() or (any(folder.iterdir()) and not force)):
+        typer.echo(f"Error: {folder} isn't empty. Choose a new folder, or pass --force.", err=True)
+        raise typer.Exit(code=1)
+    if needs_integration(plan) and not no_integrate:
+        policy = None if no_policy else _policy(policy_file)
+        llm = None if no_llm else _smoke_model(provider, model, base_url)
+        try:
+            plan, _ = asyncio.run(_integrate(plan, False, llm, policy))
+        except SandboxUnavailable as e:
+            typer.echo(f"❌ {e}\nOr skip the checks: --no-integrate.", err=True)
+            raise typer.Exit(code=3) from None
+        typer.echo(integration_table(plan))
+    notices_md = None
+    if not no_notices:
+        typer.echo("Collecting licence texts…", err=True)
+        found = collect_notices(plan)
+        notices_md = notices_markdown(found)
+        for issue in found.issues:
+            typer.echo(f"⚠️  {issue}", err=True)
+    files = skeleton_files(plan, name or folder.resolve().name, notices_md)
+    for rel, text in files.items():
+        path = folder / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+    deps = dependencies(plan)
+    tests = sum(1 for d in deps if d.smoke_test)
+    to_write = sum(1 for cp in plan.components if not cp.pick or cp.pick.reuse_mode == ReuseMode.REFERENCE)
+    typer.echo(f"Created {folder}: {len(deps)} dependencies, {tests} smoke test(s), {to_write} component(s) "
+               "still to write (see its README.md).")
 
 
 def integration_table(result: BuildPlan) -> str:
