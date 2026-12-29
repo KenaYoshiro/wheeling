@@ -190,3 +190,30 @@ def test_plan_file_problems_are_explained(tmp_path, command):
     args[1] = str(bad)
     r = CliRunner().invoke(cli.app, args)
     assert r.exit_code == 1 and "isn't a wheeling plan" in r.output
+
+
+# --------------------------------------------------------------------------- #
+# Docker Desktop's commands, when they aren't on the PATH
+# --------------------------------------------------------------------------- #
+async def test_a_runtime_outside_the_path_is_found_with_its_helpers(tmp_path, monkeypatch):
+    bin_ = tmp_path / "home" / ".docker" / "bin"
+    bin_.mkdir(parents=True)
+    fake_runtime(bin_, "exit 0\n", name="docker-helper-x")
+    fake_runtime(bin_, "docker-helper-x\n", name="docker-x")     # fails unless its helper is on the PATH
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("PATH", "/usr/bin:/bin")
+    assert await DockerSandbox.check("docker-x") == "docker-x"
+    assert os.environ["PATH"] == f"/usr/bin:/bin:{bin_}"         # last: never shadows other commands
+    await DockerSandbox.check("docker-x")
+    assert os.environ["PATH"].count(str(bin_)) == 1
+
+
+async def test_the_path_comes_first_and_a_missing_runtime_changes_nothing(tmp_path, monkeypatch):
+    monkeypatch.setattr(sb, "RUNTIME_FOLDERS", (str(tmp_path / "other"),))
+    fake_runtime(tmp_path, "exit 0\n", name="docker-x")
+    monkeypatch.setenv("PATH", f"{tmp_path}:/usr/bin:/bin")
+    before = os.environ["PATH"]
+    assert await DockerSandbox.check("docker-x") == "docker-x"
+    with pytest.raises(SandboxUnavailable, match="isn't installed"):
+        await DockerSandbox.check("no-such-runtime-x")
+    assert os.environ["PATH"] == before
