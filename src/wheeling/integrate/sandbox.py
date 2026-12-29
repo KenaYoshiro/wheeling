@@ -52,6 +52,12 @@ ENV = {                       # the only environment a container gets
 }
 
 
+# Where Docker Desktop, Homebrew and Podman put their commands. A shell may not have them on its
+# PATH, and an MCP server started by a desktop app usually doesn't.
+RUNTIME_FOLDERS = ("~/.docker/bin", "/usr/local/bin", "/opt/homebrew/bin", "/opt/podman/bin",
+                   "/Applications/Docker.app/Contents/Resources/bin")
+
+
 class SandboxUnavailable(Exception):
     """No container runtime to run picks in. The message says how to get one."""
 
@@ -105,6 +111,18 @@ def _owner() -> str:
     return f"{socket.gethostname()} {os.getpid()}"
 
 
+def _find_runtime(runtime: str) -> bool:
+    """Is the runtime installed? One found outside the PATH has its folder added at the end of this
+    process's PATH: Docker also has to find its credential helper there to download images."""
+    if shutil.which(runtime):
+        return True
+    for folder in map(os.path.expanduser, RUNTIME_FOLDERS):
+        if shutil.which(runtime, path=folder):
+            os.environ["PATH"] = os.pathsep.join(filter(None, [os.environ.get("PATH"), folder]))
+            return True
+    return False
+
+
 def _new_workdir() -> Path:
     path = Path(tempfile.mkdtemp(prefix="wheeling-"))
     (path / OWNER_FILE).write_text(_owner())
@@ -127,7 +145,7 @@ class DockerSandbox:
     async def check(runtime: str | None = None) -> str:
         """The runtime to use; raises SandboxUnavailable when it isn't installed or not running."""
         runtime = runtime or os.getenv("WHEELING_CONTAINER") or "docker"
-        if shutil.which(runtime) is None:
+        if not _find_runtime(runtime):
             raise SandboxUnavailable(
                 f"wheeling runs picks only inside a container, and '{runtime}' isn't installed. Install Docker "
                 "(https://docs.docker.com/get-docker/; on macOS also: brew install colima docker && colima start) "
@@ -229,7 +247,7 @@ def cleanup_stale(runtime: str | None = None, everything: bool = False) -> Clean
     every wheeling container and sandbox folder, running or not)."""
     runtime = runtime or os.getenv("WHEELING_CONTAINER") or "docker"
     done = Cleanup()
-    if shutil.which(runtime):
+    if _find_runtime(runtime):
         fmt = '{{.ID}} {{.Label "wheeling.host"}} {{.Label "wheeling.pid"}}'
         try:
             out = subprocess.run([runtime, "ps", "-a", "--filter", f"label={LABEL.split('=')[0]}", "--format", fmt],

@@ -65,6 +65,8 @@ format stay compatible; `source` gains the values `gitlab` and `codeberg`.
   - Rootless Podman keeps sandbox files owned by the user (`--userns=keep-id`).
   - Clearer errors: Docker permission denied, base image download failing, missing or invalid
     plan files.
+  - Docker or Podman is found in its usual macOS folders (such as `~/.docker/bin`) when it isn't on
+    the PATH, as in an MCP server started by a desktop app.
   - CI runs the unit tests on macOS too. A new on-demand "Integration benchmark" workflow runs
     the benchmark's integration 10 times in a row and checks nothing is left behind.
 
