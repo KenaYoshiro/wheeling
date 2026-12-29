@@ -235,8 +235,11 @@ async def test_mcp_integrate_plan(box, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     plan = plan_of([("wheeling-no-such-package-x7", "1.0")], "python", Source.PYPI,
                    {"wheeling-no-such-package-x7": [("PyJWT", "2.15.1")]})
-    out = await mcp_server.integrate_plan(plan.model_dump_json(), smoke_tests={"PyJWT": PYJWT_TEST})
-    cp = BuildPlan.model_validate_json(out).components[0]
+    file = tmp_path / "plan.json"
+    file.write_text(plan.model_dump_json())
+    out = await mcp_server.integrate_plan(str(file), smoke_tests={"PyJWT": PYJWT_TEST})
+    assert "PyJWT 2.15.1" in out and "wheeling-no-such-package-x7 1.0 failed at install" in out, out
+    cp = BuildPlan.model_validate_json(file.read_text()).components[0]
     assert cp.pick.candidate.name == "PyJWT" and cp.integration.status == "passed", cp.integration
     assert [a.step for a in cp.integration.attempts] == ["install", "call"]
     assert leftovers(box.runtime) == []

@@ -2,6 +2,8 @@
 verifier and the search providers are fakes, and so is the sandbox."""
 
 import json
+import re
+from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner
@@ -154,11 +156,17 @@ def test_cli_alternative(tmp_path, verify):
 # --------------------------------------------------------------------------- #
 # MCP tools
 # --------------------------------------------------------------------------- #
+def saved_plan(out: str) -> BuildPlan:
+    """The plan in the file a tool's answer names."""
+    return BuildPlan.model_validate_json(Path(re.search(r"Plan saved in `(.+?)`", out)[1]).read_text())
+
+
 async def test_mcp_find_alternative(verify, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     out = await mcp_server.find_alternative(plan_with(ev("old"), ev("next")).model_dump_json(), "pdf",
                                             reason="wrong API")
-    cp = BuildPlan.model_validate_json(out).components[0]
+    assert "`pdf`: next 1.0 (depend, MIT): ⏳ pending" in out and "Other candidates: old" in out
+    cp = saved_plan(out).components[0]
     assert cp.pick.candidate.name == "next" and "wrong API" in cp.integration.note
 
 
@@ -201,9 +209,31 @@ async def test_mcp_integrate_plan_with_agent_smoke_tests(tmp_path, monkeypatch):
     monkeypatch.setattr(mcp_server, "cleanup_stale", lambda runtime: None)
     plan = plan_with(ev("x"))
     out = await mcp_server.integrate_plan(plan.model_dump_json(), smoke_tests={"x": PY_TEST})
-    i = BuildPlan.model_validate_json(out).components[0].integration
+    assert "`pdf`: x 1.0 (depend, MIT): ✅ passed (smoke test" in out and PY_TEST not in out
+    i = saved_plan(out).components[0].integration
     assert i.status == "passed" and i.attempts[-1].step == "call" and i.attempts[-1].smoke_test == PY_TEST
     assert box.closed and any("smoke" in c[1] for c in box.commands)
+
+
+async def test_mcp_parallel_swaps_on_one_plan_file_are_both_kept(verify, tmp_path, monkeypatch):
+    import asyncio
+    monkeypatch.chdir(tmp_path)
+    plan = plan_with(ev("old"), ev("next"))
+    other = plan_with(ev("old2"), ev("next2")).components[0]
+    other.component = Component(id="mail", name="Mail", description="d")
+    plan.components.append(other)
+    file = tmp_path / "wheeling-plan.json"
+    file.write_text(plan.model_dump_json())
+    real = mcp_server.swap_pick
+
+    async def slow(*args, **kwargs):
+        await asyncio.sleep(0.02)       # both calls have read the file by now, unless they take turns
+        return await real(*args, **kwargs)
+    monkeypatch.setattr(mcp_server, "swap_pick", slow)
+    outs = await asyncio.gather(*(mcp_server.find_alternative(str(file), c) for c in ("pdf", "mail")))
+    assert all(f"`{file.resolve()}`" in out for out in outs)       # updated in place
+    picks = [c.pick.candidate.name for c in BuildPlan.model_validate_json(file.read_text()).components]
+    assert picks == ["next", "next2"]
 
 
 async def test_integration_after_a_swap_keeps_the_history(tmp_path, verify):

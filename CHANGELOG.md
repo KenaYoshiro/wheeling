@@ -55,6 +55,12 @@ format stay compatible; `source` gains the values `gitlab` and `codeberg`.
   that doesn't fit for the next suitable candidate, verified like a pick and searched again when
   the plan's alternatives run out; earlier attempts stay in the plan). The same swap on the
   command line: `wheeling alternative plan.json <component>`.
+- MCP tools keep the plan in a file: `build_reuse_plan` returns its path with the report, and the
+  other tools take that path, update the file and return a short summary. A whole plan was too long
+  for agents to read or to send back.
+  **Breaking:** `third_party_notices` takes `plan` (a path, or the JSON as before) instead of
+  `plan_json`, and writes the notices to a file next to the plan; it returns that file's path and
+  what needs attention instead of the whole text.
 
 - Hardening (task 4.8):
   - Ctrl-C, or an agent cancelling a tool call, stops and removes the running container.
