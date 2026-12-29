@@ -18,7 +18,7 @@
 | 4. Reuse mode | `reuse.py` | candidate + verdicts → `Evaluation` (mode + score) |
 | 4b. Verify | `licenses/repo.py`, `advisories.py`, `dependencies.py` | would-be pick → re-evaluated with its repository's LICENSE file (GitHub), known vulnerabilities in its latest version (OSV.dev) and the licences of its dependency tree (deps.dev; crates.io's dependency list for Rust; the release's go.mod for Go) |
 | 5. Plan | `pipeline.py` | evaluations → `ComponentPlan` per component, cross-licence check → `BuildPlan` |
-| Output | `report.py`, `cli.py`, `mcp_server.py` | `BuildPlan` → Markdown / JSON / MCP |
+| Output | `report.py`, `cli.py`, `mcp_server.py` | `BuildPlan` → Markdown / JSON / MCP (plans saved by `planfile.py`) |
 | Notices | `notices.py` | `BuildPlan` → THIRD_PARTY_NOTICES.md (licence, copyright and NOTICE files of picks and dependencies) |
 
 All contracts live in `models.py`. Every model serialises to JSON, so stages can run as separate

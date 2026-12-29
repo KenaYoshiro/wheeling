@@ -139,7 +139,8 @@ copied, not installed (4.6), and `reference` picks are links.
 - `wheeling init plan.json <dir>` (4.5) writes the skeleton: `pyproject.toml` or `package.json`
   with the passing picks, `tests/smoke/`, `THIRD_PARTY_NOTICES.md`, and a README listing what's
   still to write. It only runs integration if the plan hasn't been integrated yet.
-- MCP (4.7): `integrate_plan` and `find_alternative`, which return the same JSON.
+- MCP (4.7): `integrate_plan` and `find_alternative`, which write the same JSON to the plan's file and return a
+  summary (a whole plan is too long for an agent to read or send back).
 
 ### 7. Testing wheeling itself
 
