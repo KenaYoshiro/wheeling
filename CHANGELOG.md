@@ -28,6 +28,8 @@ format stay compatible; `source` gains the values `gitlab` and `codeberg`.
   main use from its README; it runs in the sandbox with the network off and is rewritten once if
   it fails. Passing tests are saved in the plan (`smoke_test`). `--no-llm` skips them, and so
   does a missing API key. `benchmark/smoke.py` measures how many picks get a passing test.
+  Measured on 2026-12-29: 15 of 15 final picks (weasyprint failed to import and was replaced
+  by reportlab).
 - Fallback loop in `wheeling integrate` (task 4.4): a pick that fails to install, import or pass
   its smoke test is replaced by the component's next `depend` alternative, verified first like a
   pick (repository licence, advisories, dependency licences, policy). Up to 3 alternatives per
