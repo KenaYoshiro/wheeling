@@ -230,11 +230,10 @@ def readme(plan: BuildPlan, name: str, deps: list[Dependency], python: bool, tod
                 for cp in to_write]
         out.append("")
     out += ["## Getting started", "", "```bash"]
-    if python:
-        out += ["uv venv && uv pip install -e '.[test]'    # or: python -m venv .venv && pip install -e '.[test]'",
-                "pytest tests/smoke                        # the picks still work"]
-    else:
-        out += ["npm install", "npm run test:smoke    # the picks still work"]
+    out += (["python -m venv .venv && source .venv/bin/activate", "pip install -e '.[test]'"] if python
+            else ["npm install"])
+    if any(d.smoke_test for d in by_name.values()):       # else there's no tests/smoke to run
+        out += [f"{'pytest tests/smoke' if python else 'npm run test:smoke'}    # the picks still work"]
     out += ["```", "", "Each component has a stub in `src/` saying what it reuses or what's left to write.", "",
             "## Licences", "", f"This project's licence: {plan.target_license}. "
             "`THIRD_PARTY_NOTICES.md` has the licence text and notices of the packages it uses; ship it with "

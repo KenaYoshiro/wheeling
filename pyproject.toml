@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "wheeling"
-version = "0.3.0"
+version = "0.4.0"
 description = "Stop reinventing the wheel. Start wheeling. Find maintained, licence-compatible open source to reuse before your AI agent writes it from scratch."
 readme = "README.md"
 license = "Apache-2.0"
@@ -13,7 +13,7 @@ requires-python = ">=3.11"
 authors = [{ name = "Kena Yoshiro" }]
 keywords = ["ai-agents", "mcp", "code-reuse", "open-source", "license-compliance", "spdx"]
 classifiers = [
-  "Development Status :: 2 - Pre-Alpha",
+  "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
   "Programming Language :: Python :: 3",
   "Topic :: Software Development :: Code Generators",

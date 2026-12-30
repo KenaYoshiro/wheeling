@@ -7,8 +7,22 @@ changes; each one is called out below.
 
 ## [Unreleased]
 
-GitLab and Codeberg repository search (task 3.4, the rest of milestone M3). Plans and the JSON
-format stay compatible; `source` gains the values `gitlab` and `codeberg`.
+## [0.4.0] - 2026-12-30
+
+From plan to working project (milestone M4): wheeling tests the picks in a sandbox, replaces the ones
+that fail, copies vendored code with its notices, and creates the project. Coding agents can drive the
+whole loop over MCP. Also GitLab and Codeberg search. Plans from 0.3 still load; `source` gains the
+values `gitlab` and `codeberg`, and components an optional `integration` field.
+
+Benchmark: 7 of 7 ideas pass with no licence errors, 15 of 15 Python and TypeScript picks install and
+import, and 15 of 15 have a passing smoke test (measured on 2026-12-29).
+
+### Breaking
+- MCP: `third_party_notices` takes `plan` (a path, or the JSON as before) instead of `plan_json`. It writes
+  the notices to a file next to the plan and returns that file's path and what needs attention, not the
+  whole text.
+- Repositories with fewer than 20 stars are now reference only, so some components may change to "write".
+  Set `[health] min_stars` to keep them.
 
 ### Added
 - GitLab (gitlab.com) and Codeberg repository search, next to GitHub's. Their repositories are
@@ -19,7 +33,6 @@ format stay compatible; `source` gains the values `gitlab` and `codeberg`.
   Apache, MPL, MIT, BSD, ISC and other common licences. Unsure means unknown.
 - Vendored GitLab and Codeberg repositories get the same checks as GitHub ones: the dependencies in
   their manifest, and their licence and NOTICE files in `wheeling notices`.
-
 - `wheeling integrate plan.json` (preview, task 4.2): installs each `depend` pick of a Python
   (uv) or TypeScript/JavaScript (npm) plan in a hardened Docker or Podman container, checks that
   it imports with the network off, and records the result in the plan's new optional
@@ -58,10 +71,6 @@ format stay compatible; `source` gains the values `gitlab` and `codeberg`.
 - MCP tools keep the plan in a file: `build_reuse_plan` returns its path with the report, and the
   other tools take that path, update the file and return a short summary. A whole plan was too long
   for agents to read or to send back.
-  **Breaking:** `third_party_notices` takes `plan` (a path, or the JSON as before) instead of
-  `plan_json`, and writes the notices to a file next to the plan; it returns that file's path and
-  what needs attention instead of the whole text.
-
 - Hardening (task 4.8):
   - Ctrl-C, or an agent cancelling a tool call, stops and removes the running container.
   - Containers are labelled with their sandbox, host and process. Every integration run first
@@ -79,17 +88,14 @@ format stay compatible; `source` gains the values `gitlab` and `codeberg`.
 ### Changed
 - Repositories with fewer than 20 stars are reference only: hardly anyone has vetted the code you'd
   copy. `[health] min_stars` in the policy file replaces this minimum, up or down.
+- A repository found on more than one forge (usually a mirror) is listed once, and so is one a
+  package in the results comes from, wherever it is hosted.
+- The README is now a guide: setup for coding agents, a terminal walkthrough, how to read a plan, choosing
+  an LLM, and troubleshooting.
 
 ### Security
 - Hardly used projects whose description sends people to a download elsewhere (a common malware
   lure) are "do not use" and left out of the report.
-
-### Fixed (MCP)
-- `integrate_plan` runs the smoke tests that passed before again, so the agent passes only new ones.
-  A second run with one new test used to drop the other picks' smoke-test results.
-- MCP tool errors the agent can act on (no Docker, unsupported stack, broken policy file, unknown
-  component, invalid plan JSON) now reach the agent with their message instead of a generic
-  "Error executing tool".
 
 ### Fixed
 - Stack names are recognised however they're written ("TypeScript (Node.js)", "Python 3.12",
@@ -98,10 +104,12 @@ format stay compatible; `source` gains the values `gitlab` and `codeberg`.
 - npm repository links open in a browser (no more `git+https://…`).
 - Without `ANTHROPIC_API_KEY`, `wheeling plan` and `wheeling decompose` say what to set instead of
   failing with a traceback.
-
-### Changed
-- A repository found on more than one forge (usually a mirror) is listed once, and so is one a
-  package in the results comes from, wherever it is hosted.
+- `integrate_plan` runs the smoke tests that passed before again, so the agent passes only new ones.
+  A second run with one new test used to drop the other picks' smoke-test results.
+- MCP tool errors the agent can act on (no Docker, unsupported stack, broken policy file, unknown
+  component, invalid plan JSON) now reach the agent with their message instead of a generic
+  "Error executing tool".
+- A generated project's README no longer says to run smoke tests when it has none.
 
 ## [0.3.0] - 2026-12-08
 
@@ -314,7 +322,8 @@ First public release on PyPI.
 - Licence engine: SPDX normalisation, per-candidate verdicts, cross-pick compatibility.
 - `wheeling` CLI and MCP server.
 
-[Unreleased]: https://github.com/KenaYoshiro/wheeling/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/KenaYoshiro/wheeling/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/KenaYoshiro/wheeling/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/KenaYoshiro/wheeling/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/KenaYoshiro/wheeling/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/KenaYoshiro/wheeling/compare/v0.1.1...v0.1.2

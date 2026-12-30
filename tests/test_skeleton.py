@@ -105,6 +105,18 @@ def test_readme():
     assert "pytest tests/smoke" in text and "- PyJWT: Keep the copyright notice" in text
 
 
+@pytest.mark.parametrize("stack, source", [("python", Source.PYPI), ("typescript", Source.NPM)])
+def test_readme_without_smoke_tests_doesnt_say_to_run_them(stack, source):
+    plan = integrated_plan(stack, source)
+    for cp in plan.components:
+        for a in cp.integration.attempts if cp.integration else []:
+            a.smoke_test = None
+    files = skeleton_files(plan, "x", today=TODAY)
+    text = files["README.md"]
+    assert not any("smoke" in name for name in files)
+    assert "pytest tests/smoke" not in text and "test:smoke" not in text and "install" in text
+
+
 def test_typescript_skeleton():
     files = skeleton_files(integrated_plan("typescript", Source.NPM), "web", today=TODAY)
     pkg = json.loads(files["package.json"])
