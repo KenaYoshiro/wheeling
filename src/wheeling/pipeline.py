@@ -28,7 +28,7 @@ from wheeling.models import (
 from wheeling.policy import DEFAULT, Policy
 from wheeling.reuse import AS_REPORTED, evaluate_candidate
 from wheeling.search import SearchProvider, default_providers
-from wheeling.search.base import STACK_REGISTRY
+from wheeling.search.base import STACK_REGISTRY, normalise_stack
 from wheeling.search.github import RepoLookup
 
 USABLE = (ReuseMode.DEPEND, ReuseMode.VENDOR)
@@ -191,6 +191,7 @@ async def build_plan(decomposition: Decomposition, target_license: str = "MIT",
     deps.dev and every dependency's licence is checked too.
     """
     policy = policy or DEFAULT
+    stack, stack_warning = normalise_stack(decomposition.stack)
     async with make_client(use_cache) as client:
         provs = list(providers) if providers is not None else default_providers(client)
         checks = Verifiers(repo=RepoLookup(client) if check_repo_licences else None,
@@ -202,16 +203,17 @@ async def build_plan(decomposition: Decomposition, target_license: str = "MIT",
 
         async def run(c: Component) -> ComponentPlan:
             async with sem:
-                return await plan_component(c, decomposition.stack, target_license, provs, limit, policy, checks)
+                return await plan_component(c, stack, target_license, provs, limit, policy, checks)
 
         plans = await asyncio.gather(*(run(c) for c in decomposition.components))
         warnings = [w for p, n in zip(provs, issues_before, strict=True) for w in getattr(p, "issues", [])[n:]]
+        warnings = ([stack_warning] if stack_warning else []) + warnings
         warnings += [w for v in (checks.repo, checks.osv, checks.deps) if v for w in v.issues]
 
     compatibility, obligations = licence_summary(plans, target_license, policy)
 
     return BuildPlan(
-        idea=decomposition.idea, stack=decomposition.stack, target_license=target_license,
+        idea=decomposition.idea, stack=stack, target_license=target_license,
         components=list(plans), compatibility=compatibility, obligations=obligations,
         warnings=list(dict.fromkeys(warnings)),
         policy={"source": policy.source, "summary": policy.summary(), **policy.settings} if policy.source else None,

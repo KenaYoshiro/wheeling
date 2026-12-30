@@ -22,6 +22,7 @@ from urllib.parse import quote
 import httpx
 
 from wheeling.decompose import DecomposerError, TextModel
+from wheeling.models import BuildPlan
 
 README_CHARS = 12_000                 # enough for the usage section of nearly every README
 MAX_LINES = 60                        # the prompt asks for 30; longer answers are rejected
@@ -176,6 +177,13 @@ class GivenTests:
         if code is None:
             return None, f"the smoke test given for {name} isn't a usable test file."
         return code, None
+
+
+def saved_tests(plan: BuildPlan) -> dict[str, str]:
+    """The smoke tests that passed in earlier runs of this plan, by lower-case package name."""
+    return {a.candidate.partition(":")[2].lower(): a.smoke_test
+            for cp in plan.components if cp.integration
+            for a in cp.integration.attempts if a.ok and a.smoke_test}
 
 
 class SmokeWriter:

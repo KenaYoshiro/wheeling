@@ -76,12 +76,26 @@ format stay compatible; `source` gains the values `gitlab` and `codeberg`.
   - CI runs the unit tests on macOS too. A new on-demand "Integration benchmark" workflow runs
     the benchmark's integration 10 times in a row and checks nothing is left behind.
 
+### Changed
+- Repositories with fewer than 20 stars are reference only: hardly anyone has vetted the code you'd
+  copy. `[health] min_stars` in the policy file replaces this minimum, up or down.
+
+### Security
+- Hardly used projects whose description sends people to a download elsewhere (a common malware
+  lure) are "do not use" and left out of the report.
+
 ### Fixed (MCP)
+- `integrate_plan` runs the smoke tests that passed before again, so the agent passes only new ones.
+  A second run with one new test used to drop the other picks' smoke-test results.
 - MCP tool errors the agent can act on (no Docker, unsupported stack, broken policy file, unknown
   component, invalid plan JSON) now reach the agent with their message instead of a generic
   "Error executing tool".
 
 ### Fixed
+- Stack names are recognised however they're written ("TypeScript (Node.js)", "Python 3.12",
+  "golang"). They used to skip the package registry silently and return repositories in any language.
+  A name wheeling doesn't know, or several languages at once, now gives a warning in the plan.
+- npm repository links open in a browser (no more `git+https://…`).
 - Without `ANTHROPIC_API_KEY`, `wheeling plan` and `wheeling decompose` say what to set instead of
   failing with a traceback.
 
