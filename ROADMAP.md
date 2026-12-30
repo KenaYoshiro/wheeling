@@ -37,14 +37,15 @@ Short checklist. For the detailed plan to 1.0 (tasks, acceptance criteria, effor
 - [x] Maven Central (Java, Kotlin)
 - [x] Contract tests every search provider must pass
 
-## v0.3.x
+## v0.4: Integrate ✅ (v0.4.0, December 2026)
 - [x] GitLab and Codeberg repository search
+- [x] Sandbox (container) to install picks and run smoke tests
+- [x] On failure, try the next candidate (`find_alternative` loop)
+- [x] Generate a project skeleton with chosen dependencies
+- [x] Copy vendored code with licence headers and NOTICE files
+- [x] Drive the whole loop from a coding agent (MCP)
 
-## v0.4: Integrate
-- [ ] Generate a project skeleton with chosen dependencies
-- [ ] Sandbox (container) to install picks and run smoke tests
-- [ ] On failure, try the next candidate (`find_alternative` loop)
-- [ ] Copy vendored code with licence headers and NOTICE files
+## Later
 - [ ] File-level licence scan of vendored code (ScanCode toolkit)
 
 ## v0.5 (beta) → v1.0
