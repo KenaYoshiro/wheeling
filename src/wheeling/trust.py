@@ -21,18 +21,24 @@ The thresholds are tuned on benchmark/stability/ (see its README).
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass
 
 from wheeling.models import FORGES, Candidate, RepoInfo, TrustReport, utcnow
 
 BELOW_MINIMUM = "below your policy's minimum"
+LURE = "looks like a malware lure"
+# "Setup & download: https://telegra.ph/…": code hosts are full of copied projects whose description
+# sends people to a download elsewhere.
+_LURE = re.compile(r"\bdownload\w*\b[^\n]{0,40}?https?://(?!(?:www\.)?(?:github|gitlab|codeberg)\.)"
+                   r"|\btelegra\.ph/", re.I)
 
 
 @dataclass
 class TrustPolicy:
     stale_days: int = 730          # no activity for 2 years -> stale (reference only)
     slow_days: int = 365
-    min_stars: int = 20            # below: flagged "low adoption" (soft)
+    min_stars: int = 20            # below: "low adoption"; a repository is then reference only
     min_monthly_downloads: int = 1_000
     required_stars: int | None = None              # from a policy file: below = reference only
     required_monthly_downloads: int | None = None
@@ -103,6 +109,9 @@ def assess(c: Candidate, policy: TrustPolicy | None = None, repo: RepoInfo | Non
         if c.monthly_downloads < p.min_monthly_downloads:
             flags.append(f"low adoption ({c.monthly_downloads} downloads/month)")
     popularity = max(pop_signals) if pop_signals else 0.3
+
+    if any(f.startswith("low adoption") for f in flags) and _LURE.search(c.description or ""):
+        flags.append(f"{LURE} (hardly used, and its description links to a download elsewhere)")
 
     # Hard minimums judge the signals the source gives (stars for repositories, downloads for registries).
     if p.required_stars is not None and c.stars is not None and c.stars < p.required_stars:

@@ -236,6 +236,26 @@ async def test_mcp_parallel_swaps_on_one_plan_file_are_both_kept(verify, tmp_pat
     assert picks == ["next", "next2"]
 
 
+async def test_mcp_smoke_tests_that_passed_are_run_again(tmp_path, monkeypatch):
+    """A second integrate_plan with only the new pick's test used to drop the other picks' results."""
+    monkeypatch.chdir(tmp_path)
+    file = tmp_path / "plan.json"
+    old = IntegrationAttempt(candidate="pypi:X", step="call", ok=True, smoke_test=PY_TEST)
+    file.write_text(plan_with(ev("X"), integration=Integration(status="passed", attempts=[old])).model_dump_json())
+
+    async def check():
+        return "docker"
+    monkeypatch.setattr(mcp_server, "cleanup_stale", lambda runtime: None)
+    for n, tests in enumerate([None, {"other": PY_TEST}, {"x": PY_TEST + "# new\n"}]):
+        (tmp_path / str(n)).mkdir()
+        box = FakeBox(tmp_path / str(n))
+        monkeypatch.setattr(mcp_server, "DockerSandbox", type("D", (), {
+            "check": staticmethod(check), "__new__": lambda cls, runtime, limits=None, box=box: box}))
+        out = await mcp_server.integrate_plan(str(file), smoke_tests=tests)
+        last = saved_plan(out).components[0].integration.attempts[-1]
+        assert last.step == "call" and last.smoke_test.strip() == (tests or {}).get("x", PY_TEST).strip()
+
+
 async def test_integration_after_a_swap_keeps_the_history(tmp_path, verify):
     from wheeling.integrate import integrate_plan
     failed = IntegrationAttempt(candidate="pypi:old", step="import", ok=False, reason="ImportError")

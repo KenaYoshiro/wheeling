@@ -10,8 +10,9 @@ from wheeling.integrate.sandbox import (
     SandboxUnavailable,
     cleanup_stale,
 )
-from wheeling.integrate.smoke import GivenTests, SmokeWriter, TestWriter
+from wheeling.integrate.smoke import GivenTests, SmokeWriter, TestWriter, saved_tests
 
 __all__ = ["KITS", "DockerSandbox", "Limits", "RunResult", "Sandbox", "SandboxUnavailable", "SmokeWriter",
            "TestWriter", "GivenTests",
-           "UnsupportedStack", "call_picks", "check_picks", "cleanup_stale", "integrate_plan", "kit_for"]
+           "UnsupportedStack", "call_picks", "check_picks", "cleanup_stale", "integrate_plan", "kit_for",
+           "saved_tests"]

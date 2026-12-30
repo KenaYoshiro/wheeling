@@ -116,7 +116,7 @@ Organisations often have rules stricter or looser than the defaults above. A pol
 | `[licenses] allow` | If set, every licence that doesn't match is reference only. Deny wins over allow. |
 | `[project] internal_only` | The project is never distributed, so the GPL family may be depended on or copied, with a warning that distributing it later changes that. Distribution-only conflicts in the combination check become warnings. AGPL is unchanged: its obligations are triggered by network use. |
 | `[project] license` | The default for `--license`. |
-| `[health] min_stars`, `min_monthly_downloads` | Candidates below the minimum are reference only. Each source is judged on what it reports: stars for GitHub repositories, downloads for packages. |
+| `[health] min_stars`, `min_monthly_downloads` | Candidates below the minimum are reference only. Each source is judged on what it reports: stars for repositories, downloads for packages. Without `min_stars`, repositories with fewer than 20 stars are reference only. |
 | `[health] max_age_days` | Candidates inactive for longer are reference only (default 730). |
 
 Patterns are matched case-insensitively against the licence id without its `WITH` exception.

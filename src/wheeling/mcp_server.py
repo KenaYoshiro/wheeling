@@ -34,6 +34,7 @@ from wheeling.integrate import (
     UnsupportedStack,
     cleanup_stale,
     kit_for,
+    saved_tests,
 )
 from wheeling.integrate import integrate_plan as run_integration
 from wheeling.licenses import check_combination, evaluate
@@ -79,6 +80,8 @@ async def build_reuse_plan(idea: str, stack: str, components: list[Component],
     """Find reusable open-source candidates for each component, check licences and project health,
     and report what can be reused (and how) versus what must be written.
 
+    stack: one of python, typescript, javascript, node, rust, go, java, kotlin (package registry and
+           repositories searched), ruby, php, csharp, swift (repositories only).
     components: list of {id, name, description, keywords[2-4 search terms],
                 suggested_packages[optional registry names], must_have}
     target_license: the licence of the project being built (SPDX id, or 'Proprietary'). Default: the
@@ -150,7 +153,8 @@ async def integrate_plan(plan: str, smoke_tests: dict[str, str] | None = None) -
     smoke_tests: {package name: test file}. For Python, a pytest file with one `def test_smoke():`
         (no fixtures); for TypeScript/JavaScript, an ES module using node:test. At most 30 lines,
         one documented call of the package's main use with an assert, no network, files only in a
-        temporary folder. Packages without a test are installed and imported only.
+        temporary folder. Packages without a test are installed and imported only. A test that
+        passed before is kept in the plan and run again, so pass only new or changed ones.
     """
     with _anticipated():
         async with editing(plan) as (current, path):
@@ -170,8 +174,8 @@ async def _integrate(plan: BuildPlan, smoke_tests: dict[str, str] | None) -> Bui
         async with make_client() as client:
             async def verify(e):
                 return await verify_candidate(e, plan.stack, plan.target_license, client, policy)
-            writer = GivenTests(smoke_tests) if smoke_tests else None
-            return await run_integration(plan, sandbox, writer, verify=verify, policy=policy)
+            tests = saved_tests(plan) | {k.lower(): v for k, v in (smoke_tests or {}).items()}
+            return await run_integration(plan, sandbox, GivenTests(tests), verify=verify, policy=policy)
     finally:
         sandbox.close()
 

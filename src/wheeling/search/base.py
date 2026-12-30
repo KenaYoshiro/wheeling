@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from typing import Protocol
 
 from wheeling.models import Candidate, Component
@@ -11,6 +12,36 @@ STACK_LANGUAGE = {  # stack -> GitHub language qualifier
 }
 STACK_REGISTRY = {"python": "pypi", "typescript": "npm", "javascript": "npm", "node": "npm", "rust": "crates",
                   "go": "go", "java": "maven", "kotlin": "maven"}
+STACK_ALIASES = {  # what people and agents also write -> stack
+    "ts": "typescript", "tsx": "typescript", "react": "typescript", "next": "typescript", "next.js": "typescript",
+    "nextjs": "typescript", "vue": "typescript", "svelte": "typescript", "angular": "typescript",
+    "deno": "typescript", "bun": "typescript", "js": "javascript", "node.js": "node", "nodejs": "node",
+    "py": "python", "django": "python", "flask": "python", "fastapi": "python", "golang": "go", "rs": "rust",
+    "c#": "csharp", ".net": "csharp", "dotnet": "csharp", "rails": "ruby", "laravel": "php", "spring": "java",
+}
+
+
+def normalise_stack(stack: str) -> tuple[str, str | None]:
+    """The stack wheeling knows ("TypeScript (Node.js)" -> "typescript"), and a warning when the text
+    names none or several. Searches need the exact name: with any other they'd skip the package
+    registry and look at repositories in every language."""
+    if stack.strip().lower() in STACK_LANGUAGE:
+        return stack.strip().lower(), None
+    found = []
+    for word in re.findall(r"[a-z0-9.#+]+", stack.lower()):
+        for w in (word, word.rstrip("."), re.sub(r"[\d.]+$", "", word)):     # "python3.12" -> "python"
+            if known := (w if w in STACK_LANGUAGE else STACK_ALIASES.get(w)):
+                found.append(known)
+                break
+    if not found:
+        return stack, (f"'{stack}' isn't a stack wheeling knows, so no package registry was searched, only "
+                       f"repositories in any language: the picks may not fit. Known: {', '.join(STACK_LANGUAGE)}.")
+    first = found[0]
+    others = {s for s in found if STACK_REGISTRY.get(s, s) != STACK_REGISTRY.get(first, first)}
+    if others:
+        return first, (f"The stack '{stack}' names several languages; only {first} was searched. Make a separate "
+                       f"plan for {', '.join(sorted(others))}.")
+    return first, None
 
 
 class SearchProvider(Protocol):

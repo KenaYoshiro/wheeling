@@ -5,7 +5,9 @@ Preferred mode depends on what the candidate is:
 - a repository (GitHub, GitLab, Codeberg) -> VENDOR (copy what you need, keep notices)
 The licence then caps it: if the preferred mode isn't allowed we fall back to the
 next allowed one (DEPEND -> VENDOR -> REFERENCE). Archived/stale projects are
-downgraded to REFERENCE because you'd own every future fix.
+downgraded to REFERENCE because you'd own every future fix, and so are repositories
+hardly anyone uses: nobody has vetted the code you'd copy. What looks like a malware
+lure is DO_NOT_USE.
 """
 
 from __future__ import annotations
@@ -15,7 +17,7 @@ from wheeling.models import FORGES, Advisory, Candidate, DependencyCheck, Evalua
 from wheeling.models import ReuseMode as M
 from wheeling.policy import DEFAULT, Policy
 from wheeling.search.base import STACK_REGISTRY
-from wheeling.trust import BELOW_MINIMUM, assess
+from wheeling.trust import BELOW_MINIMUM, LURE, assess
 
 MODE_BONUS = {M.DEPEND: 0.2, M.VENDOR: 0.12, M.REFERENCE: 0.0, M.DO_NOT_USE: -1.0}
 FALLBACK = [M.DEPEND, M.VENDOR, M.REFERENCE]
@@ -116,6 +118,13 @@ def evaluate_candidate(c: Candidate, stack: str, target_license: str,
         reasons.append("Below your policy's minimum adoption: reference only.")
         mode = M.REFERENCE
 
+    # A minimum in the policy file replaces this one, so it can also be lowered.
+    if (c.source in FORGES and policy.trust.required_stars is None and c.stars is not None
+            and c.stars < policy.trust.min_stars and mode in (M.DEPEND, M.VENDOR)):
+        reasons.append(f"Only {c.stars} star{'' if c.stars == 1 else 's'}: too little used to copy code from; "
+                       "reference only.")
+        mode = M.REFERENCE
+
     if lic.category == LicenseCategory.SOURCE_AVAILABLE:
         mode = M.DO_NOT_USE if c.source not in FORGES else M.REFERENCE
 
@@ -125,6 +134,11 @@ def evaluate_candidate(c: Candidate, stack: str, target_license: str,
         reasons += notes
         if blocked and mode in (M.DEPEND, M.VENDOR):
             mode = M.REFERENCE
+
+    if any(f.startswith(LURE) for f in trust.flags):
+        reasons.append("Looks like a malware lure: hardly used, and its description links to a download "
+                       "elsewhere. Don't open that link.")
+        mode = M.DO_NOT_USE
 
     penalty = 0.0
     if advisories:

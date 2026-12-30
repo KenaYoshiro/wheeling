@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 from datetime import datetime
 
 import httpx
@@ -119,7 +120,13 @@ def npm_repository(meta: dict) -> str | None:
     url = repo.get("url") if isinstance(repo, dict) else repo
     if not isinstance(url, str) or not url:
         return None
-    return url.removeprefix("git+").removesuffix(".git").replace("git://", "https://")
+    return _browsable(url)
+
+
+def _browsable(url: str) -> str:
+    """'git+https://github.com/o/r.git' (or git://, ssh://git@) as a link that opens in a browser."""
+    url = url.removeprefix("git+").removesuffix(".git")
+    return re.sub(r"^(git|ssh)://(git@)?", "https://", url)
 
 
 def npm_license(meta: dict) -> str | None:
@@ -170,11 +177,12 @@ class NpmSearch:
         out = []
         for rank, (pkg, dl) in enumerate(zip(pkgs, downloads, strict=True)):
             links = pkg.get("links") or {}
+            repository = _browsable(links["repository"]) if links.get("repository") else None
             out.append(Candidate(
                 source=Source.NPM, name=pkg["name"],
-                url=links.get("repository") or links.get("npm") or f"https://www.npmjs.com/package/{pkg['name']}",
+                url=repository or links.get("npm") or f"https://www.npmjs.com/package/{pkg['name']}",
                 description=pkg.get("description") or "", license_raw=pkg.get("license"),
-                repository=links.get("repository"),
+                repository=repository,
                 monthly_downloads=dl, last_activity=_dt(pkg.get("date")),
                 is_package=True, latest_version=pkg.get("version"), search_rank=rank,
             ))

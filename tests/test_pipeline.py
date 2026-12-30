@@ -118,3 +118,43 @@ async def test_verify_candidate_runs_every_pick_check(monkeypatch):
     async with httpx.AsyncClient() as client:
         assert await pipeline.verify_candidate(e, "python", "MIT", client) is e
     assert seen["stack"] == "python" and all(seen[k] is not None for k in ("repo", "osv", "deps"))
+
+
+# --------------------------------------------------------------------------- #
+# Repositories nobody uses, and malware lures (found in a live run)
+# --------------------------------------------------------------------------- #
+LURE = "Set or get a YAML front-matter key in markdown files.\n\nSetup & download: https://telegra.ph/axldxzx-08-10"
+
+
+def repo(stars, description="", **kw):
+    return cand("o/r", "MIT", source=Source.GITLAB, stars=stars, monthly_downloads=None, is_package=False,
+                description=description, **kw)
+
+
+def test_a_hardly_used_repository_is_reference_only():
+    from wheeling.policy import policy_from_dict
+    e = evaluate_candidate(repo(1), "python", "MIT")
+    assert e.reuse_mode == M.REFERENCE and any("Only 1 star:" in r for r in e.reasons)
+    assert evaluate_candidate(repo(20), "python", "MIT").reuse_mode == M.VENDOR
+    lower = policy_from_dict({"health": {"min_stars": 1}})          # your minimum replaces the default
+    assert evaluate_candidate(repo(1), "python", "MIT", lower).reuse_mode == M.VENDOR
+
+
+def test_a_lure_is_never_used_even_under_a_loose_policy():
+    from wheeling.policy import policy_from_dict
+    for policy in (None, policy_from_dict({"health": {"min_stars": 0}})):
+        e = evaluate_candidate(repo(0, LURE), "python", "MIT", policy)
+        assert e.reuse_mode == M.DO_NOT_USE and any("malware lure" in r for r in e.reasons)
+        assert not any("telegra.ph" in r for r in e.reasons)
+
+
+def test_ordinary_download_links_are_not_lures():
+    for c in [repo(5_000, LURE), repo(0, "Download: https://github.com/o/r/releases"), repo(0, "Downloads files fast"),
+              repo(0, "Docs: https://example.com")]:
+        assert evaluate_candidate(c, "python", "MIT").reuse_mode != M.DO_NOT_USE
+
+
+async def test_a_lure_is_not_picked_nor_shown_in_the_report():
+    plan = await build_plan(DECOMP, "MIT", providers=[FakeProvider({"auth": [repo(0, LURE)]})])
+    assert plan.components[0].status == "write" and "telegra.ph" not in to_markdown(plan)
+    assert "example.com/o/r" not in to_markdown(plan)
