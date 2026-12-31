@@ -16,6 +16,9 @@ on:
       model:
         description: "Model"
         default: "claude-sonnet-5-6"
+      budget:
+        description: "Most a single run may cost, in dollars"
+        default: "5"
       total_budget:
         description: "Start no new run once this many dollars are spent"
         default: "10"
@@ -48,9 +51,12 @@ jobs:
           IDEAS: ${{ inputs.ideas }}
           RUNS: ${{ inputs.runs }}
           MODEL: ${{ inputs.model }}
+          BUDGET: ${{ inputs.budget }}
           TOTAL_BUDGET: ${{ inputs.total_budget }}
         # IDEAS is unquoted on purpose: one argument per task.
-        run: python benchmark/compare.py $IDEAS --runs "$RUNS" --model "$MODEL" --total-budget "$TOTAL_BUDGET"
+        run: >-
+          python benchmark/compare.py $IDEAS --runs "$RUNS" --model "$MODEL" --budget "$BUDGET"
+          --total-budget "$TOTAL_BUDGET"
       # In a tar, because the artifact's zip would lose which files are executable.
       - name: Pack the projects
         if: always()
