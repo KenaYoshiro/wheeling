@@ -1,3 +1,4 @@
+import html
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -21,7 +22,8 @@ def check_posts():
     out = _build()
     old = (out / "old.html").read_text()
     has(old, "<em>world</em>")
-    assert "Old: a post &amp; more" in old.split("</title>")[0], old[:300]
+    title = old.split("</title>")[0]
+    assert "Old: a post & more" in html.unescape(title) and "post & more" not in title, old[:300]
     has((out / "new.html").read_text(), "<table", "<td")
 
 

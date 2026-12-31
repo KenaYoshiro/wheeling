@@ -3,6 +3,7 @@
     python benchmark/compare.py --self-test          # check the checks: no API key, costs nothing
     python benchmark/compare.py                      # every task, both arms, 3 times (costs money)
     python benchmark/compare.py feed-digest --runs 1 --model sonnet
+    python benchmark/compare.py --recheck            # check the saved projects again, after a check changed (free)
     python benchmark/compare.py --report             # rewrite the tables in docs/benchmark.md
 
 Each run gives Claude Code, headless, a task from benchmark/tasks/specs in an empty folder. The `plain` arm
@@ -62,6 +63,7 @@ ARMS = ("plain", "wheeling")
 MODEL = "claude-sonnet-5-6"
 AGENT_SECONDS, BUILD_SECONDS, CHECK_SECONDS = 1800, 900, 600
 KEYS = ("ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN")
+MAX_ERRORS = 4      # in a row: no credit, a revoked key or an outage, so the rest would fail too
 SECRETS = (*KEYS, "GITHUB_TOKEN")
 MANIFEST = {"pypi": "pyproject.toml or requirements.txt", "npm": "package.json", "crates": "Cargo.toml",
             "go": "go.mod", "maven": "pom.xml (Maven)"}
@@ -256,7 +258,7 @@ def read_transcript(lines: list[str]) -> dict:
     if result is None:
         return {"error": "no result: " + " ".join(lines[-3:])[-300:], "wheeling_calls": calls}
     models = (result.get("modelUsage") or {}).values()
-    api_error = result.get("api_error_status")
+    api_error = result.get("api_error_status") or result.get("api_error_type")      # no status when it's cut off midway
     return {
         "error": f"API error {api_error}: {str(result.get('result'))[:200]}" if api_error else None,
         "ended": result.get("subtype"), "wheeling_calls": calls, "turns": result.get("num_turns"),
@@ -276,6 +278,39 @@ def redact(text: str) -> str:
     return text
 
 
+def scrub(folder: Path) -> None:
+    """Redact the files an agent left."""
+    secrets = {v.encode(): f"[{k}]".encode() for k in SECRETS if (v := os.getenv(k))}
+    for path in folder.rglob("*"):
+        if path.is_symlink() or not path.is_file():
+            continue
+        data = path.read_bytes()
+        if any(s in data for s in secrets):
+            for s, name in secrets.items():
+                data = data.replace(s, name)
+            path.chmod(path.stat().st_mode | 0o200)
+            path.write_bytes(data)
+
+
+def score(spec: dict, project: Path) -> dict:
+    checks = check_project(spec["id"], project)
+    return {"checks": checks, "solved": all(v is None for v in checks.values()),
+            "licences": asyncio.run(audit(project, spec))}
+
+
+def recheck(row: dict, spec: dict) -> dict:
+    """The row with its saved project checked again. The project runs from a copy (see ``workspace``)."""
+    saved = RUNS / f"{row['idea']}-{row['arm']}-{row['run']}" / "project"
+    if not saved.is_dir():
+        sys.exit(f"{saved} is missing: unpack the projects.tgz of the run that made it")
+    folder = workspace(f"recheck-{row['idea']}")
+    shutil.copytree(saved, folder / "project", symlinks=True)
+    try:
+        return row | score(spec, folder / "project")
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
 def run_agent(spec: dict, arm: str, run: int, model: str, budget: float) -> dict:
     name = f"{spec['id']}-{arm}-{run}"
     folder = workspace(name)
@@ -292,16 +327,14 @@ def run_agent(spec: dict, arm: str, run: int, model: str, budget: float) -> dict
     start = time.perf_counter()
     code, _ = contain(command, {project: "/app", config: "/config:ro"}, AGENT_SECONDS, env=env,
                       text=prompt(spec, arm), out=log)
-    log.write_text(redact(log.read_text(errors="replace")))
     row = {"idea": spec["id"], "stack": spec["stack"], "arm": arm, "run": run, "model": model,
            "seconds": round(time.perf_counter() - start)}
     row |= read_transcript(log.read_text(errors="replace").splitlines())
     if code is None:                                 # out of time: a result, not an error
         row |= {"error": None, "ended": "timeout"}
     if not row["error"]:
-        row["checks"] = check_project(spec["id"], project)
-        row["solved"] = all(v is None for v in row["checks"].values())
-        row["licences"] = asyncio.run(audit(project, spec))
+        row |= score(spec, project)
+    scrub(folder)
     keep(folder, name)
     return json.loads(redact(json.dumps(row)))
 
@@ -441,6 +474,7 @@ def main() -> int:
     p.add_argument("--budget", type=float, default=5.0, help="Most a single run may cost, in dollars")
     p.add_argument("--total-budget", type=float, default=100.0, help="Start no new run once this much is spent")
     p.add_argument("--self-test", action="store_true", help="Check the tasks with their reference solutions")
+    p.add_argument("--recheck", action="store_true", help="Check the saved projects again; no agent runs")
     p.add_argument("--report", action="store_true", help="Only rewrite the tables in docs/benchmark.md")
     args = p.parse_args()
     if args.report:
@@ -450,7 +484,7 @@ def main() -> int:
              if (TASKS / "specs" / f"{s['id']}.md").is_file()]
     if missing := set(args.ideas) - {s["id"] for s in specs}:
         sys.exit(f"These ideas only test plans and have no task: {', '.join(sorted(missing))}")
-    if not args.self_test and not any(os.getenv(k) for k in KEYS):
+    if not (args.self_test or args.recheck) and not any(os.getenv(k) for k in KEYS):
         sys.exit(f"Set {' or '.join(KEYS)}: this calls the Claude API, which costs money. "
                  "To try the harness for free, use --self-test.")
     for s in specs:
@@ -471,17 +505,31 @@ def main() -> int:
         print(f"\n{len(specs) - bad}/{len(specs)} tasks have checks that work")
         return 1 if bad else 0
 
+    if args.recheck:
+        by_id = {s["id"]: s for s in specs}
+        rows = load_results()
+        mine = [r for r in rows if r["idea"] in by_id]
+        with ThreadPoolExecutor(args.jobs) as pool:
+            new = list(pool.map(lambda r: recheck(r, by_id[r["idea"]]), mine))
+        for old, row in zip(mine, new, strict=True):
+            if old["solved"] != row["solved"]:
+                print(f"{'✅' if row['solved'] else '❌'} {row['idea']} {row['arm']} {row['run']} (changed)")
+        kept = [r for r in rows if r["idea"] not in by_id]
+        RESULTS.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in kept + new))
+        print(f"{len(new)} project(s) checked again")
+        return 0
+
     done = {(r["idea"], r["arm"], r["run"]) for r in load_results() if r["model"] == args.model}
     # Round by round, both arms side by side: if it stops early, what's there is still a fair comparison.
     todo = [(s, a, n) for n in range(1, args.runs + 1) for s in specs for a in ARMS if (s["id"], a, n) not in done]
     print(f"{len(todo)} run(s) to do, at most ${args.total_budget:g}", file=sys.stderr)
-    lock, spent, failed, skipped = threading.Lock(), 0.0, 0, 0
+    lock, spent, failed, skipped, in_a_row = threading.Lock(), 0.0, 0, 0, 0
 
     def one(job: tuple[dict, str, int]) -> None:
-        nonlocal spent, failed, skipped
+        nonlocal spent, failed, skipped, in_a_row
         spec, arm, n = job
         with lock:
-            if spent >= args.total_budget:
+            if spent >= args.total_budget or in_a_row >= MAX_ERRORS:
                 skipped += 1
                 return
         row = run_agent(spec, arm, n, args.model, args.budget)
@@ -489,6 +537,7 @@ def main() -> int:
             # No figure (out of time, or no answer): count the most it can have cost.
             spent += args.budget if row.get("cost_usd") is None else row["cost_usd"]
             failed += bool(row["error"])
+            in_a_row = in_a_row + 1 if row["error"] else 0
             with RESULTS.open("a") as f:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
             mark = "⚠️ " if row["error"] else "✅" if row["solved"] else "❌"

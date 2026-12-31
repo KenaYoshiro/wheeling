@@ -16,7 +16,8 @@ def _page():
 
 def check_title():
     page = _page()
-    assert re.search(r"<title>\s*Sales &amp; more\s*</title>", page), page[:300]
+    title = re.search(r"<title>(.*?)</title>", page, re.S)
+    assert title and html.unescape(title[1]).strip() == "Sales & more" and "Sales & more" not in title[1], page[:300]
 
 
 def check_chart():

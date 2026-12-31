@@ -178,3 +178,9 @@ def test_combination_copyleft_vs_target():
 
 def test_combination_clean():
     assert check_combination([("a", "MIT"), ("b", "Apache-2.0"), ("c", "MIT OR Apache-2.0")], "MIT") == []
+
+
+@pytest.mark.parametrize("target", ["MIT", "GPL-2.0-only", "Proprietary"])
+def test_zope_licence_is_permissive(target):
+    v = evaluate("ZPL-2.1", target)
+    assert M.DEPEND in v.allowed_modes and v.obligations

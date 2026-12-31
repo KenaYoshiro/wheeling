@@ -282,7 +282,7 @@ class FakeProvider:
 @pytest.mark.parametrize("source", [Source.GITLAB, Source.CODEBERG])
 async def test_forge_repositories_are_vendored_like_github_ones(source):
     c = Candidate(source=source, name="o/tool", url=f"https://{source.value}.example/o/tool", license_raw="MIT",
-                  stars=5_000, is_package=False)
+                  description="Renders PDFs", stars=5_000, is_package=False)
     d = Decomposition(idea="x", stack="python", components=[comp()])
     plan = await build_plan(d, "MIT", providers=[FakeProvider([c])], check_repo_licences=False,
                             check_advisories=False, check_dependencies=False)

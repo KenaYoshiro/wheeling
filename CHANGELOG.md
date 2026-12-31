@@ -28,6 +28,9 @@ changes; each one is called out below.
 - Usable packages suggested for a component rank before search hits, and ruled-out ones no longer push the next ones
   down. Before, a repository to copy code from could beat them: `chart.js` lost because the two charting packages
   suggested before it are commercial, and the `commons-csv` package lost to its own repository.
+- A repository found by searching is only picked to copy code from if its name and description have most of the words of
+  the component's name. Agents asking for "SQLite persistence" got a database browser. The others are still listed to read.
+- The Zope Public License 2.0 and 2.1 (`waitress`, `zope.interface`) is known: permissive.
 
 ## [0.4.0] - 2026-12-30
 

@@ -4,6 +4,7 @@ import httpx
 import pytest
 
 from wheeling.models import Component, Source
+from wheeling.search.base import fits, is_about
 from wheeling.search.registries import NpmSearch, PyPISearch, _license_from_info, _page_url, _project_urls, _repository
 
 
@@ -150,7 +151,6 @@ async def test_npm_suggested_packages_go_first(respx_mock, recorded, npm_downloa
     ([], "component-lib", True),                                               # falls back to the name
 ])
 def test_is_about(keywords, text, expected):
-    from wheeling.search.base import is_about
 
     assert is_about(comp(keywords=keywords), text) is expected
 
@@ -246,3 +246,15 @@ def test_pypi_repository_and_url(info, url, repository):
     urls = _project_urls(info)
     assert _repository(urls) == repository
     assert _page_url(urls, _repository(urls)) == url
+
+
+@pytest.mark.parametrize("name,text,expected", [      # what agents asked for in the first benchmark runs, and got
+    ("SQLite persistence", "coleifer/sqlite-web Web-based SQLite database browser written in Python", False),
+    ("SQLite persistence", "piskvorky/sqlitedict Persistent dict, backed by sqlite3 and pickle.", True),
+    ("Index storage", "vectorlitedb/vectorlitedb The SQLite for vector embeddings: a simple vector database", False),
+    ("PDF to DOCX conversion", "datalab-to/marker Convert PDF to markdown + JSON quickly with high accuracy", False),
+    ("Command line parsing", "mauvilsa/jsonargparse CLIs from type hints, parsing config files and command line", True),
+    ("Charts", "chartist-js/chartist Simple responsive charts", True),
+])
+def test_repository_fits_the_component(name, text, expected):
+    assert fits(Component(id="x", name=name, description="d"), text) is expected

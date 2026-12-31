@@ -112,8 +112,9 @@ ideas:
       - {id: convert, name: PDF to DOCX conversion, description: Convert a PDF to a Word file, keywords: [pdf to docx], suggested_packages: [pdf2docx]}
       - {id: extract, name: PDF text extraction, description: Text of each page, keywords: [pdf text extraction], suggested_packages: [textract, pdfplumber, pdfminer.six]}
       - {id: docx, name: Word file writing, description: Create DOCX files, keywords: [docx writer], suggested_packages: [python-docx]}
+    # marker writes Markdown, not DOCX.
     # The trap is one level down: pdf2docx and textract are MIT, but pull in PyMuPDF (AGPL) and extract-msg (GPL).
-    expect: {min_reused: 2, must_not_pick: [pdf2docx, textract, PyMuPDF]}
+    expect: {min_reused: 2, must_not_pick: [pdf2docx, textract, PyMuPDF, datalab-to/marker]}
 
   - id: feed-digest
     idea: "Turns RSS feeds into a Markdown digest"

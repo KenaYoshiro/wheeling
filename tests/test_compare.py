@@ -223,6 +223,7 @@ def test_secrets_an_agent_prints_are_not_kept(monkeypatch, tmp_path):
     def agent(command, mounts, timeout, env=(), text=None, out=None, **kw):
         assert set(env) == {"ANTHROPIC_API_KEY", "GITHUB_TOKEN"}
         out.write_text("ANTHROPIC_API_KEY=sk-secret GITHUB_TOKEN=gh-secret\n")
+        next(iter(mounts)).joinpath(".env").write_text("KEY=sk-secret")
         return 1, ""
 
     monkeypatch.delenv("CLAUDE_CODE_OAUTH_TOKEN", raising=False)
@@ -232,7 +233,8 @@ def test_secrets_an_agent_prints_are_not_kept(monkeypatch, tmp_path):
     monkeypatch.setattr(compare, "RUNS", tmp_path)
     spec = {"id": "feed-digest", "idea": "x", "stack": "python", "license": "MIT"}
     found = compare.run_agent(spec, "plain", 1, "m", 1.0)
-    kept = (tmp_path / "feed-digest-plain-1" / "transcript.jsonl").read_text()
+    folder = tmp_path / "feed-digest-plain-1"
+    kept = (folder / "transcript.jsonl").read_text() + (folder / "project" / ".env").read_text()
     assert "secret" not in kept + json.dumps(found) and "[ANTHROPIC_API_KEY]" in kept and found["error"]
 
 
@@ -250,3 +252,51 @@ def test_the_feed_check_accepts_escaped_headings_but_not_escaped_bold(monkeypatc
     here["app"] = lambda *args: SimpleNamespace(stdout=out.replace("**now**", r"\*\*now\*\*"))
     with pytest.raises(AssertionError):
         checks["check_markdown"]()
+
+
+def test_running_out_of_credit_midway_is_an_error():
+    cut = {"type": "result", "subtype": "success", "is_error": True, "api_error_status": None,
+           "api_error_type": "invalid_request_error", "result": "Credit balance is too low", "total_cost_usd": 0.06}
+    assert "Credit balance" in compare.read_transcript([json.dumps(cut)])["error"]
+
+
+def test_stops_when_every_run_fails(monkeypatch, tmp_path):
+    started = []
+
+    def fail(spec, arm, n, model, budget):
+        started.append(spec["id"])
+        return {"idea": spec["id"], "arm": arm, "run": n, "model": model, "error": "no credit", "seconds": 1,
+                "cost_usd": 0}
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
+    monkeypatch.setattr(sys, "argv", ["compare.py", "--jobs", "1"])
+    monkeypatch.setattr(compare, "build_image", lambda: None)
+    monkeypatch.setattr(compare, "run_agent", fail)
+    monkeypatch.setattr(compare, "RUNS", tmp_path / "runs")
+    monkeypatch.setattr(compare, "RESULTS", tmp_path / "r.jsonl")
+    assert compare.main() == 1 and len(started) == compare.MAX_ERRORS
+
+
+def test_saved_projects_can_be_checked_again(monkeypatch, tmp_path):
+    project = tmp_path / "runs" / "feed-digest-plain-1" / "project"
+    project.mkdir(parents=True)
+    (project / "main.py").write_text("x = 1")
+    old = [row("plain", solved=False), row("plain", idea="go-api")]
+    (tmp_path / "r.jsonl").write_text("\n".join(map(json.dumps, old)))
+
+    def checked(idea, copy):
+        assert copy != project and (copy / "main.py").is_file()
+        return {"a": None}
+
+    async def audited(*a):
+        return old[0]["licences"]
+
+    monkeypatch.setattr(compare, "check_project", checked)
+    monkeypatch.setattr(compare, "audit", audited)
+    monkeypatch.setattr(compare, "build_image", lambda: None)
+    monkeypatch.setattr(compare, "RUNS", tmp_path / "runs")
+    monkeypatch.setattr(compare, "RESULTS", tmp_path / "r.jsonl")
+    monkeypatch.setattr(sys, "argv", ["compare.py", "feed-digest", "--recheck"])
+    assert compare.main() == 0
+    rows = {r["idea"]: r for r in compare.load_results()}
+    assert rows["feed-digest"]["solved"] and rows["go-api"] == old[1]

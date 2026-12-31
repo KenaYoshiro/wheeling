@@ -13,7 +13,7 @@
 | Category | Examples | Depend | Vendor | Notes |
 |---|---|---|---|---|
 | Public domain | CC0-1.0, Unlicense, 0BSD | ✅ | ✅ | |
-| Permissive | MIT, BSD-2/3, ISC, Apache-2.0, Zlib | ✅ | ✅ | Keep notices; Apache-2.0 also needs NOTICE + change marks. Apache-2.0 can't go into GPL-2.0-only. |
+| Permissive | MIT, BSD-2/3, ISC, Apache-2.0, Zlib, ZPL-2.1 | ✅ | ✅ | Keep notices; Apache-2.0 also needs NOTICE + change marks. Apache-2.0 can't go into GPL-2.0-only. |
 | Weak copyleft | LGPL, MPL-2.0, EPL, CDDL | ✅ | MPL: ✅ (separate files)<br>LGPL/EPL: only if your licence is compatible | Changes to the library itself must be released. |
 | Strong copyleft | GPL-2.0, GPL-3.0, CC-BY-SA, EUPL | only if your licence is compatible | only if your licence is compatible | Otherwise reference only. |
 | Network copyleft | AGPL-3.0 | only for AGPL (or GPL-3.0 via §13) | same | Network users must be offered the source. |
