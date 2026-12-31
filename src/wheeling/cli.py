@@ -544,6 +544,20 @@ def cache_path() -> None:
 
 
 @app.command()
+def schema(out: Path | None = typer.Option(None, "--out", "-o", help="Write it to a file instead")) -> None:
+    """Print the JSON Schema of the plan format (published as schema/v1/plan.json)."""
+    from wheeling.schema import plan_schema
+
+    text = json.dumps(plan_schema(), indent=2, ensure_ascii=False)
+    if out:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text + "\n", encoding="utf-8")
+        typer.echo(f"Wrote {out}")
+    else:
+        typer.echo(text)
+
+
+@app.command()
 def mcp() -> None:
     """Run the MCP server over stdio (for Claude Code, Cursor, Codex…)."""
     from wheeling.mcp_server import main

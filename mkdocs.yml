@@ -1,0 +1,52 @@
+# The docs site: https://kenayoshiro.github.io/wheeling/ (built by .github/workflows/docs.yml).
+#   pip install -e ".[docs]" && mkdocs serve
+# Material for MkDocs gets fixes until May 2027; its successor, Zensical, reads this file too. So: no plugins or
+# theme overrides beyond the basics.
+site_name: wheeling
+site_url: https://kenayoshiro.github.io/wheeling/
+site_description: Find maintained, licence-compatible open source to reuse before your AI agent writes it from scratch.
+repo_url: https://github.com/KenaYoshiro/wheeling
+repo_name: KenaYoshiro/wheeling
+edit_uri: edit/main/docs/
+exclude_docs: |
+  RELEASE_PLAN.md
+  demo.tape
+theme:
+  name: material
+  language: en
+  font: false            # no requests to Google Fonts
+  icon:
+    logo: material/tire
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      toggle: {icon: material/weather-night, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      toggle: {icon: material/weather-sunny, name: Light mode}
+  features: [content.code.copy, content.action.edit, navigation.footer, navigation.top, content.tabs.link]
+plugins: [search]
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.tabbed: {alternate_style: true}
+validation:
+  links: {anchors: warn, not_found: warn, unrecognized_links: warn}
+nav:
+  - Quick start: index.md
+  - Coding agents: agents.md
+  - Configuration: configuration.md
+  - Licence policy: license-policy.md
+  - Benchmark: benchmark.md
+  - Plan format and stability: formats.md
+  - FAQ: faq.md
+  - How it works:
+      - Architecture: architecture.md
+      - "ADR 001: deps.dev": adr/001-deps-dev.md
+      - "ADR 002: integration sandbox": adr/002-integration.md

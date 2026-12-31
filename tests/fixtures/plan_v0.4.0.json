@@ -1,0 +1,196 @@
+{
+  "idea": "A URL shortener with QR codes",
+  "stack": "python",
+  "target_license": "MIT",
+  "components": [
+    {
+      "component": {
+        "id": "web",
+        "name": "Web API",
+        "description": "Create links and redirect visitors",
+        "keywords": [
+          "web framework"
+        ],
+        "suggested_packages": [
+          "flask"
+        ],
+        "must_have": true
+      },
+      "pick": {
+        "candidate": {
+          "source": "pypi",
+          "name": "Flask",
+          "url": "https://github.com/pallets/flask/",
+          "description": "A simple framework for building complex web applications.",
+          "license_raw": "BSD-3-Clause",
+          "repository": "https://github.com/pallets/flask/",
+          "stars": null,
+          "open_issues": null,
+          "monthly_downloads": 153440069,
+          "last_activity": "2026-02-19T05:00:56.027585Z",
+          "archived": false,
+          "is_package": true,
+          "latest_version": "3.1.3",
+          "search_rank": 0
+        },
+        "license": {
+          "expression": "BSD-3-Clause",
+          "chosen": null,
+          "category": "permissive",
+          "allowed_modes": [
+            "depend",
+            "vendor",
+            "reference"
+          ],
+          "obligations": [
+            "Keep the copyright notice and licence text.",
+            "Don't use the authors' names to endorse your product."
+          ],
+          "warnings": []
+        },
+        "trust": {
+          "score": 0.858,
+          "days_since_activity": 314,
+          "status": "active",
+          "flags": []
+        },
+        "reuse_mode": "depend",
+        "score": 0.936,
+        "reasons": [],
+        "repo_license": "BSD-3-Clause",
+        "advisories": [],
+        "dependencies": {
+          "version": "3.1.3",
+          "source": "deps.dev",
+          "manifest": null,
+          "approximate": false,
+          "dependencies": [
+            {
+              "name": "blinker",
+              "version": "1.9.0",
+              "direct": true,
+              "license": "MIT",
+              "license_source": "deps.dev",
+              "repository": "https://github.com/pallets-eco/blinker"
+            },
+            {
+              "name": "click",
+              "version": "8.5.1",
+              "direct": true,
+              "license": "BSD-3-Clause",
+              "license_source": "deps.dev",
+              "repository": "https://github.com/pallets/click"
+            },
+            {
+              "name": "itsdangerous",
+              "version": "2.2.0",
+              "direct": true,
+              "license": "BSD-3-Clause",
+              "license_source": "registry",
+              "repository": "https://github.com/pallets/itsdangerous"
+            },
+            {
+              "name": "jinja2",
+              "version": "3.1.6",
+              "direct": true,
+              "license": "BSD-3-Clause",
+              "license_source": "registry",
+              "repository": "https://github.com/pallets/jinja"
+            },
+            {
+              "name": "markupsafe",
+              "version": "3.0.4",
+              "direct": true,
+              "license": "BSD-3-Clause",
+              "license_source": "deps.dev",
+              "repository": "https://github.com/pallets/markupsafe"
+            },
+            {
+              "name": "werkzeug",
+              "version": "3.1.9",
+              "direct": true,
+              "license": "BSD-3-Clause",
+              "license_source": "deps.dev",
+              "repository": "https://github.com/pallets/werkzeug"
+            }
+          ]
+        }
+      },
+      "alternatives": [
+        {
+          "candidate": {
+            "source": "github",
+            "name": "encode/django-rest-framework",
+            "url": "https://github.com/encode/django-rest-framework",
+            "description": "Web APIs for Django. 🎸",
+            "license_raw": null,
+            "repository": null,
+            "stars": 30296,
+            "open_issues": 60,
+            "monthly_downloads": null,
+            "last_activity": "2026-12-30T14:49:45Z",
+            "archived": false,
+            "is_package": false,
+            "latest_version": null,
+            "search_rank": 0
+          },
+          "license": {
+            "expression": null,
+            "chosen": null,
+            "category": "none",
+            "allowed_modes": [
+              "reference"
+            ],
+            "obligations": [],
+            "warnings": [
+              "No licence: the code is 'all rights reserved' by default. Read it for ideas, but don't copy or depend on it."
+            ]
+          },
+          "trust": {
+            "score": 1.0,
+            "days_since_activity": 0,
+            "status": "active",
+            "flags": []
+          },
+          "reuse_mode": "reference",
+          "score": 0.8,
+          "reasons": [
+            "Licence allows reference but not vendor."
+          ],
+          "repo_license": null,
+          "advisories": null,
+          "dependencies": null
+        }
+      ],
+      "status": "reuse",
+      "integration": null
+    },
+    {
+      "component": {
+        "id": "teleport",
+        "name": "Teleportation",
+        "description": "Move the visitor",
+        "keywords": [
+          "zzqx teleport visitor hardware"
+        ],
+        "suggested_packages": [],
+        "must_have": false
+      },
+      "pick": null,
+      "alternatives": [],
+      "status": "write",
+      "integration": null
+    }
+  ],
+  "compatibility": [],
+  "obligations": [
+    "Flask: Keep the copyright notice and licence text.",
+    "Flask: Don't use the authors' names to endorse your product."
+  ],
+  "warnings": [
+    "Codeberg turned searches away (it does when busy), so some components have no Codeberg results."
+  ],
+  "policy": null,
+  "generated_at": "2026-12-30T19:15:03.690377Z",
+  "disclaimer": "Automated licence analysis is a starting point, not legal advice. Verify licences in the source repository and consult a lawyer for anything you ship."
+}

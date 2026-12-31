@@ -1,0 +1,869 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/KenaYoshiro/wheeling/main/schema/v1/plan.json",
+  "$defs": {
+    "Advisory": {
+      "description": "A known vulnerability affecting the version wheeling looked at (from OSV.dev).",
+      "properties": {
+        "id": {
+          "description": "Preferred id, usually GHSA-…",
+          "title": "Id",
+          "type": "string"
+        },
+        "aliases": {
+          "description": "The same issue in other databases (CVE-…, PYSEC-…)",
+          "items": {
+            "type": "string"
+          },
+          "title": "Aliases",
+          "type": "array"
+        },
+        "summary": {
+          "default": "",
+          "title": "Summary",
+          "type": "string"
+        },
+        "severity": {
+          "description": "critical, high, medium, low or unknown",
+          "title": "Severity",
+          "type": "string"
+        },
+        "cvss": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "CVSS v3 base score, when OSV gives a vector",
+          "title": "Cvss"
+        },
+        "fixed_in": {
+          "description": "Versions that fix it; empty = no fix released",
+          "items": {
+            "type": "string"
+          },
+          "title": "Fixed In",
+          "type": "array"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "severity",
+        "url"
+      ],
+      "title": "Advisory",
+      "type": "object"
+    },
+    "Candidate": {
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        },
+        "license_raw": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Licence string exactly as the source reported it",
+          "title": "License Raw"
+        },
+        "repository": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Source repository URL, when the registry gives one",
+          "title": "Repository"
+        },
+        "stars": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stars"
+        },
+        "open_issues": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Open issues and pull requests (GitHub, Codeberg)",
+          "title": "Open Issues"
+        },
+        "monthly_downloads": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Monthly Downloads"
+        },
+        "last_activity": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Activity"
+        },
+        "archived": {
+          "default": false,
+          "title": "Archived",
+          "type": "boolean"
+        },
+        "is_package": {
+          "description": "Installable from a package registry",
+          "title": "Is Package",
+          "type": "boolean"
+        },
+        "latest_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latest Version"
+        },
+        "search_rank": {
+          "default": 0,
+          "description": "0 = best match from the provider",
+          "title": "Search Rank",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "source",
+        "name",
+        "url",
+        "is_package"
+      ],
+      "title": "Candidate",
+      "type": "object"
+    },
+    "CompatibilityIssue": {
+      "properties": {
+        "severity": {
+          "enum": [
+            "error",
+            "warning"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "licenses": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Licenses",
+          "type": "array"
+        },
+        "components": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Components",
+          "type": "array"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "severity",
+        "licenses",
+        "components",
+        "message"
+      ],
+      "title": "CompatibilityIssue",
+      "type": "object"
+    },
+    "Component": {
+      "description": "One buildable part of the user's idea (e.g. \"JWT authentication\").",
+      "properties": {
+        "id": {
+          "description": "Short slug, unique within a decomposition",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "keywords": {
+          "description": "Search terms",
+          "items": {
+            "type": "string"
+          },
+          "title": "Keywords",
+          "type": "array"
+        },
+        "suggested_packages": {
+          "description": "Package names an LLM believes fit; always verified against the registry",
+          "items": {
+            "type": "string"
+          },
+          "title": "Suggested Packages",
+          "type": "array"
+        },
+        "must_have": {
+          "default": true,
+          "title": "Must Have",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description"
+      ],
+      "title": "Component",
+      "type": "object"
+    },
+    "ComponentPlan": {
+      "properties": {
+        "component": {
+          "$ref": "#/$defs/Component"
+        },
+        "pick": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Evaluation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "alternatives": {
+          "items": {
+            "$ref": "#/$defs/Evaluation"
+          },
+          "title": "Alternatives",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "reuse",
+            "write"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "integration": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Integration"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Results of `wheeling integrate`, once it has run"
+        }
+      },
+      "required": [
+        "component",
+        "status"
+      ],
+      "title": "ComponentPlan",
+      "type": "object"
+    },
+    "Dependency": {
+      "description": "A package a pick pulls in when you install it.",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version"
+        },
+        "direct": {
+          "description": "Declared by the pick itself, rather than by one of its dependencies",
+          "title": "Direct",
+          "type": "boolean"
+        },
+        "license": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Normalised SPDX expression; None if none was found",
+          "title": "License"
+        },
+        "license_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "'deps.dev' or 'registry'",
+          "title": "License Source"
+        },
+        "repository": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Source repository URL, when known",
+          "title": "Repository"
+        }
+      },
+      "required": [
+        "name",
+        "direct"
+      ],
+      "title": "Dependency",
+      "type": "object"
+    },
+    "DependencyCheck": {
+      "description": "The pick's dependency tree and the licences in it (task 2.6).",
+      "properties": {
+        "version": {
+          "description": "Version whose dependencies were read",
+          "title": "Version",
+          "type": "string"
+        },
+        "source": {
+          "description": "'deps.dev' (the resolved tree), 'go.mod' (a Go module's required modules), 'registry' or 'repository' (direct dependencies only, from the registry metadata or the repository's manifest)",
+          "title": "Source",
+          "type": "string"
+        },
+        "manifest": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For 'repository': the manifest file read, e.g. pyproject.toml",
+          "title": "Manifest"
+        },
+        "approximate": {
+          "default": false,
+          "description": "The tree is from an earlier release, because deps.dev has none yet for the latest; for go.mod, the file predates Go 1.17, so indirect dependencies may be missing",
+          "title": "Approximate",
+          "type": "boolean"
+        },
+        "dependencies": {
+          "items": {
+            "$ref": "#/$defs/Dependency"
+          },
+          "title": "Dependencies",
+          "type": "array"
+        }
+      },
+      "required": [
+        "version",
+        "source"
+      ],
+      "title": "DependencyCheck",
+      "type": "object"
+    },
+    "Evaluation": {
+      "properties": {
+        "candidate": {
+          "$ref": "#/$defs/Candidate"
+        },
+        "license": {
+          "$ref": "#/$defs/LicenseVerdict"
+        },
+        "trust": {
+          "$ref": "#/$defs/TrustReport"
+        },
+        "reuse_mode": {
+          "$ref": "#/$defs/ReuseMode"
+        },
+        "score": {
+          "title": "Score",
+          "type": "number"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "repo_license": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Licence GitHub detects in the source repository's LICENSE file, when it was checked ('none' if there is no licence file)",
+          "title": "Repo License"
+        },
+        "advisories": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Advisory"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Known vulnerabilities in latest_version (OSV.dev); None = not checked",
+          "title": "Advisories"
+        },
+        "dependencies": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DependencyCheck"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Dependencies and their licences; None = not checked"
+        }
+      },
+      "required": [
+        "candidate",
+        "license",
+        "trust",
+        "reuse_mode",
+        "score"
+      ],
+      "title": "Evaluation",
+      "type": "object"
+    },
+    "Integration": {
+      "properties": {
+        "status": {
+          "description": "'pending': the pick was swapped and hasn't been through the sandbox yet",
+          "enum": [
+            "passed",
+            "failed",
+            "skipped",
+            "pending"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "attempts": {
+          "items": {
+            "$ref": "#/$defs/IntegrationAttempt"
+          },
+          "title": "Attempts",
+          "type": "array"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "Integration",
+      "type": "object"
+    },
+    "IntegrationAttempt": {
+      "description": "One candidate tried in the sandbox (ADR 002).",
+      "properties": {
+        "candidate": {
+          "description": "'source:name', e.g. 'pypi:fastapi'",
+          "title": "Candidate",
+          "type": "string"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version"
+        },
+        "step": {
+          "description": "The last step reached",
+          "enum": [
+            "install",
+            "import",
+            "call"
+          ],
+          "title": "Step",
+          "type": "string"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Why it failed: the key line of the output",
+          "title": "Reason"
+        },
+        "seconds": {
+          "default": 0.0,
+          "title": "Seconds",
+          "type": "number"
+        },
+        "built_from_source": {
+          "default": false,
+          "description": "No wheel: build code ran (in the sandbox)",
+          "title": "Built From Source",
+          "type": "boolean"
+        },
+        "smoke_test": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The generated call test (pytest or node:test file)",
+          "title": "Smoke Test"
+        }
+      },
+      "required": [
+        "candidate",
+        "step",
+        "ok"
+      ],
+      "title": "IntegrationAttempt",
+      "type": "object"
+    },
+    "LicenseCategory": {
+      "enum": [
+        "public-domain",
+        "permissive",
+        "weak-copyleft",
+        "strong-copyleft",
+        "network-copyleft",
+        "source-available",
+        "proprietary",
+        "none",
+        "unknown"
+      ],
+      "title": "LicenseCategory",
+      "type": "string"
+    },
+    "LicenseVerdict": {
+      "properties": {
+        "expression": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Normalised SPDX expression, or None if no licence",
+          "title": "Expression"
+        },
+        "chosen": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "For 'A OR B', the option we evaluated",
+          "title": "Chosen"
+        },
+        "category": {
+          "$ref": "#/$defs/LicenseCategory"
+        },
+        "allowed_modes": {
+          "items": {
+            "$ref": "#/$defs/ReuseMode"
+          },
+          "title": "Allowed Modes",
+          "type": "array"
+        },
+        "obligations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Obligations",
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "expression",
+        "category",
+        "allowed_modes"
+      ],
+      "title": "LicenseVerdict",
+      "type": "object"
+    },
+    "ReuseMode": {
+      "enum": [
+        "depend",
+        "vendor",
+        "reference",
+        "do-not-use"
+      ],
+      "title": "ReuseMode",
+      "type": "string"
+    },
+    "Source": {
+      "enum": [
+        "github",
+        "pypi",
+        "npm",
+        "crates",
+        "go",
+        "maven",
+        "gitlab",
+        "codeberg"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "TrustReport": {
+      "properties": {
+        "score": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Score",
+          "type": "number"
+        },
+        "days_since_activity": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Days Since Activity"
+        },
+        "status": {
+          "default": "unknown",
+          "description": "active, slow, finished, stale, archived or unknown",
+          "title": "Status",
+          "type": "string"
+        },
+        "flags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Flags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "score"
+      ],
+      "title": "TrustReport",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "description": "Version of this format. Plans from before wheeling 0.5 don't have it; they are version 1",
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "idea": {
+      "title": "Idea",
+      "type": "string"
+    },
+    "stack": {
+      "title": "Stack",
+      "type": "string"
+    },
+    "target_license": {
+      "title": "Target License",
+      "type": "string"
+    },
+    "components": {
+      "items": {
+        "$ref": "#/$defs/ComponentPlan"
+      },
+      "title": "Components",
+      "type": "array"
+    },
+    "compatibility": {
+      "items": {
+        "$ref": "#/$defs/CompatibilityIssue"
+      },
+      "title": "Compatibility",
+      "type": "array"
+    },
+    "obligations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Obligations",
+      "type": "array"
+    },
+    "warnings": {
+      "description": "Searches or licence checks that failed (rate limits, timeouts). Non-empty means the plan may be incomplete",
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    },
+    "policy": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The policy file applied (wheeling.toml): its path, a summary and its settings",
+      "title": "Policy"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "disclaimer": {
+      "default": "Automated licence analysis is a starting point, not legal advice. Verify licences in the source repository and consult a lawyer for anything you ship.",
+      "title": "Disclaimer",
+      "type": "string"
+    }
+  },
+  "required": [
+    "idea",
+    "stack",
+    "target_license",
+    "components"
+  ],
+  "title": "wheeling plan",
+  "type": "object",
+  "description": "A reuse plan written by `wheeling plan` or build_reuse_plan."
+}

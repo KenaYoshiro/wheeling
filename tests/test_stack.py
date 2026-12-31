@@ -62,8 +62,8 @@ async def test_npm_search_hits_have_browsable_links(respx_mock):
 
     from wheeling.search.registries import NpmSearch
     respx_mock.get(url__startswith="https://registry.npmjs.org/-/v1/search").respond(200, json={"objects": [
-        {"package": {"name": "r", "version": "1.0.0", "links": {"repository": "git+https://github.com/o/r.git"}}}]})
+        {"package": {"name": "router", "version": "1.0.0", "links": {"repository": "git+https://github.com/o/r.git"}}}]})
     respx_mock.get(url__startswith="https://api.npmjs.org/").respond(200, json={"downloads": 5})
     async with httpx.AsyncClient() as client:
-        [c] = await NpmSearch(client).search(Component(id="a", name="A", description="a"), "typescript")
+        [c] = await NpmSearch(client).search(Component(id="a", name="Router", description="a"), "typescript")
     assert c.url == c.repository == "https://github.com/o/r"

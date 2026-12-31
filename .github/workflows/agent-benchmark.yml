@@ -1,0 +1,61 @@
+name: Agent benchmark
+
+# Tasks 5.2 and 5.3: Claude Code alone vs with wheeling on the tasks in benchmark/tasks. Run by hand: it calls the
+# Claude API, which costs money (the inputs cap it). Needs the ANTHROPIC_API_KEY repository secret. Agents work in
+# containers on a runner that's thrown away. Download the artifact, put results.jsonl in benchmark/agents/ and run
+# `python benchmark/compare.py --report`.
+on:
+  workflow_dispatch:
+    inputs:
+      ideas:
+        description: "Tasks, separated by spaces (empty = all; none needed for a self-test)"
+        default: "feed-digest sensor-log"
+      runs:
+        description: "Runs per task and arm"
+        default: "1"
+      model:
+        description: "Model"
+        default: "claude-sonnet-5-6"
+      total_budget:
+        description: "Start no new run once this many dollars are spent"
+        default: "10"
+      self_test:
+        description: "Only check the checks (free)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - name: Check the checks
+        if: inputs.self_test
+        run: python benchmark/compare.py --self-test
+      - name: Compare
+        if: ${{ !inputs.self_test }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IDEAS: ${{ inputs.ideas }}
+          RUNS: ${{ inputs.runs }}
+          MODEL: ${{ inputs.model }}
+          TOTAL_BUDGET: ${{ inputs.total_budget }}
+        # IDEAS is unquoted on purpose: one argument per task.
+        run: python benchmark/compare.py $IDEAS --runs "$RUNS" --model "$MODEL" --total-budget "$TOTAL_BUDGET"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agent-benchmark
+          path: |
+            benchmark/agents/results.jsonl
+            benchmark/agents/runs/*/transcript.jsonl
+          if-no-files-found: ignore

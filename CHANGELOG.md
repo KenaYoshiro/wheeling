@@ -7,6 +7,28 @@ changes; each one is called out below.
 
 ## [Unreleased]
 
+### Added
+- The plan format is versioned and published (task 5.4): plans have a `schema_version` (1), and
+  [`schema/v1/plan.json`](schema/v1/plan.json) is their JSON Schema, also printed by `wheeling schema`. Plans from
+  earlier releases are version 1 and still load; a plan in a newer format is refused with advice to upgrade.
+  [docs/formats.md](docs/formats.md) says what may change, and has the deprecation policy.
+- The benchmark has 24 ideas in five languages (task 5.1), with GPL, AGPL, commercial and unlicensed traps, copyleft
+  hidden in a dependency, a GPL project that may use GPL code, and parts nothing published covers.
+- `benchmark/compare.py` (task 5.2) compares a coding agent with and without wheeling on 22 tasks: hidden checks,
+  licence conflicts, cost, tokens and time. No results are published yet.
+- A docs site (task 5.5): quick start, MCP setup for Claude Code, Cursor, Codex, Copilot and Gemini CLI, configuration,
+  licence policy, benchmark, FAQ.
+
+### Changed
+- `status`, `step` and `severity` in a plan only accept their documented values.
+
+### Fixed
+- npm search results that have nothing to do with a component are dropped. npm always answers with something: a scoring
+  engine for an invented card game got a Lightning Network client as its pick. Found by the new benchmark ideas.
+- Usable packages suggested for a component rank before search hits, and ruled-out ones no longer push the next ones
+  down. Before, a repository to copy code from could beat them: `chart.js` lost because the two charting packages
+  suggested before it are commercial, and the `commons-csv` package lost to its own repository.
+
 ## [0.4.0] - 2026-12-30
 
 From plan to working project (milestone M4): wheeling tests the picks in a sandbox, replaces the ones

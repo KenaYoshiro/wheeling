@@ -61,3 +61,18 @@ class SearchProvider(Protocol):
 def query_terms(component: Component, max_terms: int = 3) -> str:
     terms = component.keywords[:max_terms] or [component.name]
     return " ".join(terms)
+
+
+def is_about(component: Component, text: str) -> bool:
+    """Does a search hit's text have to do with the component? For registries whose search always
+    returns something: npm answers "tarnhelm card game scoring" with a Lightning Network client.
+
+    True if the text has most words of at least one keyword phrase (one word is enough for phrases of
+    one or two). Words match by their beginning, so "parsing" finds "parser"."""
+    text = text.lower()
+    for phrase in component.keywords or [component.name]:
+        words = [w for w in re.findall(r"[^\W_]+", phrase.lower()) if len(w) > 2] or [phrase.lower()]
+        hits = sum(w[:max(4, len(w) - 3)] in text for w in words)
+        if hits >= (1 if len(words) <= 2 else len(words) // 2 + 1):
+            return True
+    return False

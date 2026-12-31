@@ -19,6 +19,7 @@ Your idea ─► Components ─► Search ─► Licence + health check ─► P
 
 > Status: **alpha (v0.4)**, [on PyPI](https://pypi.org/project/wheeling/). Commands and formats may still
 > change before 1.0; see the [release plan](https://github.com/KenaYoshiro/wheeling/blob/main/docs/RELEASE_PLAN.md).
+> The plan's JSON format is [stable and has a schema](https://github.com/KenaYoshiro/wheeling/blob/main/docs/formats.md).
 
 **Contents:** [What you need](#what-you-need) · [With a coding agent](#use-it-with-a-coding-agent) ·
 [In the terminal](#use-it-in-the-terminal) · [Reading a plan](#reading-a-plan) ·
@@ -66,7 +67,9 @@ Cursor, Windsurf, Claude Desktop and most others, in their MCP settings file:
 ```
 
 To raise GitHub's search limit there, add `"env": { "GITHUB_TOKEN": "your token" }` after `args`. If
-you installed wheeling with pip, use `"command": "wheeling", "args": ["mcp"]`.
+you installed wheeling with pip, use `"command": "wheeling", "args": ["mcp"]`. Codex, Copilot and Gemini CLI need slightly
+different settings (Codex also a longer tool timeout): see
+[docs/agents.md](https://github.com/KenaYoshiro/wheeling/blob/main/docs/agents.md).
 
 **2. Start Docker**, so the agent can test the picks. Without it you still get the plan.
 
@@ -241,6 +244,7 @@ To check or edit the components before searching, run `wheeling decompose "your 
 | `wheeling decompose "idea"` | Only split the idea into components |
 | `wheeling cache clear` | Empty the 24-hour cache of search results |
 | `wheeling cleanup` | Remove containers left by interrupted runs |
+| `wheeling schema` | Print the JSON Schema of the plan format |
 | `wheeling mcp` | Run the MCP server (your agent starts it) |
 
 Add `--help` to any command for its options.

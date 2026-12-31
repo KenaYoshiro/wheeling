@@ -22,7 +22,10 @@ add tests that call real APIs.
   strings, and raise the baseline in that test when you improve it. To add a string to the
   dataset, see [benchmark/licenses/README.md](benchmark/licenses/README.md).
 - **Search providers**: crates.io, Go, Maven, GitLab, Codeberg (see `search/base.py`).
-- **Benchmark ideas**: add realistic project ideas to `benchmark/ideas.yaml`.
+- **Benchmark ideas**: add realistic project ideas to `benchmark/ideas.yaml`. For a task that coding agents can be measured on,
+  add its spec, hidden checks and a reference solution under `benchmark/tasks/`, and run
+  `python benchmark/compare.py --self-test <id>` (needs Docker, costs nothing).
+- **Docs**: `pip install -e ".[docs]" && mkdocs serve`.
 
 ## Licence rule changes
 
@@ -36,6 +39,7 @@ Licence rules affect real decisions, so PRs that change `licenses/compatibility.
 
 - Python 3.11+, type hints everywhere, `ruff` for lint and imports.
 - Add user-visible changes to `CHANGELOG.md` under *Unreleased*.
-- Stages communicate only through the models in `models.py`.
+- Stages communicate only through the models in `models.py`. They are the published plan format: read
+  [docs/formats.md](docs/formats.md) before changing them, then run `wheeling schema -o schema/v1/plan.json`.
 - Providers must not raise on network errors (log and return `[]`).
 - By contributing you agree your work is licensed under Apache-2.0.

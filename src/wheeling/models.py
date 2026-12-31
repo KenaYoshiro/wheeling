@@ -9,8 +9,13 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from enum import StrEnum
+from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+# Version of the plan format (schema/v1/plan.json, docs/formats.md). It changes only when plans written
+# before can no longer be read, or readers written for them break. New optional fields don't change it.
+SCHEMA_VERSION = 1
 
 
 def utcnow() -> datetime:
@@ -185,7 +190,7 @@ class IntegrationAttempt(BaseModel):
 
     candidate: str = Field(description="'source:name', e.g. 'pypi:fastapi'")
     version: str | None = None
-    step: str = Field(description="The last step reached: 'install', 'import' or 'call'")
+    step: Literal["install", "import", "call"] = Field(description="The last step reached")
     ok: bool
     reason: str | None = Field(None, description="Why it failed: the key line of the output")
     seconds: float = 0.0
@@ -194,7 +199,8 @@ class IntegrationAttempt(BaseModel):
 
 
 class Integration(BaseModel):
-    status: str = Field(description="'passed', 'failed' or 'skipped'")
+    status: Literal["passed", "failed", "skipped", "pending"] = Field(
+        description="'pending': the pick was swapped and hasn't been through the sandbox yet")
     attempts: list[IntegrationAttempt] = Field(default_factory=list)
     note: str | None = None
 
@@ -203,18 +209,21 @@ class ComponentPlan(BaseModel):
     component: Component
     pick: Evaluation | None = None
     alternatives: list[Evaluation] = Field(default_factory=list)
-    status: str = Field(description="'reuse' or 'write'")
+    status: Literal["reuse", "write"]
     integration: Integration | None = Field(None, description="Results of `wheeling integrate`, once it has run")
 
 
 class CompatibilityIssue(BaseModel):
-    severity: str = Field(description="'error' or 'warning'")
+    severity: Literal["error", "warning"]
     licenses: list[str]
     components: list[str]
     message: str
 
 
 class BuildPlan(BaseModel):
+    schema_version: int = Field(
+        SCHEMA_VERSION, json_schema_extra={"const": SCHEMA_VERSION},
+        description="Version of this format. Plans from before wheeling 0.5 don't have it; they are version 1")
     idea: str
     stack: str
     target_license: str
@@ -233,6 +242,14 @@ class BuildPlan(BaseModel):
         "Automated licence analysis is a starting point, not legal advice. "
         "Verify licences in the source repository and consult a lawyer for anything you ship."
     )
+
+    @field_validator("schema_version")
+    @classmethod
+    def _known_version(cls, v: int) -> int:
+        if v != SCHEMA_VERSION:
+            raise ValueError(f"this plan has format version {v} and this wheeling ({SCHEMA_VERSION}) can't read it; "
+                             "upgrade wheeling or make the plan again")
+        return v
 
     @property
     def reused(self) -> list[ComponentPlan]:

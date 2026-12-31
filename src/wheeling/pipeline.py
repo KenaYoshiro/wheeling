@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -26,7 +27,7 @@ from wheeling.models import (
     ReuseMode,
 )
 from wheeling.policy import DEFAULT, Policy
-from wheeling.reuse import AS_REPORTED, evaluate_candidate
+from wheeling.reuse import AS_REPORTED, evaluate_candidate, relevance
 from wheeling.search import SearchProvider, default_providers
 from wheeling.search.base import STACK_REGISTRY, normalise_stack
 from wheeling.search.github import RepoLookup
@@ -62,8 +63,27 @@ def _dedupe(cands: list[Candidate]) -> list[Candidate]:
     return out
 
 
-def _by_score(evals: list[Evaluation]) -> list[Evaluation]:
-    return sorted(evals, key=lambda e: e.score, reverse=True)
+def _ranked(evals: list[Evaluation], component: Component) -> list[Evaluation]:
+    """Best first. Packages suggested for the component rank before search hits, in the order given, and ones you
+    can't use don't count: ``chart.js`` isn't a worse match because the two names before it are commercial."""
+    def norm(name: str) -> str:
+        return re.sub(r"[-_.]+", "-", name).lower()      # PyPI's rule for the same name
+
+    def key(e: Evaluation) -> tuple[str, str]:
+        return e.candidate.source, e.candidate.name
+
+    names = [norm(n) for n in component.suggested_packages]
+    usable = [e for e in evals if e.candidate.source not in FORGES and e.reuse_mode in USABLE
+              and norm(e.candidate.name) in names]
+    usable.sort(key=lambda e: names.index(norm(e.candidate.name)))
+    first = {key(e): i for i, e in enumerate(usable)}
+
+    def rescore(e: Evaluation) -> Evaluation:
+        old = e.candidate.search_rank
+        new = first.get(key(e), old + bool(first))
+        return e.model_copy(update={"score": round(e.score + relevance(new) - relevance(old), 3)})
+
+    return sorted(map(rescore, evals), key=lambda e: e.score, reverse=True)
 
 
 @dataclass
@@ -133,9 +153,9 @@ async def _check_quiet(evals: list[Evaluation], stack: str, target_license: str,
     return list(await asyncio.gather(*(recheck(e) if quiet(e) else _value(e) for e in evals)))
 
 
-async def _verify_picks(evals: list[Evaluation], stack: str, target_license: str, policy: Policy | None,
-                        checks: Verifiers) -> list[Evaluation]:
-    """Verify the would-be pick; if that changes the ranking, verify the next one."""
+async def _verify_picks(evals: list[Evaluation], component: Component, stack: str, target_license: str,
+                        policy: Policy | None, checks: Verifiers) -> list[Evaluation]:
+    """Rank the candidates and verify the would-be pick; if that changes the ranking, verify the next one."""
     checked: set[tuple[str, str]] = set()
 
     def key(e: Evaluation) -> tuple[str, str]:
@@ -151,13 +171,12 @@ async def _verify_picks(evals: list[Evaluation], stack: str, target_license: str
                 and github_repo(e.candidate.repository or e.candidate.url) is not None)
 
     for _ in range(MAX_CHECKS):
-        top = next((e for e in evals if e.reuse_mode in USABLE or rescuable(e)), None)
-        if top is None or key(top) in checked:
+        best = next((key(e) for e in _ranked(evals, component) if e.reuse_mode in USABLE or rescuable(e)), None)
+        if best is None or best in checked:
             break
-        checked.add(key(top))
-        new = await _verify(top, stack, target_license, policy, checks)
-        evals = _by_score([new if e is top else e for e in evals])
-    return evals
+        checked.add(best)
+        evals = [await _verify(e, stack, target_license, policy, checks) if key(e) == best else e for e in evals]
+    return _ranked(evals, component)
 
 
 async def plan_component(component: Component, stack: str, target_license: str,
@@ -168,9 +187,7 @@ async def plan_component(component: Component, stack: str, target_license: str,
     evals = [evaluate_candidate(c, stack, target_license, policy) for c in candidates]
     if checks and checks.repo:
         evals = await _check_quiet(evals, stack, target_license, policy, checks.repo)
-    evals = _by_score(evals)
-    if checks:
-        evals = await _verify_picks(evals, stack, target_license, policy, checks)
+    evals = await _verify_picks(evals, component, stack, target_license, policy, checks or Verifiers())
     pick = next((e for e in evals if e.reuse_mode in USABLE), None)
     alternatives = [e for e in evals if e is not pick][:limit]
     return ComponentPlan(component=component, pick=pick, alternatives=alternatives,

@@ -140,6 +140,30 @@ async def test_npm_suggested_packages_go_first(respx_mock, recorded, npm_downloa
     assert jspdf.last_activity.month == 9
 
 
+@pytest.mark.parametrize("keywords,text,expected", [
+    (["tarnhelm card game scoring"], "lightning Lightning Network client library grpc lnd", False),
+    (["tarnhelm card game scoring"], "@zag-js/hover-card Core logic for the hover-card widget", False),
+    (["tarnhelm card game scoring"], "card-scores Scores for any card game", True),
+    (["authentication", "jwt", "login"], "jose JWT, JWS and JWE", True),        # one phrase is enough
+    (["pdf generation"], "pdfmake Client/server side PDF printing", True),      # one word of two
+    (["csv parsing"], "x A streaming parser", True),                            # by the word's beginning
+    ([], "component-lib", True),                                               # falls back to the name
+])
+def test_is_about(keywords, text, expected):
+    from wheeling.search.base import is_about
+
+    assert is_about(comp(keywords=keywords), text) is expected
+
+
+async def test_npm_drops_unrelated_hits_but_not_suggestions(respx_mock, npm_downloads):
+    hits = [{"package": {"name": n, "description": d, "version": "1.0.0", "license": "MIT"}}
+            for n, d in [("lightning", "Lightning Network client library"), ("oddly-named", "no description"),
+                         ("card-game-scoring", "Score a card game")]]
+    respx_mock.get("https://registry.npmjs.org/-/v1/search").respond(200, json={"objects": hits})
+    results = await run(NpmSearch, comp(["oddly-named"], ["tarnhelm card game scoring"]), "typescript")
+    assert [c.name for c in results] == ["oddly-named", "card-game-scoring"]
+
+
 async def test_npm_skips_other_stacks(respx_mock):
     assert await run(NpmSearch, comp(), "python") == []
     assert not respx_mock.calls

@@ -23,6 +23,11 @@ MODE_BONUS = {M.DEPEND: 0.2, M.VENDOR: 0.12, M.REFERENCE: 0.0, M.DO_NOT_USE: -1.
 FALLBACK = [M.DEPEND, M.VENDOR, M.REFERENCE]
 
 
+def relevance(rank: int) -> float:
+    """The part of the score that comes from a candidate's place in the results; 0 = best match."""
+    return 0.35 / (1 + rank)
+
+
 def preferred_mode(c: Candidate, stack: str) -> M:
     if c.is_package and STACK_REGISTRY.get(stack.lower()) == c.source.value:
         return M.DEPEND
@@ -158,7 +163,6 @@ def evaluate_candidate(c: Candidate, stack: str, target_license: str,
             reasons.append(f"{n} lower-severity advisor{'y affects' if n == 1 else 'ies affect'} {version}.")
         penalty = min(MAX_ADVISORY_PENALTY, ADVISORY_PENALTY * len(serious))
 
-    relevance = 1 / (1 + c.search_rank)
-    score = round(0.35 * relevance + 0.45 * trust.score + MODE_BONUS[mode] - penalty, 3)
+    score = round(relevance(c.search_rank) + 0.45 * trust.score + MODE_BONUS[mode] - penalty, 3)
     return Evaluation(candidate=c, license=lic, trust=trust, reuse_mode=mode, score=score, reasons=reasons,
                       advisories=advisories, dependencies=dependencies)
