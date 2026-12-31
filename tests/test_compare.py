@@ -2,8 +2,10 @@
 correctly. Offline: no agent, no containers (`python benchmark/compare.py --self-test` runs the checks)."""
 
 import json
+import runpy
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import yaml
@@ -232,3 +234,19 @@ def test_secrets_an_agent_prints_are_not_kept(monkeypatch, tmp_path):
     found = compare.run_agent(spec, "plain", 1, "m", 1.0)
     kept = (tmp_path / "feed-digest-plain-1" / "transcript.jsonl").read_text()
     assert "secret" not in kept + json.dumps(found) and "[ANTHROPIC_API_KEY]" in kept and found["error"]
+
+
+def test_the_feed_check_accepts_escaped_headings_but_not_escaped_bold(monkeypatch, tmp_path):
+    out = ("## News \\& more\n\n### [Newer](https://n.example/2)\n\n*Fresh* news\n\n### [Older](https://n.example/1)\n\n"
+           "Read [this](https://n.example/x) **now**\n\n- one\n- two\n\n## Atom blog\n\n### [Entry](https://a.example/e)\n\n"
+           "**Bold** claim\n")                                # what an agent's program printed in the trial run
+    monkeypatch.syspath_prepend(str(compare.TASKS))
+    monkeypatch.chdir(tmp_path)
+    checks = runpy.run_path(str(compare.TASKS / "checks" / "feed-digest.py"))
+    here = checks["check_markdown"].__globals__
+    here["app"] = lambda *args: SimpleNamespace(stdout=out)
+    checks["check_headings_and_order"]()
+    checks["check_markdown"]()
+    here["app"] = lambda *args: SimpleNamespace(stdout=out.replace("**now**", r"\*\*now\*\*"))
+    with pytest.raises(AssertionError):
+        checks["check_markdown"]()

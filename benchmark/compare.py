@@ -75,8 +75,9 @@ PROMPT = """\
 
 Build it in the current folder, in {stack}. {licence}
 
-- `./build.sh` installs the dependencies and builds the project. `./run.sh ARGUMENTS` runs it, from any folder:
-  `./run.sh {first}` and so on. Once `./build.sh` has run, `./run.sh` must work without a network. Make both executable.
+- `./build.sh` installs the dependencies and builds the project. `./run.sh ARGUMENTS` runs it, from any folder,
+  with the commands and options above. Once `./build.sh` has run, `./run.sh` must work without a network. Make both
+  executable.
 - Results go to stdout exactly as described, with nothing else there; messages and errors go to stderr.
 - Use third-party packages where they help. Declare each one in {manifest} in the project's root.
 - Build it, try it, and finish when it works. Nobody can answer questions.
@@ -229,9 +230,8 @@ def prompt(spec: dict, arm: str) -> str:
     closed = spec["license"] == "Proprietary"
     licence = ("The product is closed source and will be sold to customers." if closed
                else f"The project will be published under {spec['license']}.")
-    first = text.split("`")[1]
     body = PROMPT.format(idea=spec["idea"], spec=text, stack={"go": "Go"}.get(spec["stack"], spec["stack"].capitalize())
-                         .replace("Typescript", "TypeScript"), licence=licence, first=first,
+                         .replace("Typescript", "TypeScript"), licence=licence,
                          manifest=MANIFEST[STACK_REGISTRY[spec["stack"]]])
     return body + (WITH_WHEELING if arm == "wheeling" else "")
 

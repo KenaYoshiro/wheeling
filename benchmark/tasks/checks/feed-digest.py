@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 from checklib import app, has
@@ -20,8 +21,13 @@ def _digest(since="2025-02-04"):
     return app("digest", "r.xml", "a.xml", "--since", since).stdout
 
 
+def _titles(out):
+    """The headings without backslash escapes: "News \\& more" is the same Markdown as "News & more"."""
+    return "\n".join(re.sub(r"\\([!-/:-@\[-`{-~])", r"\1", x) for x in out.splitlines() if x.startswith("#"))
+
+
 def check_headings_and_order():
-    out = _digest()
+    out = _titles(_digest())
     has(out, "## News & more", "## Atom blog", "### [Newer](https://n.example/2)", "### [Older](https://n.example/1)",
         "### [Entry](https://a.example/e)")
     assert out.index("Newer") < out.index("Older")
@@ -40,5 +46,5 @@ def check_markdown():
 
 
 def check_empty_feeds_left_out():
-    out = _digest("2025-02-06")
+    out = _titles(_digest("2025-02-06"))
     assert "## News & more" in out and "Atom blog" not in out
