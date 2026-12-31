@@ -29,7 +29,7 @@ projects.
 Licence strings come in many shapes: SPDX expressions, PyPI classifiers, free text, Cargo's
 `MIT/Apache-2.0`, npm's `SEE LICENSE IN …`, URLs, whole pasted licences. wheeling turns them into
 SPDX expressions. The method and its measured accuracy are in
-[benchmark/licenses/README.md](../benchmark/licenses/README.md). The normalisation rules:
+[benchmark/licenses/README.md](https://github.com/KenaYoshiro/wheeling/blob/main/benchmark/licenses/README.md). The normalisation rules:
 
 - Ambiguous ids get the stricter reading, with a warning: `GPL-3.0` and `GPL` → `GPL-3.0-only`,
   `BSD` → `BSD-3-Clause`.
@@ -108,7 +108,7 @@ Errors make `wheeling plan` exit with code 2.
 
 Organisations often have rules stricter or looser than the defaults above. A policy file
 (`wheeling.toml`, or `[tool.wheeling]` in `pyproject.toml`; see the
-[example](../examples/wheeling.toml)) adjusts them:
+[example](https://github.com/KenaYoshiro/wheeling/blob/main/examples/wheeling.toml)) adjusts them:
 
 | Setting | Effect |
 |---|---|

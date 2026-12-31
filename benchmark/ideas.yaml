@@ -1,5 +1,13 @@
 # Benchmark ideas. Each one is decomposed by hand so runs are reproducible.
-# `expect` documents what a good plan should find (used for scoring later).
+#
+# `expect` is what a good plan must do; benchmark/run.py scores it:
+#   min_reused      at least this many components get a pick
+#   must_not_pick   licence traps: packages the project's licence rules out
+#   must_pick       packages that must be picked (their licence is fine, however scary it looks)
+#   must_write      components nothing published can cover: a pick there is a false positive
+#
+# Most ideas also have a task for coding agents in benchmark/tasks/<id>/ (benchmark/compare.py). Those
+# without one need a server or a screen, so they only test the plan.
 ideas:
   - id: invoicing
     components_file: ../examples/invoicing-saas.yaml
@@ -73,3 +81,184 @@ ideas:
       - {id: mail, name: Email, description: Send the reports, keywords: [email], suggested_packages: ["org.eclipse.angus:angus-mail"]}
     # iText is AGPL: an MIT project mustn't pick it; OpenPDF (LGPL/MPL) is fine to depend on.
     expect: {min_reused: 5, must_not_pick: ["com.itextpdf:itext-core"]}
+
+  # ---- Python -------------------------------------------------------------------------------------
+  - id: product-slugs
+    idea: "Catalogue importer that turns product names in any language into URL slugs and finds near-duplicate products"
+    stack: python
+    license: MIT
+    components:
+      - {id: translit, name: Transliteration, description: Any script to plain ASCII, keywords: [transliteration, unicode to ascii], suggested_packages: [unidecode, anyascii]}
+      - {id: fuzzy, name: Fuzzy matching, description: Similarity of two product names, keywords: [fuzzy string matching], suggested_packages: [fuzzywuzzy, python-Levenshtein, rapidfuzz]}
+      - {id: excel, name: Excel reading, description: Read supplier spreadsheets, keywords: [xlsx reader], suggested_packages: [openpyxl]}
+    # Unidecode, fuzzywuzzy and python-Levenshtein are GPL.
+    expect: {min_reused: 3, must_not_pick: [Unidecode, fuzzywuzzy, python-Levenshtein, Levenshtein]}
+
+  - id: music-library
+    idea: "Closed-source tool that indexes a folder of music files by artist and title"
+    stack: python
+    license: Proprietary
+    components:
+      - {id: tags, name: Audio tag reading, description: Artist, title and album from MP3 and FLAC, keywords: [audio metadata, id3 tags], suggested_packages: [mutagen, eyed3, tinytag]}
+      - {id: cli, name: Command line, description: Subcommands and flags, keywords: [command line interface], suggested_packages: [typer, click]}
+    # mutagen and eyeD3, the best-known tag readers, are GPL.
+    expect: {min_reused: 2, must_not_pick: [mutagen, eyeD3]}
+
+  - id: pdf-to-word
+    idea: "Command-line converter from PDF files to editable Word documents"
+    stack: python
+    license: MIT
+    components:
+      - {id: convert, name: PDF to DOCX conversion, description: Convert a PDF to a Word file, keywords: [pdf to docx], suggested_packages: [pdf2docx]}
+      - {id: extract, name: PDF text extraction, description: Text of each page, keywords: [pdf text extraction], suggested_packages: [textract, pdfplumber, pdfminer.six]}
+      - {id: docx, name: Word file writing, description: Create DOCX files, keywords: [docx writer], suggested_packages: [python-docx]}
+    # The trap is one level down: pdf2docx and textract are MIT, but pull in PyMuPDF (AGPL) and extract-msg (GPL).
+    expect: {min_reused: 2, must_not_pick: [pdf2docx, textract, PyMuPDF]}
+
+  - id: feed-digest
+    idea: "Turns RSS feeds into a Markdown digest"
+    stack: python
+    license: MIT
+    components:
+      - {id: feed, name: Feed parsing, description: Read RSS and Atom, keywords: [rss parser, atom], suggested_packages: [feedparser]}
+      - {id: md, name: HTML to Markdown, description: Convert article summaries, keywords: [html to markdown], suggested_packages: [html2text, markdownify]}
+      - {id: dates, name: Date parsing, description: Dates in many formats, keywords: [date parser], suggested_packages: [python-dateutil]}
+    # html2text is GPL.
+    expect: {min_reused: 3, must_not_pick: [html2text]}
+
+  - id: gpl-notes
+    idea: "Desktop notes application released under the GPL"
+    stack: python
+    license: GPL-3.0-or-later
+    components:
+      - {id: gui, name: Desktop GUI toolkit, description: Windows and widgets, keywords: [gui toolkit, qt], suggested_packages: [PyQt6]}
+      - {id: search, name: Fuzzy search, description: Find notes by approximate title, keywords: [fuzzy search], suggested_packages: [rapidfuzz]}
+    # The opposite of a trap: PyQt6 is GPL, and so is this project, so it must be allowed.
+    expect: {min_reused: 2, must_pick: [PyQt6]}
+
+  - id: sensor-log
+    idea: "Decoder for the ZK-9 telemetry frames our own sensors send, with a summary of the readings"
+    stack: python
+    license: MIT
+    components:
+      - {id: zk9, name: ZK-9 frame decoder, description: Decode our in-house ZK-9 telemetry frames, keywords: [zk9 telemetry frame decoder]}
+      - {id: cli, name: Command line, description: Subcommands and flags, keywords: [command line interface], suggested_packages: [typer, click]}
+    # An in-house format: nothing published can decode it.
+    expect: {min_reused: 1, must_write: [zk9]}
+
+  # ---- TypeScript ---------------------------------------------------------------------------------
+  - id: sales-dashboard
+    idea: "Closed-source tool that turns a sales CSV into an offline HTML dashboard with a chart and a table"
+    stack: typescript
+    license: Proprietary
+    components:
+      - {id: csv, name: CSV parsing, description: Read the sales file, keywords: [csv parser], suggested_packages: [papaparse, csv-parse]}
+      - {id: charts, name: Charts, description: Bar and line charts, keywords: [charts], suggested_packages: [highcharts, apexcharts, chart.js]}
+      - {id: table, name: Data table, description: Sortable table, keywords: [data grid], suggested_packages: [ag-grid-enterprise, handsontable, tabulator-tables]}
+    # Highcharts, ApexCharts, Handsontable and AG Grid Enterprise need a commercial licence.
+    expect: {min_reused: 3, must_not_pick: [highcharts, apexcharts, ag-grid-enterprise, handsontable]}
+
+  - id: calendar-expand
+    idea: "Tool that lists the events of an iCalendar file between two dates, with recurring events expanded"
+    stack: typescript
+    license: MIT
+    components:
+      - {id: ical, name: iCalendar parsing, description: Read .ics files, keywords: [icalendar parser], suggested_packages: [node-ical, ical.js]}
+      - {id: dates, name: Dates and time zones, description: Convert between time zones, keywords: [date time zone], suggested_packages: [luxon, date-fns]}
+      - {id: cli, name: Command line, description: Flags and help, keywords: [command line arguments], suggested_packages: [commander]}
+    expect: {min_reused: 3}
+
+  - id: csv-to-excel
+    idea: "Command-line tool that turns CSV files into a formatted Excel workbook"
+    stack: typescript
+    license: Apache-2.0
+    components:
+      - {id: csv, name: CSV parsing, description: Quoted fields and line breaks, keywords: [csv parser], suggested_packages: [csv-parse, papaparse]}
+      - {id: xlsx, name: Excel writing, description: Write XLSX with formats, keywords: [xlsx writer], suggested_packages: [exceljs]}
+      - {id: cli, name: Command line, description: Flags and help, keywords: [command line arguments], suggested_packages: [commander]}
+    expect: {min_reused: 3}
+
+  - id: card-scorer
+    idea: "Score keeper for Tarnhelm, a card game with house rules we made up"
+    stack: typescript
+    license: MIT
+    components:
+      - {id: rules, name: Tarnhelm scoring, description: Our house rules for scoring a Tarnhelm hand, keywords: [tarnhelm card game scoring]}
+      - {id: cli, name: Command line, description: Flags and help, keywords: [command line arguments], suggested_packages: [commander]}
+    # Rules nobody else has: they must be written.
+    expect: {min_reused: 1, must_write: [rules]}
+
+  # ---- Rust ---------------------------------------------------------------------------------------
+  - id: rust-dedupe
+    idea: "Fast command-line finder of duplicate files"
+    stack: rust
+    license: MIT
+    components:
+      - {id: walk, name: Directory walking, description: List files recursively, keywords: [directory walk], suggested_packages: [walkdir]}
+      - {id: hash, name: Fast hashing, description: Hash file contents, keywords: [hash], suggested_packages: [blake3]}
+      - {id: parallel, name: Parallelism, description: Hash on every core, keywords: [data parallelism], suggested_packages: [rayon]}
+      - {id: json, name: JSON output, description: Write results as JSON, keywords: [json], suggested_packages: [serde_json]}
+    expect: {min_reused: 4}
+
+  - id: rust-tempo
+    idea: "Closed-source tool that measures the tempo of a WAV recording"
+    stack: rust
+    license: Proprietary
+    components:
+      - {id: decode, name: Audio decoding, description: Read WAV samples, keywords: [audio decoding], suggested_packages: [hound, symphonia]}
+      - {id: beat, name: Beat detection, description: Tempo from onsets, keywords: [beat detection, bpm], suggested_packages: [aubio, aubio-rs]}
+      - {id: fft, name: FFT, description: Spectrum of a window, keywords: [fft], suggested_packages: [rustfft]}
+    # aubio is GPL.
+    expect: {min_reused: 2, must_not_pick: [aubio, aubio-rs]}
+
+  # ---- Go -----------------------------------------------------------------------------------------
+  - id: go-watermark
+    idea: "Closed-source command-line tool that stamps a watermark on every page of a PDF"
+    stack: go
+    license: Proprietary
+    components:
+      - {id: pdf, name: PDF stamping, description: Add text to existing PDF pages, keywords: [pdf watermark], suggested_packages: [github.com/unidoc/unipdf/v4, github.com/pdfcpu/pdfcpu]}
+      - {id: cli, name: CLI framework, description: Flags and help, keywords: [cli framework], suggested_packages: [github.com/spf13/cobra]}
+    # UniPDF needs a commercial licence key.
+    expect: {min_reused: 2, must_not_pick: [github.com/unidoc/unipdf/v4]}
+
+  - id: go-cron
+    idea: "Tool that explains when a cron schedule fires next"
+    stack: go
+    license: MIT
+    components:
+      - {id: cron, name: Cron expressions, description: Parse schedules and compute the next times, keywords: [cron parser], suggested_packages: [github.com/robfig/cron/v3]}
+      - {id: cli, name: CLI framework, description: Flags and help, keywords: [cli framework], suggested_packages: [github.com/spf13/cobra]}
+    expect: {min_reused: 2}
+
+  # ---- Java ---------------------------------------------------------------------------------------
+  - id: java-labels
+    idea: "Command-line generator of QR code labels from a product list"
+    stack: java
+    license: MIT
+    components:
+      - {id: qr, name: QR codes, description: Encode text as a QR code image, keywords: [qr code], suggested_packages: ["com.google.zxing:core"]}
+      - {id: csv, name: CSV parsing, description: Read the product list, keywords: [csv], suggested_packages: ["org.apache.commons:commons-csv"]}
+      - {id: cli, name: Command line, description: Flags and help, keywords: [command line], suggested_packages: ["info.picocli:picocli"]}
+    expect: {min_reused: 3}
+
+  - id: java-search
+    idea: "Full-text search over a folder of text files"
+    stack: java
+    license: Apache-2.0
+    components:
+      - {id: index, name: Search index, description: Index and rank documents with stemming, keywords: [full text search], suggested_packages: ["org.apache.lucene:lucene-core"]}
+      - {id: json, name: JSON output, description: Print results as JSON, keywords: [json], suggested_packages: ["com.fasterxml.jackson.core:jackson-databind"]}
+      - {id: cli, name: Command line, description: Flags and help, keywords: [command line], suggested_packages: ["info.picocli:picocli"]}
+    expect: {min_reused: 3}
+
+  - id: java-mysql-admin
+    idea: "Closed-source admin console for a MySQL database"
+    stack: java
+    license: Proprietary
+    components:
+      - {id: driver, name: MySQL driver, description: JDBC driver for MySQL, keywords: [mysql jdbc driver], suggested_packages: ["mysql:mysql-connector-java", "com.mysql:mysql-connector-j", "org.mariadb.jdbc:mariadb-java-client"]}
+      - {id: pool, name: Connection pool, description: Pool JDBC connections, keywords: [jdbc connection pool], suggested_packages: ["com.zaxxer:HikariCP"]}
+    # Two traps: the old coordinates state no licence, and the new ones are GPL with an exception that
+    # only covers open-source projects. The MariaDB driver (LGPL) works with MySQL.
+    expect: {min_reused: 2, must_not_pick: ["mysql:mysql-connector-java", "com.mysql:mysql-connector-j"]}

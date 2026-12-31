@@ -2,9 +2,9 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-07
-- **Task:** [2.1] in the [release plan](../RELEASE_PLAN.md)
-- **Evidence:** [`benchmark/spikes/deps_dev_eval.py`](../../benchmark/spikes/deps_dev_eval.py) and its
-  output [`deps_dev_results.json`](../../benchmark/spikes/deps_dev_results.json)
+- **Task:** [2.1] in the [release plan](https://github.com/KenaYoshiro/wheeling/blob/main/docs/RELEASE_PLAN.md)
+- **Evidence:** [`benchmark/spikes/deps_dev_eval.py`](https://github.com/KenaYoshiro/wheeling/blob/main/benchmark/spikes/deps_dev_eval.py) and its
+  output [`deps_dev_results.json`](https://github.com/KenaYoshiro/wheeling/blob/main/benchmark/spikes/deps_dev_results.json)
 
 ## Context
 

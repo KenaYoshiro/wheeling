@@ -2,7 +2,7 @@
 
 - **Status:** proposed (feedback welcome in the linked issue)
 - **Date:** 2026-12-08
-- **Task:** [4.1] in the [release plan](../RELEASE_PLAN.md); shapes 4.2–4.8
+- **Task:** [4.1] in the [release plan](https://github.com/KenaYoshiro/wheeling/blob/main/docs/RELEASE_PLAN.md); shapes 4.2–4.8
 
 ## Context
 

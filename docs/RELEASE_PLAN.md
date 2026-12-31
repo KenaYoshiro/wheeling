@@ -154,10 +154,10 @@ the hardest milestone; keep the scope to **Python and TypeScript** for 1.0.
 
 | # | Task | Details | Done when | Depends on | Effort |
 |---|---|---|---|---|---|
-| 5.1 | Grow the benchmark | 20+ ideas across Python, TypeScript, Rust, Go and Java, including licence traps (AGPL, no-licence, GPL dependency) and "nothing exists" cases. | `benchmark/ideas.yaml` ≥ 20 ideas, each with expectations. | M3 | 3 d |
+| ✅ 5.1 | Grow the benchmark | 20+ ideas across Python, TypeScript, Rust, Go and Java, including licence traps (AGPL, no-licence, GPL dependency) and "nothing exists" cases. | `benchmark/ideas.yaml` ≥ 20 ideas, each with expectations. Done: 24 ideas, all passing. They found that npm search hits unrelated to a component could become picks. | M3 | 3 d |
 | 5.2 | Agent-vs-agent harness | Run the same ideas with a plain coding agent and with agent + wheeling (MCP), headless. Measure pass rate (tests), tokens, wall time and licence errors. Run each 3× to account for randomness. | `benchmark/compare.py` produces a results table. | M4, 5.1 | 5 d |
 | 5.3 | Publish results | Add results to the README and a `docs/benchmark.md` page with method and raw data. Be honest about where wheeling doesn't help. | Published; reproducible with one command. | 5.2 | 1 d |
-| 5.4 | Freeze formats | Export JSON Schema from the models (`schema/v1/plan.json`); add a `schema_version` field; write a deprecation policy. | Schema is published and tested against generated plans. | — | 2 d |
+| ✅ 5.4 | Freeze formats | Export JSON Schema from the models (`schema/v1/plan.json`); add a `schema_version` field; write a deprecation policy. | Schema is published and tested against generated plans. Done: `schema/v1/plan.json`, `wheeling schema`, `docs/formats.md`; a plan written by 0.4.0 is a test fixture. | — | 2 d |
 | 5.5 | Docs site | MkDocs Material on GitHub Pages: quick start, MCP setup per agent (Claude Code, Cursor, Codex, Copilot, Gemini CLI), licence policy, configuration, architecture, FAQ. | Site live; linked from README and PyPI. | — | 3 d |
 | 5.6 | Beta feedback | Announce the beta; collect issues from real users for 2 weeks; fix the top problems. | All "bug" issues labelled `beta-blocker` closed. | 5.3, 5.5 | ongoing |
 

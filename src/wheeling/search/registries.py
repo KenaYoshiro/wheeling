@@ -17,7 +17,7 @@ import httpx
 
 from wheeling.licenses.repo import github_repo
 from wheeling.models import Candidate, Component, Source
-from wheeling.search.base import query_terms
+from wheeling.search.base import is_about, query_terms
 
 log = logging.getLogger(__name__)
 
@@ -147,6 +147,12 @@ def _license_from_info(info: dict) -> str | None:
     return lic or None  # may be full licence text; the normaliser handles it
 
 
+def _about(pkg: dict) -> str:
+    """What an npm search hit says about itself."""
+    keywords = pkg.get("keywords") if isinstance(pkg.get("keywords"), list) else []
+    return " ".join([pkg["name"], pkg.get("description") or "", *map(str, keywords)])
+
+
 class NpmSearch:
     name = "npm"
 
@@ -163,6 +169,7 @@ class NpmSearch:
             r.raise_for_status()
             pkgs = [o["package"] for o in r.json().get("objects", [])
                     if isinstance(o.get("package"), dict) and o["package"].get("name")]
+            pkgs = [p for p in pkgs if p["name"] in component.suggested_packages or is_about(component, _about(p))]
         except (httpx.HTTPError, ValueError, KeyError, TypeError) as e:
             log.warning("npm search failed for %s: %s", component.id, e)
             self.issues.append(f"npm search failed for '{component.id}' ({type(e).__name__}), "

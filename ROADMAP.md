@@ -49,9 +49,14 @@ Short checklist. For the detailed plan to 1.0 (tasks, acceptance criteria, effor
 - [ ] File-level licence scan of vendored code (ScanCode toolkit)
 
 ## v0.5 (beta) → v1.0
-- [ ] Agent-vs-agent benchmark, frozen JSON schema, docs site, external licence review
+- [x] Frozen plan format: JSON Schema, `schema_version`, deprecation policy
+- [x] Agent-vs-agent harness (`benchmark/compare.py`)
+- [ ] Agent-vs-agent results published
+- [ ] Docs site live on GitHub Pages (written; Pages has to be switched on)
+- [ ] Beta feedback
+- [ ] External licence review
 
 ## Benchmark (ongoing)
-- [ ] Grow `benchmark/ideas.yaml` to 20+ ideas across stacks
+- [x] Grow `benchmark/ideas.yaml` to 20+ ideas across stacks
 - [ ] Baseline: plain agent vs agent + wheeling (pass rate, tokens, time, licence errors)
 - [ ] Publish results in the README at every release
