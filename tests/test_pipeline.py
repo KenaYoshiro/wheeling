@@ -195,3 +195,11 @@ async def test_a_suggestion_ruled_out_when_verified_makes_room():
     found = await pick_for(["one", "two"], cand("one", "MIT"), cand("two", "MIT", rank=1), cand("hit", "MIT", rank=2),
                            checks=Verifiers(deps=Deps()))
     assert found == "two"
+
+
+async def test_a_repository_that_does_something_else_is_only_for_reading():
+    browser = cand("coleifer/sqlite-web", "MIT", source=Source.GITHUB, stars=4_000, description="SQLite browser")
+    c = Component(id="x", name="SQLite persistence", description="d", keywords=["sqlite"])
+    plan = await plan_component(c, "python", "MIT", [FakeProvider({"x": [browser]})])
+    assert plan.status == "write" and plan.alternatives[0].reuse_mode == M.REFERENCE
+    assert "description doesn't say" in plan.alternatives[0].reasons[-1]

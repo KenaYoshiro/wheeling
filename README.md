@@ -17,14 +17,27 @@ what you really have to write. Then it **tests the picks in a sandbox** and star
 Your idea ─► Components ─► Search ─► Licence + health check ─► Plan ─► Sandbox test ─► New project
 ```
 
-> Status: **alpha (v0.4)**, [on PyPI](https://pypi.org/project/wheeling/). Commands and formats may still
-> change before 1.0; see the [release plan](https://github.com/KenaYoshiro/wheeling/blob/main/docs/RELEASE_PLAN.md).
+> Status: **beta (v0.5)**, [on PyPI](https://pypi.org/project/wheeling/), with a [docs site](https://kenayoshiro.github.io/wheeling/).
+> Commands may still change before 1.0; see the [release plan](https://github.com/KenaYoshiro/wheeling/blob/main/docs/RELEASE_PLAN.md).
 > The plan's JSON format is [stable and has a schema](https://github.com/KenaYoshiro/wheeling/blob/main/docs/formats.md).
 
 **Contents:** [What you need](#what-you-need) · [With a coding agent](#use-it-with-a-coding-agent) ·
 [In the terminal](#use-it-in-the-terminal) · [Reading a plan](#reading-a-plan) ·
 [Choosing an LLM](#choosing-an-llm) · [Commands](#commands) · [More features](#more-features) ·
 [Troubleshooting](#troubleshooting)
+
+## Does it help?
+
+We gave a coding agent 22 small projects, three times each, with and without wheeling:
+
+| | Agent alone | Agent + wheeling |
+|---|---|---|
+| Projects with a licence conflict | 4 of 66 | **0 of 66** |
+| Projects that work | 66 of 66 | 66 of 66 |
+| Total cost | $1.17 | $1.17 |
+
+So it kept GPL code out of projects that can't use it, at no extra cost, but didn't make the agent finish more of them. That's with
+one small model (Claude Haiku 5.5) and easy tasks. [Method, limits and raw data](https://kenayoshiro.github.io/wheeling/benchmark/).
 
 ## What you need
 

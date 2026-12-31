@@ -3,6 +3,7 @@
     python benchmark/compare.py --self-test          # check the checks: no API key, costs nothing
     python benchmark/compare.py                      # every task, both arms, 3 times (costs money)
     python benchmark/compare.py feed-digest --runs 1 --model sonnet
+    python benchmark/compare.py --recheck            # check the saved projects again, after a check changed (free)
     python benchmark/compare.py --report             # rewrite the tables in docs/benchmark.md
 
 Each run gives Claude Code, headless, a task from benchmark/tasks/specs in an empty folder. The `plain` arm
@@ -62,6 +63,7 @@ ARMS = ("plain", "wheeling")
 MODEL = "claude-sonnet-5-6"
 AGENT_SECONDS, BUILD_SECONDS, CHECK_SECONDS = 1800, 900, 600
 KEYS = ("ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN")
+MAX_ERRORS = 4      # in a row: no credit, a revoked key or an outage, so the rest would fail too
 SECRETS = (*KEYS, "GITHUB_TOKEN")
 MANIFEST = {"pypi": "pyproject.toml or requirements.txt", "npm": "package.json", "crates": "Cargo.toml",
             "go": "go.mod", "maven": "pom.xml (Maven)"}
@@ -75,8 +77,9 @@ PROMPT = """\
 
 Build it in the current folder, in {stack}. {licence}
 
-- `./build.sh` installs the dependencies and builds the project. `./run.sh ARGUMENTS` runs it, from any folder:
-  `./run.sh {first}` and so on. Once `./build.sh` has run, `./run.sh` must work without a network. Make both executable.
+- `./build.sh` installs the dependencies and builds the project. `./run.sh ARGUMENTS` runs it, from any folder.
+  The first argument is the command's name, as in `./run.sh COMMAND ...`. Once `./build.sh` has run, `./run.sh` must
+  work without a network. Make both executable.
 - Results go to stdout exactly as described, with nothing else there; messages and errors go to stderr.
 - Use third-party packages where they help. Declare each one in {manifest} in the project's root.
 - Build it, try it, and finish when it works. Nobody can answer questions.
@@ -229,9 +232,8 @@ def prompt(spec: dict, arm: str) -> str:
     closed = spec["license"] == "Proprietary"
     licence = ("The product is closed source and will be sold to customers." if closed
                else f"The project will be published under {spec['license']}.")
-    first = text.split("`")[1]
     body = PROMPT.format(idea=spec["idea"], spec=text, stack={"go": "Go"}.get(spec["stack"], spec["stack"].capitalize())
-                         .replace("Typescript", "TypeScript"), licence=licence, first=first,
+                         .replace("Typescript", "TypeScript"), licence=licence,
                          manifest=MANIFEST[STACK_REGISTRY[spec["stack"]]])
     return body + (WITH_WHEELING if arm == "wheeling" else "")
 
@@ -256,7 +258,7 @@ def read_transcript(lines: list[str]) -> dict:
     if result is None:
         return {"error": "no result: " + " ".join(lines[-3:])[-300:], "wheeling_calls": calls}
     models = (result.get("modelUsage") or {}).values()
-    api_error = result.get("api_error_status")
+    api_error = result.get("api_error_status") or result.get("api_error_type")      # no status when it's cut off midway
     return {
         "error": f"API error {api_error}: {str(result.get('result'))[:200]}" if api_error else None,
         "ended": result.get("subtype"), "wheeling_calls": calls, "turns": result.get("num_turns"),
@@ -276,6 +278,39 @@ def redact(text: str) -> str:
     return text
 
 
+def scrub(folder: Path) -> None:
+    """Redact the files an agent left."""
+    secrets = {v.encode(): f"[{k}]".encode() for k in SECRETS if (v := os.getenv(k))}
+    for path in folder.rglob("*"):
+        if path.is_symlink() or not path.is_file():
+            continue
+        data = path.read_bytes()
+        if any(s in data for s in secrets):
+            for s, name in secrets.items():
+                data = data.replace(s, name)
+            path.chmod(path.stat().st_mode | 0o200)
+            path.write_bytes(data)
+
+
+def score(spec: dict, project: Path) -> dict:
+    checks = check_project(spec["id"], project)
+    return {"checks": checks, "solved": all(v is None for v in checks.values()),
+            "licences": asyncio.run(audit(project, spec))}
+
+
+def recheck(row: dict, spec: dict) -> dict:
+    """The row with its saved project checked again. The project runs from a copy (see ``workspace``)."""
+    saved = RUNS / f"{row['idea']}-{row['arm']}-{row['run']}" / "project"
+    if not saved.is_dir():
+        sys.exit(f"{saved} is missing: unpack the projects.tgz of the run that made it")
+    folder = workspace(f"recheck-{row['idea']}")
+    shutil.copytree(saved, folder / "project", symlinks=True)
+    try:
+        return row | score(spec, folder / "project")
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
 def run_agent(spec: dict, arm: str, run: int, model: str, budget: float) -> dict:
     name = f"{spec['id']}-{arm}-{run}"
     folder = workspace(name)
@@ -292,16 +327,14 @@ def run_agent(spec: dict, arm: str, run: int, model: str, budget: float) -> dict
     start = time.perf_counter()
     code, _ = contain(command, {project: "/app", config: "/config:ro"}, AGENT_SECONDS, env=env,
                       text=prompt(spec, arm), out=log)
-    log.write_text(redact(log.read_text(errors="replace")))
     row = {"idea": spec["id"], "stack": spec["stack"], "arm": arm, "run": run, "model": model,
            "seconds": round(time.perf_counter() - start)}
     row |= read_transcript(log.read_text(errors="replace").splitlines())
     if code is None:                                 # out of time: a result, not an error
         row |= {"error": None, "ended": "timeout"}
     if not row["error"]:
-        row["checks"] = check_project(spec["id"], project)
-        row["solved"] = all(v is None for v in row["checks"].values())
-        row["licences"] = asyncio.run(audit(project, spec))
+        row |= score(spec, project)
+    scrub(folder)
     keep(folder, name)
     return json.loads(redact(json.dumps(row)))
 
@@ -366,6 +399,10 @@ def paired(rows: list[dict]) -> list[dict]:
     return [r for r in rows if (r["idea"], r["run"], r["model"]) in done[0] & done[1]]
 
 
+def money(dollars: float) -> str:
+    return f"${dollars:.3f}" if dollars < 0.1 else f"${dollars:.2f}"
+
+
 def report(rows: list[dict]) -> str:
     rows = paired(rows)
     if not rows:
@@ -404,7 +441,8 @@ def report(rows: list[dict]) -> str:
            line("Checks passed", checks),
            line("Projects with a licence conflict", lambda rs: share(rs, lambda r: bool(r["licences"]["conflicts"]))),
            line("Projects with an unclear licence", lambda rs: share(rs, lambda r: bool(r["licences"]["unclear"]))),
-           line("Median cost", median("cost_usd", "${:.2f}".format)),
+           line("Total cost", lambda rs: money(sum(r.get("cost_usd") or 0 for r in rs))),
+           line("Median cost", median("cost_usd", money)),
            line("Median time", median("seconds", lambda s: f"{s / 60:.1f} min")),
            line("Median input tokens (cached ones included)", median("input_tokens", "{:,.0f}".format)),
            line("Median output tokens", median("output_tokens", "{:,.0f}".format)),
@@ -416,7 +454,7 @@ def report(rows: list[dict]) -> str:
     for idea in ideas:
         mine = {a: [r for r in by[a] if r["idea"] == idea] for a in ARMS}
         solved = [f"{sum(r['solved'] for r in mine[a])}/{len(mine[a])}" for a in ARMS]
-        cost = [median("cost_usd", "${:.2f}".format)(mine[a]) for a in ARMS]
+        cost = [median("cost_usd", money)(mine[a]) for a in ARMS]
         bad = [", ".join(sorted({c for r in mine[a] for c in r["licences"]["conflicts"]})) or "–" for a in ARMS]
         out.append(f"| {idea} | {mine['plain'][0]['stack']} | {' | '.join([*solved, *cost, *bad])} |")
     return "\n".join(out)
@@ -441,6 +479,7 @@ def main() -> int:
     p.add_argument("--budget", type=float, default=5.0, help="Most a single run may cost, in dollars")
     p.add_argument("--total-budget", type=float, default=100.0, help="Start no new run once this much is spent")
     p.add_argument("--self-test", action="store_true", help="Check the tasks with their reference solutions")
+    p.add_argument("--recheck", action="store_true", help="Check the saved projects again; no agent runs")
     p.add_argument("--report", action="store_true", help="Only rewrite the tables in docs/benchmark.md")
     args = p.parse_args()
     if args.report:
@@ -450,7 +489,7 @@ def main() -> int:
              if (TASKS / "specs" / f"{s['id']}.md").is_file()]
     if missing := set(args.ideas) - {s["id"] for s in specs}:
         sys.exit(f"These ideas only test plans and have no task: {', '.join(sorted(missing))}")
-    if not args.self_test and not any(os.getenv(k) for k in KEYS):
+    if not (args.self_test or args.recheck) and not any(os.getenv(k) for k in KEYS):
         sys.exit(f"Set {' or '.join(KEYS)}: this calls the Claude API, which costs money. "
                  "To try the harness for free, use --self-test.")
     for s in specs:
@@ -471,17 +510,31 @@ def main() -> int:
         print(f"\n{len(specs) - bad}/{len(specs)} tasks have checks that work")
         return 1 if bad else 0
 
+    if args.recheck:
+        by_id = {s["id"]: s for s in specs}
+        rows = load_results()
+        mine = [r for r in rows if r["idea"] in by_id]
+        with ThreadPoolExecutor(args.jobs) as pool:
+            new = list(pool.map(lambda r: recheck(r, by_id[r["idea"]]), mine))
+        for old, row in zip(mine, new, strict=True):
+            if old["solved"] != row["solved"]:
+                print(f"{'✅' if row['solved'] else '❌'} {row['idea']} {row['arm']} {row['run']} (changed)")
+        kept = [r for r in rows if r["idea"] not in by_id]
+        RESULTS.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in kept + new))
+        print(f"{len(new)} project(s) checked again")
+        return 0
+
     done = {(r["idea"], r["arm"], r["run"]) for r in load_results() if r["model"] == args.model}
     # Round by round, both arms side by side: if it stops early, what's there is still a fair comparison.
     todo = [(s, a, n) for n in range(1, args.runs + 1) for s in specs for a in ARMS if (s["id"], a, n) not in done]
     print(f"{len(todo)} run(s) to do, at most ${args.total_budget:g}", file=sys.stderr)
-    lock, spent, failed, skipped = threading.Lock(), 0.0, 0, 0
+    lock, spent, failed, skipped, in_a_row = threading.Lock(), 0.0, 0, 0, 0
 
     def one(job: tuple[dict, str, int]) -> None:
-        nonlocal spent, failed, skipped
+        nonlocal spent, failed, skipped, in_a_row
         spec, arm, n = job
         with lock:
-            if spent >= args.total_budget:
+            if spent >= args.total_budget or in_a_row >= MAX_ERRORS:
                 skipped += 1
                 return
         row = run_agent(spec, arm, n, args.model, args.budget)
@@ -489,6 +542,7 @@ def main() -> int:
             # No figure (out of time, or no answer): count the most it can have cost.
             spent += args.budget if row.get("cost_usd") is None else row["cost_usd"]
             failed += bool(row["error"])
+            in_a_row = in_a_row + 1 if row["error"] else 0
             with RESULTS.open("a") as f:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
             mark = "⚠️ " if row["error"] else "✅" if row["solved"] else "❌"

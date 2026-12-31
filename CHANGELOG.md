@@ -7,6 +7,11 @@ changes; each one is called out below.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-31
+
+First beta. In 132 benchmark runs with Claude Haiku 5.5, an agent alone put a GPL package into a project that can't use one in 4 of
+66 runs; with wheeling, in none. Both solved every task at the same total cost. [Method and limits](docs/benchmark.md).
+
 ### Added
 - The plan format is versioned and published (task 5.4): plans have a `schema_version` (1), and
   [`schema/v1/plan.json`](schema/v1/plan.json) is their JSON Schema, also printed by `wheeling schema`. Plans from
@@ -15,7 +20,7 @@ changes; each one is called out below.
 - The benchmark has 24 ideas in five languages (task 5.1), with GPL, AGPL, commercial and unlicensed traps, copyleft
   hidden in a dependency, a GPL project that may use GPL code, and parts nothing published covers.
 - `benchmark/compare.py` (task 5.2) compares a coding agent with and without wheeling on 22 tasks: hidden checks,
-  licence conflicts, cost, tokens and time. No results are published yet.
+  licence conflicts, cost, tokens and time. `--recheck` scores saved projects again.
 - A docs site (task 5.5): quick start, MCP setup for Claude Code, Cursor, Codex, Copilot and Gemini CLI, configuration,
   licence policy, benchmark, FAQ.
 
@@ -28,6 +33,11 @@ changes; each one is called out below.
 - Usable packages suggested for a component rank before search hits, and ruled-out ones no longer push the next ones
   down. Before, a repository to copy code from could beat them: `chart.js` lost because the two charting packages
   suggested before it are commercial, and the `commons-csv` package lost to its own repository.
+- A repository found by searching is only picked to copy code from if its name and description have most of the words of
+  the component's name. Agents asking for "SQLite persistence" got a database browser. The others are still listed to read.
+- When PyPI's licence field only says "GPL", the version comes from the classifier if there's one (`Unidecode` is
+  GPL-2.0-or-later, not GPL-3.0-only).
+- The Zope Public License 2.0 and 2.1 (`waitress`, `zope.interface`) is known: permissive.
 
 ## [0.4.0] - 2026-12-30
 
@@ -344,7 +354,8 @@ First public release on PyPI.
 - Licence engine: SPDX normalisation, per-candidate verdicts, cross-pick compatibility.
 - `wheeling` CLI and MCP server.
 
-[Unreleased]: https://github.com/KenaYoshiro/wheeling/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/KenaYoshiro/wheeling/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/KenaYoshiro/wheeling/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/KenaYoshiro/wheeling/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/KenaYoshiro/wheeling/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/KenaYoshiro/wheeling/compare/v0.1.2...v0.2.0

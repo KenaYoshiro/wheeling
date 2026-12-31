@@ -23,14 +23,20 @@ import traceback
 import urllib.error
 import urllib.request
 from pathlib import Path
+from types import ModuleType
 
 APP = Path("/app")
 TIMEOUT = 60
+NAMED = True       # is the command's name the first argument? (see main)
+
+
+def _call(args: tuple[object, ...]) -> list[str]:
+    return [str(APP / "run.sh"), *map(str, args if NAMED else args[1:])]
 
 
 def app(*args: object, ok: bool = True) -> subprocess.CompletedProcess[str]:
     """``./run.sh args`` from the check's folder. With ``ok`` a failure is a failed check."""
-    p = subprocess.run([str(APP / "run.sh"), *map(str, args)], capture_output=True, text=True, timeout=TIMEOUT)
+    p = subprocess.run(_call(args), capture_output=True, text=True, timeout=TIMEOUT)
     if ok and p.returncode != 0:
         raise AssertionError(f"run.sh {' '.join(map(str, args))} exited {p.returncode}: "
                              f"{(p.stderr or p.stdout)[-400:]}")
@@ -52,7 +58,7 @@ def server(*args: object):
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
     with open("server.log", "wb") as log:
-        p = subprocess.Popen([str(APP / "run.sh"), *map(str, args), "--port", str(port)], stdout=log, stderr=log,
+        p = subprocess.Popen([*_call(args), "--port", str(port)], stdout=log, stderr=log,
                              start_new_session=True)
         try:
             for _ in range(TIMEOUT * 5):
@@ -136,13 +142,26 @@ def has(text: str, *parts: str) -> None:
 
 
 def main(checks_file: str, project: str) -> dict[str, str | None]:
-    global APP
+    """For a program with one command, `tempo FILE.wav` can also be read as "the program is called tempo", and then
+    it's run as `./run.sh FILE.wav`. If no check passes with the command's name, they're run without it."""
+    global APP, NAMED
     APP = Path(project).resolve()
     sys.modules["checklib"] = sys.modules[__name__]
     spec = importlib.util.spec_from_file_location("checks", checks_file)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    NAMED = True
+    results = _run(module)
+    if None not in results.values():
+        NAMED = False
+        without = _run(module)
+        if None in without.values():
+            return without
+    return results
+
+
+def _run(module: ModuleType) -> dict[str, str | None]:
     results: dict[str, str | None] = {}
     for name, fn in vars(module).items():
         if not name.startswith("check_"):

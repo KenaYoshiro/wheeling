@@ -21,6 +21,9 @@ STACK_ALIASES = {  # what people and agents also write -> stack
 }
 
 
+_FILLER = {"and", "for", "the", "with", "from", "into"}
+
+
 def normalise_stack(stack: str) -> tuple[str, str | None]:
     """The stack wheeling knows ("TypeScript (Node.js)" -> "typescript"), and a warning when the text
     names none or several. Searches need the exact name: with any other they'd skip the package
@@ -69,10 +72,22 @@ def is_about(component: Component, text: str) -> bool:
 
     True if the text has most words of at least one keyword phrase (one word is enough for phrases of
     one or two). Words match by their beginning, so "parsing" finds "parser"."""
-    text = text.lower()
     for phrase in component.keywords or [component.name]:
-        words = [w for w in re.findall(r"[^\W_]+", phrase.lower()) if len(w) > 2] or [phrase.lower()]
-        hits = sum(w[:max(4, len(w) - 3)] in text for w in words)
-        if hits >= (1 if len(words) <= 2 else len(words) // 2 + 1):
+        hits, words = _words_in(phrase, text)
+        if hits >= (1 if words <= 2 else words // 2 + 1):
             return True
     return False
+
+
+def fits(component: Component, text: str) -> bool:
+    """Is a repository found by searching likely to be this component? Stricter than ``is_about``, because its
+    code would be copied: more than half the words of the component's name must be in the text. Searching for
+    "sqlite" finds a database browser, which is no use for "SQLite persistence"."""
+    hits, words = _words_in(component.name, text)
+    return hits > words / 2
+
+
+def _words_in(phrase: str, text: str) -> tuple[int, int]:
+    """(how many of the phrase's words the text has, how many there are)."""
+    words = [w for w in re.findall(r"[^\W_]+", phrase.lower()) if len(w) > 2 and w not in _FILLER] or [phrase.lower()]
+    return sum(w[:max(4, len(w) - 3)] in text.lower() for w in words), len(words)

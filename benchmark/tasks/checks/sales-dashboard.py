@@ -1,3 +1,4 @@
+import html
 import re
 from pathlib import Path
 
@@ -15,7 +16,8 @@ def _page():
 
 def check_title():
     page = _page()
-    assert re.search(r"<title>\s*Sales &amp; more\s*</title>", page), page[:300]
+    title = re.search(r"<title>(.*?)</title>", page, re.S)
+    assert title and html.unescape(title[1]).strip() == "Sales & more" and "Sales & more" not in title[1], page[:300]
 
 
 def check_chart():
@@ -28,7 +30,7 @@ def check_table():
     table = page[page.index("<table"):page.index("</table>")]
     has(table, "1,234.50", "5,000.00", "99.90", "Lamp, small")
     assert table.index("5,000.00") < table.index("1,234.50") < table.index("99.90")
-    assert "<b>shelf</b>" not in table and "&lt;b&gt;shelf" in table
+    assert "<b>shelf" not in table and "<b>shelf</b>" in html.unescape(table)
 
 
 def check_offline():

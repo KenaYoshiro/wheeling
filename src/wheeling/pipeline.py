@@ -27,9 +27,9 @@ from wheeling.models import (
     ReuseMode,
 )
 from wheeling.policy import DEFAULT, Policy
-from wheeling.reuse import AS_REPORTED, evaluate_candidate, relevance
+from wheeling.reuse import AS_REPORTED, MODE_BONUS, evaluate_candidate, relevance
 from wheeling.search import SearchProvider, default_providers
-from wheeling.search.base import STACK_REGISTRY, normalise_stack
+from wheeling.search.base import STACK_REGISTRY, fits, normalise_stack
 from wheeling.search.github import RepoLookup
 
 USABLE = (ReuseMode.DEPEND, ReuseMode.VENDOR)
@@ -133,6 +133,17 @@ async def _verify(e: Evaluation, stack: str, target_license: str, policy: Policy
     return new
 
 
+def _check_fit(e: Evaluation, component: Component) -> Evaluation:
+    """A repository whose own words don't say it's this component is something to read, not to copy from."""
+    c = e.candidate
+    if c.source not in FORGES or e.reuse_mode != ReuseMode.VENDOR or fits(component, f"{c.name} {c.description}"):
+        return e
+    return e.model_copy(update={
+        "reuse_mode": ReuseMode.REFERENCE,
+        "score": round(e.score - MODE_BONUS[ReuseMode.VENDOR] + MODE_BONUS[ReuseMode.REFERENCE], 3),
+        "reasons": [*e.reasons, "Found by searching, and its description doesn't say it does this: reference only."]})
+
+
 def _repo_of(c: Candidate) -> tuple[str, str, bool] | None:
     return github_repo(c.repository or c.url) if c.source not in FORGES else None
 
@@ -184,7 +195,7 @@ async def plan_component(component: Component, stack: str, target_license: str,
                          policy: Policy | None = None, checks: Verifiers | None = None) -> ComponentPlan:
     batches = await asyncio.gather(*(p.search(component, stack, limit) for p in providers))
     candidates = _dedupe([c for batch in batches for c in batch])
-    evals = [evaluate_candidate(c, stack, target_license, policy) for c in candidates]
+    evals = [_check_fit(evaluate_candidate(c, stack, target_license, policy), component) for c in candidates]
     if checks and checks.repo:
         evals = await _check_quiet(evals, stack, target_license, policy, checks.repo)
     evals = await _verify_picks(evals, component, stack, target_license, policy, checks or Verifiers())

@@ -132,6 +132,8 @@ OBLIGATIONS: dict[str, list[str]] = {
                    "Mark files you modified."],
     "Zlib": ["Don't misrepresent the origin; mark altered versions."],
     "BSL-1.0": ["Keep the licence text with source copies."],
+    "ZPL-2.0": ["Keep the copyright notice and licence text; mark changed files."],
+    "ZPL-2.1": ["Keep the copyright notice and licence text; mark changed files."],
     "PSF-2.0": ["Keep the PSF licence and copyright notice."],
     "MPL-2.0": ["Modified MPL files must stay MPL-2.0 and their source must be made available.",
                 "Keep MPL code in separate files from your own code."],

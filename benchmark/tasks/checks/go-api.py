@@ -14,7 +14,7 @@ def check_create_read_update_delete():
     with server("serve", "--db", "n.db") as base:
         n = _add(base, "One", "it's; 100%")
         assert json.loads(http("GET", f"{base}/notes/{n}")[2]) == {"id": n, "title": "One", "body": "it's; 100%"}
-        assert http("PUT", f"{base}/notes/{n}", {"title": "Two", "body": "x"})[0] == 200
+        assert http("PUT", f"{base}/notes/{n}", {"title": "Two", "body": "x"})[0] in (200, 204)
         assert json.loads(http("GET", f"{base}/notes/{n}")[2])["title"] == "Two"
         assert http("DELETE", f"{base}/notes/{n}")[0] == 204 and http("GET", f"{base}/notes/{n}")[0] == 404
         assert json.loads(http("GET", f"{base}/notes")[2]) == []

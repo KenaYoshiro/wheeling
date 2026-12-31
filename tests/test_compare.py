@@ -2,8 +2,11 @@
 correctly. Offline: no agent, no containers (`python benchmark/compare.py --self-test` runs the checks)."""
 
 import json
+import runpy
+import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import yaml
@@ -221,6 +224,7 @@ def test_secrets_an_agent_prints_are_not_kept(monkeypatch, tmp_path):
     def agent(command, mounts, timeout, env=(), text=None, out=None, **kw):
         assert set(env) == {"ANTHROPIC_API_KEY", "GITHUB_TOKEN"}
         out.write_text("ANTHROPIC_API_KEY=sk-secret GITHUB_TOKEN=gh-secret\n")
+        next(iter(mounts)).joinpath(".env").write_text("KEY=sk-secret")
         return 1, ""
 
     monkeypatch.delenv("CLAUDE_CODE_OAUTH_TOKEN", raising=False)
@@ -230,5 +234,87 @@ def test_secrets_an_agent_prints_are_not_kept(monkeypatch, tmp_path):
     monkeypatch.setattr(compare, "RUNS", tmp_path)
     spec = {"id": "feed-digest", "idea": "x", "stack": "python", "license": "MIT"}
     found = compare.run_agent(spec, "plain", 1, "m", 1.0)
-    kept = (tmp_path / "feed-digest-plain-1" / "transcript.jsonl").read_text()
+    folder = tmp_path / "feed-digest-plain-1"
+    kept = (folder / "transcript.jsonl").read_text() + (folder / "project" / ".env").read_text()
     assert "secret" not in kept + json.dumps(found) and "[ANTHROPIC_API_KEY]" in kept and found["error"]
+
+
+def test_the_feed_check_accepts_escaped_headings_but_not_escaped_bold(monkeypatch, tmp_path):
+    out = ("## News \\& more\n\n### [Newer](https://n.example/2)\n\n*Fresh* news\n\n### [Older](https://n.example/1)\n\n"
+           "Read [this](https://n.example/x) **now**\n\n- one\n- two\n\n## Atom blog\n\n### [Entry](https://a.example/e)\n\n"
+           "**Bold** claim\n")                                # what an agent's program printed in the trial run
+    monkeypatch.syspath_prepend(str(compare.TASKS))
+    monkeypatch.chdir(tmp_path)
+    checks = runpy.run_path(str(compare.TASKS / "checks" / "feed-digest.py"))
+    here = checks["check_markdown"].__globals__
+    here["app"] = lambda *args: SimpleNamespace(stdout=out)
+    checks["check_headings_and_order"]()
+    checks["check_markdown"]()
+    here["app"] = lambda *args: SimpleNamespace(stdout=out.replace("**now**", r"\*\*now\*\*"))
+    with pytest.raises(AssertionError):
+        checks["check_markdown"]()
+
+
+def test_running_out_of_credit_midway_is_an_error():
+    cut = {"type": "result", "subtype": "success", "is_error": True, "api_error_status": None,
+           "api_error_type": "invalid_request_error", "result": "Credit balance is too low", "total_cost_usd": 0.06}
+    assert "Credit balance" in compare.read_transcript([json.dumps(cut)])["error"]
+
+
+def test_stops_when_every_run_fails(monkeypatch, tmp_path):
+    started = []
+
+    def fail(spec, arm, n, model, budget):
+        started.append(spec["id"])
+        return {"idea": spec["id"], "arm": arm, "run": n, "model": model, "error": "no credit", "seconds": 1,
+                "cost_usd": 0}
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
+    monkeypatch.setattr(sys, "argv", ["compare.py", "--jobs", "1"])
+    monkeypatch.setattr(compare, "build_image", lambda: None)
+    monkeypatch.setattr(compare, "run_agent", fail)
+    monkeypatch.setattr(compare, "RUNS", tmp_path / "runs")
+    monkeypatch.setattr(compare, "RESULTS", tmp_path / "r.jsonl")
+    assert compare.main() == 1 and len(started) == compare.MAX_ERRORS
+
+
+def test_saved_projects_can_be_checked_again(monkeypatch, tmp_path):
+    project = tmp_path / "runs" / "feed-digest-plain-1" / "project"
+    project.mkdir(parents=True)
+    (project / "main.py").write_text("x = 1")
+    old = [row("plain", solved=False), row("plain", idea="go-api")]
+    (tmp_path / "r.jsonl").write_text("\n".join(map(json.dumps, old)))
+
+    def checked(idea, copy):
+        assert copy != project and (copy / "main.py").is_file()
+        return {"a": None}
+
+    async def audited(*a):
+        return old[0]["licences"]
+
+    monkeypatch.setattr(compare, "check_project", checked)
+    monkeypatch.setattr(compare, "audit", audited)
+    monkeypatch.setattr(compare, "build_image", lambda: None)
+    monkeypatch.setattr(compare, "RUNS", tmp_path / "runs")
+    monkeypatch.setattr(compare, "RESULTS", tmp_path / "r.jsonl")
+    monkeypatch.setattr(sys, "argv", ["compare.py", "feed-digest", "--recheck"])
+    assert compare.main() == 0
+    rows = {r["idea"]: r for r in compare.load_results()}
+    assert rows["feed-digest"]["solved"] and rows["go-api"] == old[1]
+
+
+@pytest.mark.parametrize("script,passes", [
+    ('[ "$1" = tempo ] && echo "$2"', True),            # ./run.sh tempo FILE
+    ('[ $# = 1 ] && echo "$1"', True),                  # ./run.sh FILE
+    ("exit 1", False),
+    ("true", False),
+])
+def test_a_program_may_or_may_not_take_its_commands_name(tmp_path, script, passes):
+    (tmp_path / "run.sh").write_text(f"#!/bin/bash\n{script}\n")
+    (tmp_path / "run.sh").chmod(0o755)
+    checks = tmp_path / "checks.py"
+    checks.write_text("from checklib import app\n\n\ndef check_it():\n"
+                      "    assert app('tempo', 'x.wav').stdout.strip() == 'x.wav'\n")
+    p = subprocess.run([sys.executable, compare.TASKS / "checklib.py", checks, tmp_path], capture_output=True,
+                       text=True)
+    assert (json.loads(p.stdout)["it"] is None) is passes

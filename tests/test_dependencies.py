@@ -397,7 +397,7 @@ async def test_broken_manifest_is_an_issue(respx_mock):
 
 def gh_repo(name, rank):
     return Candidate(source=Source.GITHUB, name=f"o/{name}", url=f"https://github.com/o/{name}", license_raw="MIT",
-                     stars=5000, last_activity=None, is_package=False, search_rank=rank)
+                     description="PDF writer", stars=5000, last_activity=None, is_package=False, search_rank=rank)
 
 
 async def test_vendored_repo_with_a_gpl_dependency_is_flagged(respx_mock):

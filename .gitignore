@@ -15,4 +15,5 @@ benchmark/smoke_results.json
 .coverage
 coverage.xml
 benchmark/agents/runs/
+benchmark/agents/projects.tgz
 site/

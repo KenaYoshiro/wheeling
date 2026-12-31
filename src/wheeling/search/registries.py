@@ -137,8 +137,16 @@ def npm_license(meta: dict) -> str | None:
     return lic if isinstance(lic, str) else None
 
 
+_GNU = {"gpl": "GNU General Public License v", "lgpl": "GNU Lesser General Public License v",
+        "agpl": "GNU Affero General Public License v"}
+
+
 def _license_from_info(info: dict) -> str | None:
     lic = (info.get("license") or "").strip()
+    if family := _GNU.get(lic.lower()):              # just "GPL": a classifier may say which version
+        exact = [c for c in info.get("classifiers") or [] if c.startswith(f"License :: OSI Approved :: {family}")]
+        if len(exact) == 1:
+            return exact[0]
     if lic and len(lic) < 100 and lic.upper() != "UNKNOWN":
         return lic
     for cls in info.get("classifiers") or []:
