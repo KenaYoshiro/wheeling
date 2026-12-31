@@ -4,9 +4,9 @@ from datetime import timedelta
 
 import httpx
 
-from wheeling.models import Candidate, Component, Decomposition, Source, utcnow
+from wheeling.models import Candidate, Component, Decomposition, Dependency, DependencyCheck, Source, utcnow
 from wheeling.models import ReuseMode as M
-from wheeling.pipeline import build_plan
+from wheeling.pipeline import Verifiers, build_plan, plan_component
 from wheeling.report import to_markdown
 from wheeling.reuse import evaluate_candidate
 
@@ -158,3 +158,40 @@ async def test_a_lure_is_not_picked_nor_shown_in_the_report():
     plan = await build_plan(DECOMP, "MIT", providers=[FakeProvider({"auth": [repo(0, LURE)]})])
     assert plan.components[0].status == "write" and "telegra.ph" not in to_markdown(plan)
     assert "example.com/o/r" not in to_markdown(plan)
+
+
+async def pick_for(suggested: list[str], *cands: Candidate, checks=None) -> str:
+    c = Component(id="x", name="Charts", description="Bar charts", keywords=["charts"], suggested_packages=suggested)
+    plan = await plan_component(c, "python", "MIT", [FakeProvider({"x": list(cands)})], limit=10, checks=checks)
+    assert all(0 <= e.score <= 1 for e in [plan.pick, *plan.alternatives])
+    return plan.pick.candidate.name
+
+
+async def test_ruled_out_suggestions_do_not_push_the_next_one_down():
+    repo = cand("some/charts", "MIT", source=Source.GITHUB, stars=20_000, monthly_downloads=None)
+    paid = [cand("paid-a", "Proprietary"), cand("paid-b", "GPL-3.0-only", rank=1)]
+    assert await pick_for(["paid-a", "paid-b", "chart.py"], *paid, cand("chart-py", "MIT", rank=2), repo) == "chart-py"
+
+
+async def test_suggested_packages_rank_before_search_hits_in_the_order_given():
+    hit, one, two = cand("hit", "MIT"), cand("one", "MIT", rank=3), cand("two", "MIT", rank=1)
+    assert await pick_for(["one", "two"], hit, two, one) == "one"
+    assert await pick_for([], hit, two, one) == "hit"
+
+
+async def test_a_healthy_search_hit_still_beats_a_hardly_used_suggestion():
+    weak = cand("weak", "MIT", monthly_downloads=20, last_activity=utcnow() - timedelta(days=600))
+    repo = cand("some/charts", "MIT", source=Source.GITHUB, stars=50_000, monthly_downloads=None)
+    assert await pick_for(["weak"], weak, repo) == "some/charts"
+
+
+async def test_a_suggestion_ruled_out_when_verified_makes_room():
+    class Deps:
+        async def check(self, source, name, version):
+            bad = name == "one"
+            return DependencyCheck(version="1", source="deps.dev", dependencies=[
+                Dependency(name="d", license="GPL-3.0-only" if bad else "MIT", direct=True)])
+
+    found = await pick_for(["one", "two"], cand("one", "MIT"), cand("two", "MIT", rank=1), cand("hit", "MIT", rank=2),
+                           checks=Verifiers(deps=Deps()))
+    assert found == "two"

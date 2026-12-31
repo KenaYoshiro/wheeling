@@ -45,6 +45,9 @@ score = 0.35 × relevance (1 / (1 + search rank))
       − advisories       (0.10 per high/critical vulnerability, at most 0.30)
 ```
 
+Usable packages suggested for the component rank first, in the order given, and search hits after them. A suggested
+package that's ruled out (by its licence, say) doesn't push the next one down.
+
 The pick is the highest-scoring candidate whose mode is `depend` or `vendor`. Before it's
 accepted, it's verified (stage 4b), up to 3 candidates per component. A licence mismatch, a
 critical unfixed vulnerability or a dependency your licence can't depend on can lower it, and then the next candidate is verified. If no

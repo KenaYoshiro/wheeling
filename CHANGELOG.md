@@ -25,6 +25,9 @@ changes; each one is called out below.
 ### Fixed
 - npm search results that have nothing to do with a component are dropped. npm always answers with something: a scoring
   engine for an invented card game got a Lightning Network client as its pick. Found by the new benchmark ideas.
+- Usable packages suggested for a component rank before search hits, and ruled-out ones no longer push the next ones
+  down. Before, a repository to copy code from could beat them: `chart.js` lost because the two charting packages
+  suggested before it are commercial, and the `commons-csv` package lost to its own repository.
 
 ## [0.4.0] - 2026-12-30
 
