@@ -3,6 +3,7 @@ correctly. Offline: no agent, no containers (`python benchmark/compare.py --self
 
 import json
 import runpy
+import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -300,3 +301,20 @@ def test_saved_projects_can_be_checked_again(monkeypatch, tmp_path):
     assert compare.main() == 0
     rows = {r["idea"]: r for r in compare.load_results()}
     assert rows["feed-digest"]["solved"] and rows["go-api"] == old[1]
+
+
+@pytest.mark.parametrize("script,passes", [
+    ('[ "$1" = tempo ] && echo "$2"', True),            # ./run.sh tempo FILE
+    ('[ $# = 1 ] && echo "$1"', True),                  # ./run.sh FILE
+    ("exit 1", False),
+    ("true", False),
+])
+def test_a_program_may_or_may_not_take_its_commands_name(tmp_path, script, passes):
+    (tmp_path / "run.sh").write_text(f"#!/bin/bash\n{script}\n")
+    (tmp_path / "run.sh").chmod(0o755)
+    checks = tmp_path / "checks.py"
+    checks.write_text("from checklib import app\n\n\ndef check_it():\n"
+                      "    assert app('tempo', 'x.wav').stdout.strip() == 'x.wav'\n")
+    p = subprocess.run([sys.executable, compare.TASKS / "checklib.py", checks, tmp_path], capture_output=True,
+                       text=True)
+    assert (json.loads(p.stdout)["it"] is None) is passes

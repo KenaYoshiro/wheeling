@@ -77,9 +77,9 @@ PROMPT = """\
 
 Build it in the current folder, in {stack}. {licence}
 
-- `./build.sh` installs the dependencies and builds the project. `./run.sh ARGUMENTS` runs it, from any folder,
-  with the commands and options above. Once `./build.sh` has run, `./run.sh` must work without a network. Make both
-  executable.
+- `./build.sh` installs the dependencies and builds the project. `./run.sh ARGUMENTS` runs it, from any folder.
+  The first argument is the command's name, as in `./run.sh COMMAND ...`. Once `./build.sh` has run, `./run.sh` must
+  work without a network. Make both executable.
 - Results go to stdout exactly as described, with nothing else there; messages and errors go to stderr.
 - Use third-party packages where they help. Declare each one in {manifest} in the project's root.
 - Build it, try it, and finish when it works. Nobody can answer questions.
@@ -399,6 +399,10 @@ def paired(rows: list[dict]) -> list[dict]:
     return [r for r in rows if (r["idea"], r["run"], r["model"]) in done[0] & done[1]]
 
 
+def money(dollars: float) -> str:
+    return f"${dollars:.3f}" if dollars < 0.1 else f"${dollars:.2f}"
+
+
 def report(rows: list[dict]) -> str:
     rows = paired(rows)
     if not rows:
@@ -437,7 +441,8 @@ def report(rows: list[dict]) -> str:
            line("Checks passed", checks),
            line("Projects with a licence conflict", lambda rs: share(rs, lambda r: bool(r["licences"]["conflicts"]))),
            line("Projects with an unclear licence", lambda rs: share(rs, lambda r: bool(r["licences"]["unclear"]))),
-           line("Median cost", median("cost_usd", "${:.2f}".format)),
+           line("Total cost", lambda rs: money(sum(r.get("cost_usd") or 0 for r in rs))),
+           line("Median cost", median("cost_usd", money)),
            line("Median time", median("seconds", lambda s: f"{s / 60:.1f} min")),
            line("Median input tokens (cached ones included)", median("input_tokens", "{:,.0f}".format)),
            line("Median output tokens", median("output_tokens", "{:,.0f}".format)),
@@ -449,7 +454,7 @@ def report(rows: list[dict]) -> str:
     for idea in ideas:
         mine = {a: [r for r in by[a] if r["idea"] == idea] for a in ARMS}
         solved = [f"{sum(r['solved'] for r in mine[a])}/{len(mine[a])}" for a in ARMS]
-        cost = [median("cost_usd", "${:.2f}".format)(mine[a]) for a in ARMS]
+        cost = [median("cost_usd", money)(mine[a]) for a in ARMS]
         bad = [", ".join(sorted({c for r in mine[a] for c in r["licences"]["conflicts"]})) or "–" for a in ARMS]
         out.append(f"| {idea} | {mine['plain'][0]['stack']} | {' | '.join([*solved, *cost, *bad])} |")
     return "\n".join(out)

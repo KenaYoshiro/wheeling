@@ -3,6 +3,7 @@
 import httpx
 import pytest
 
+from wheeling.licenses import evaluate
 from wheeling.models import Component, Source
 from wheeling.search.base import fits, is_about
 from wheeling.search.registries import NpmSearch, PyPISearch, _license_from_info, _page_url, _project_urls, _repository
@@ -258,3 +259,14 @@ def test_pypi_repository_and_url(info, url, repository):
 ])
 def test_repository_fits_the_component(name, text, expected):
     assert fits(Component(id="x", name=name, description="d"), text) is expected
+
+
+@pytest.mark.parametrize("lic,classifiers,expected", [
+    ("GPL", ["GNU General Public License v2 or later (GPLv2+)"], "GPL-2.0-or-later"),        # Unidecode
+    ("GPL", ["GNU General Public License (GPL)"], "GPL-3.0-only"),                           # no version: stricter
+    ("GPL", ["GNU General Public License v2 (GPLv2)", "GNU General Public License v3 (GPLv3)"], "GPL-3.0-only"),
+    ("GPL", ["GNU Lesser General Public License v3 (LGPLv3)"], "GPL-3.0-only"),              # contradicts: stricter
+])
+def test_a_classifier_can_say_which_gpl(lic, classifiers, expected):
+    info = {"license": lic, "classifiers": [f"License :: OSI Approved :: {c}" for c in classifiers]}
+    assert evaluate(_license_from_info(info), "MIT").expression == expected

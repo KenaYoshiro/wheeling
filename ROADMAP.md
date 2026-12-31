@@ -51,12 +51,13 @@ Short checklist. For the detailed plan to 1.0 (tasks, acceptance criteria, effor
 ## v0.5 (beta) → v1.0
 - [x] Frozen plan format: JSON Schema, `schema_version`, deprecation policy
 - [x] Agent-vs-agent harness (`benchmark/compare.py`)
-- [ ] Agent-vs-agent results published
-- [ ] Docs site live on GitHub Pages (written; Pages has to be switched on)
+- [x] Agent-vs-agent results published (Claude Haiku 5.5)
+- [x] Docs site live: https://kenayoshiro.github.io/wheeling/
+- [ ] Harder benchmark tasks, and a stronger model: both arms solve all of today's
 - [ ] Beta feedback
 - [ ] External licence review
 
 ## Benchmark (ongoing)
 - [x] Grow `benchmark/ideas.yaml` to 20+ ideas across stacks
-- [ ] Baseline: plain agent vs agent + wheeling (pass rate, tokens, time, licence errors)
+- [x] Baseline: plain agent vs agent + wheeling (pass rate, tokens, time, licence errors)
 - [ ] Publish results in the README at every release
